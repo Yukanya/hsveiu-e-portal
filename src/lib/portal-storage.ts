@@ -1,6 +1,7 @@
 import { ISSUED_CERTIFICATES } from '@/data/mock-data';
-import {
+import type {
   EventItem,
+  FacultyCode,
   IssuedCertificateRecord,
   OfficeAssetItem,
   PlanSubmissionItem,
@@ -15,6 +16,7 @@ export const LEGACY_CONTEST_ATTEMPTS_KEY = 'hsv_eiu_contest_attempts_v1';
 export const ISSUED_CERTS_KEY = 'hsv_eiu_issued_certs_v1';
 export const WORKSPACE_STATE_KEY = 'hsv_eiu_workspace_state_v1';
 export const PORTAL_STATE_KEY = 'hsv_eiu_portal_state_v1';
+export const SEQ_COUNTERS_KEY = 'hsv_eiu_seq_counters_v1';
 
 export const STORAGE_SYNC_EVENT = 'hsv-eiu-storage-sync';
 
@@ -34,6 +36,8 @@ export interface VoiceTicketRecord {
   recipient: 'BKT' | 'BAN_TGPT';
   category: string;
   isAnonymous: boolean;
+  senderFullName?: string;
+  senderStudentId?: string;
   content: string;
   createdAt: string;
   status: string;
@@ -97,10 +101,94 @@ export interface PortalPersonaState {
   awardApplications: SubmittedAwardApplication[];
 }
 
-export interface Sv5tCandidateStored {
+export interface Sv5tCandidateRecord {
   id: string;
+  studentId: string;
+  fullName: string;
+  branchCode: string;
+  facultyCode: FacultyCode;
+  ethicsScore: number;
+  gpaMax: number;
+  volunteerDays: number;
+  subCriteriaCount: number;
+  englishLevel: string;
+  isTop10Eligible: boolean;
   reviewStage: 1 | 2 | 3;
+  fromPortalPersonaId?: string;
 }
+
+export const INITIAL_SV5T_CANDIDATES: Sv5tCandidateRecord[] = [
+  {
+    id: 'cand-01',
+    studentId: '2431200018',
+    fullName: 'Trần Nguyễn Minh Anh',
+    branchCode: '24CNTT01',
+    facultyCode: 'CIT',
+    ethicsScore: 94,
+    gpaMax: 3.68,
+    volunteerDays: 14.5,
+    subCriteriaCount: 9,
+    englishLevel: 'IELTS 6.5 (B2)',
+    isTop10Eligible: true,
+    reviewStage: 3,
+  },
+  {
+    id: 'cand-02',
+    studentId: '2532300042',
+    fullName: 'Lê Hoàng Bảo Trâm',
+    branchCode: '25QTKD01',
+    facultyCode: 'BBS',
+    ethicsScore: 92,
+    gpaMax: 3.55,
+    volunteerDays: 12.0,
+    subCriteriaCount: 8,
+    englishLevel: 'Chuẩn B1 + Kỹ năng PL3',
+    isTop10Eligible: true,
+    reviewStage: 2,
+  },
+  {
+    id: 'cand-03',
+    studentId: '2531300019',
+    fullName: 'Nguyễn Phúc Khang',
+    branchCode: '25KT01',
+    facultyCode: 'SET',
+    ethicsScore: 89,
+    gpaMax: 3.42,
+    volunteerDays: 9.5,
+    subCriteriaCount: 6,
+    englishLevel: '02 khóa ngoại ngữ EIU',
+    isTop10Eligible: false,
+    reviewStage: 2,
+  },
+  {
+    id: 'cand-04',
+    studentId: '2533100088',
+    fullName: 'Phạm Ngọc Thảo Vy',
+    branchCode: '25KHSK01',
+    facultyCode: 'SNS',
+    ethicsScore: 91,
+    gpaMax: 3.48,
+    volunteerDays: 16.0,
+    subCriteriaCount: 8,
+    englishLevel: 'Chuẩn B1 + ASEAN Exchange',
+    isTop10Eligible: true,
+    reviewStage: 1,
+  },
+  {
+    id: 'cand-05',
+    studentId: '2531200105',
+    fullName: 'Võ Minh Quân',
+    branchCode: '25CNTT02',
+    facultyCode: 'CIT',
+    ethicsScore: 86,
+    gpaMax: 3.12,
+    volunteerDays: 6.5,
+    subCriteriaCount: 5,
+    englishLevel: 'Chuẩn B1 + Cuộc thi TA',
+    isTop10Eligible: false,
+    reviewStage: 1,
+  },
+];
 
 export interface WorkspaceStoredState {
   eventOverrides: Record<
@@ -121,7 +209,6 @@ export interface WorkspaceStoredState {
   >;
   nextDecisionSeq: number;
   votesByPersona: Record<string, Record<string, 'APPROVE' | 'REJECT' | 'ABSTAIN'>>;
-  auditLogs?: string[];
 }
 
 export function emitStorageSync() {
@@ -138,6 +225,19 @@ export function subscribeStorageSync(callback: () => void): () => void {
     window.removeEventListener(STORAGE_SYNC_EVENT, handler);
     window.removeEventListener('storage', handler);
   };
+}
+
+export function getStorageSnapshot(key: string): string {
+  if (typeof window === 'undefined') return '';
+  try {
+    return window.localStorage.getItem(key) || '';
+  } catch {
+    return '';
+  }
+}
+
+export function getServerEmptySnapshot(): string {
+  return '';
 }
 
 export function readJsonStorage<T>(key: string, fallback: T): T {
@@ -160,6 +260,206 @@ export function writeJsonStorage<T>(key: string, value: T, notify = true) {
     }
   } catch {
     // Bỏ qua lỗi hạn mức bộ nhớ trình duyệt
+  }
+}
+
+/**
+ * Cấp mã định danh đơn điệu toàn cục (không bao giờ lùi lại khi rút hồ sơ và không trùng giữa nhiều tài khoản)
+ */
+export function allocateNextPortalCode(prefix: 'HS' | 'BKT' | 'TGPT'): string {
+  const baseFloor: Record<'HS' | 'BKT' | 'TGPT', number> = {
+    HS: 2610,
+    BKT: 2602,
+    TGPT: 2600,
+  };
+  const counters = readJsonStorage<Partial<Record<'HS' | 'BKT' | 'TGPT', number>>>(
+    SEQ_COUNTERS_KEY,
+    {}
+  );
+
+  // Rà soát các mã đã tồn tại trong PORTAL_STATE_KEY để tránh trùng với dữ liệu cũ
+  let maxObserved = Math.max(baseFloor[prefix], counters[prefix] || 0);
+  const allPortal = readJsonStorage<Record<string, PortalPersonaState>>(
+    PORTAL_STATE_KEY,
+    {}
+  );
+  const pattern = new RegExp(`^#${prefix}-(\\d+)$`);
+
+  for (const state of Object.values(allPortal)) {
+    if (!state) continue;
+    for (const app of state.awardApplications || []) {
+      const m = app.id?.match(pattern);
+      if (m) maxObserved = Math.max(maxObserved, Number(m[1]));
+    }
+    for (const tk of state.voiceTickets || []) {
+      const m = tk.id?.match(pattern);
+      if (m) maxObserved = Math.max(maxObserved, Number(m[1]));
+    }
+  }
+
+  const nextNum = maxObserved + 1;
+  writeJsonStorage(
+    SEQ_COUNTERS_KEY,
+    { ...counters, [prefix]: nextNum },
+    false
+  );
+  return `#${prefix}-${nextNum}`;
+}
+
+/**
+ * Tính số hiệu Quyết định tiếp theo đảm bảo luôn lớn hơn mọi Quyết định đã ban hành (>= 36)
+ */
+export function getNextAvailableDecisionSeq(
+  storedSeq?: number,
+  extraCerts?: IssuedCertificateRecord[]
+): number {
+  let maxNum = 35;
+  const all = extraCerts
+    ? [...extraCerts, ...ISSUED_CERTIFICATES]
+    : getAllCertificates();
+  for (const cert of all) {
+    const m = cert.decisionNumber.match(/^(\d+)\//);
+    if (m) {
+      maxNum = Math.max(maxNum, Number(m[1]));
+    }
+  }
+  return Math.max(storedSeq || 0, maxNum + 1);
+}
+
+export function getApplicationStageStatusLabel(stage: 1 | 2 | 3): string {
+  if (stage === 3) {
+    return 'Cấp 3 – Thường trực HSV Trường đã chốt duyệt công nhận';
+  }
+  if (stage === 2) {
+    return 'Cấp 2 – Cơ sở đã sơ duyệt, chờ Ban Chuyên môn thẩm định';
+  }
+  return 'Cấp 1 – Đang chờ Cơ sở Hội sơ duyệt';
+}
+
+function inferFacultyFromSnapshot(snap: AwardApplicationSnapshot): FacultyCode {
+  const f = snap.facultyName.toLowerCase();
+  if (f.includes('công nghệ thông tin') || f.includes('cit')) return 'CIT';
+  if (f.includes('quản trị kinh doanh') || f.includes('bbs')) return 'BBS';
+  if (f.includes('kỹ thuật') || f.includes('set')) return 'SET';
+  if (f.includes('sức khỏe') || f.includes('sns')) return 'SNS';
+  return 'OTHER';
+}
+
+/**
+ * Gộp ứng viên SV5T tĩnh cùng các hồ sơ SV5T thực tế do sinh viên nộp từ /portal
+ * để nối thông luồng xét duyệt 3 cấp hai chiều (/portal <-> /workspace)
+ */
+export function buildMergedSv5tCandidates(
+  portalRaw: string,
+  candidateStages: Record<string, 1 | 2 | 3>
+): Sv5tCandidateRecord[] {
+  const dynamicCandidates: Sv5tCandidateRecord[] = [];
+  const staticMssvSet = new Set(INITIAL_SV5T_CANDIDATES.map((c) => c.studentId));
+
+  if (portalRaw) {
+    try {
+      const parsed = JSON.parse(portalRaw) as Record<string, PortalPersonaState>;
+      for (const [personaId, state] of Object.entries(parsed)) {
+        const sv5tApp = (state?.awardApplications || []).find(
+          (a) => a.programId === 'prog-sv5t-truong-2026'
+        );
+        if (!sv5tApp) continue;
+        const snap = sv5tApp.autoFilledSnapshot;
+        if (!snap || staticMssvSet.has(snap.studentId)) continue;
+
+        const candId = `portal-sv5t-${personaId}`;
+        const effectiveStage =
+          candidateStages[candId] || sv5tApp.reviewStage || 1;
+        const gpaNum = Number(snap.effectiveGpa) || 0;
+        const volNum = Number(snap.volunteerDays) || 0;
+        const subCount = Math.max(snap.metCriteriaCount, 5);
+        const branchToken = snap.unitName.split('/')[0]?.trim() || snap.unitName;
+        const branchMatch = branchToken.match(/\b(\d{2}[A-ZĐ]+\d{2})\b/);
+
+        dynamicCandidates.push({
+          id: candId,
+          studentId: snap.studentId,
+          fullName: snap.fullName,
+          branchCode: branchMatch ? branchMatch[1] : branchToken.slice(0, 18),
+          facultyCode: inferFacultyFromSnapshot(snap),
+          ethicsScore: snap.ethicsScore || 85,
+          gpaMax: gpaNum,
+          volunteerDays: volNum,
+          subCriteriaCount: subCount,
+          englishLevel: 'Minh chứng Hồ sơ số EIU',
+          isTop10Eligible: gpaNum >= 3.4 && volNum >= 10 && subCount >= 8,
+          reviewStage: effectiveStage,
+          fromPortalPersonaId: personaId,
+        });
+      }
+    } catch {
+      // Bỏ qua dữ liệu JSON lỗi
+    }
+  }
+
+  const baseMapped = INITIAL_SV5T_CANDIDATES.map((cand) => {
+    const override = candidateStages[cand.id];
+    return override ? { ...cand, reviewStage: override } : cand;
+  });
+
+  return [...dynamicCandidates, ...baseMapped];
+}
+
+/**
+ * Khi Cán bộ Hội duyệt nâng cấp hồ sơ SV5T trên /workspace, cập nhật ngược về trạng thái hồ sơ trên /portal
+ */
+export function syncSv5tStageToPortal(
+  personaId: string | undefined,
+  newStage: 1 | 2 | 3
+) {
+  if (!personaId) return;
+  const all = readJsonStorage<Record<string, PortalPersonaState>>(
+    PORTAL_STATE_KEY,
+    {}
+  );
+  const current = all[personaId];
+  if (!current || !Array.isArray(current.awardApplications)) return;
+
+  const updatedApps = current.awardApplications.map((app) =>
+    app.programId === 'prog-sv5t-truong-2026'
+      ? {
+          ...app,
+          reviewStage: newStage,
+          statusLabel: getApplicationStageStatusLabel(newStage),
+        }
+      : app
+  );
+  writeJsonStorage(
+    PORTAL_STATE_KEY,
+    {
+      ...all,
+      [personaId]: {
+        ...current,
+        awardApplications: updatedApps,
+      },
+    },
+    true
+  );
+}
+
+/**
+ * Áp dụng eventOverrides từ /workspace lên danh sách sự kiện gốc
+ */
+export function applyWorkspaceEventOverrides(
+  events: EventItem[],
+  workspaceRaw: string
+): EventItem[] {
+  if (!workspaceRaw) return events;
+  try {
+    const parsed = JSON.parse(workspaceRaw) as Partial<WorkspaceStoredState>;
+    const overrides = parsed?.eventOverrides;
+    if (!overrides || Object.keys(overrides).length === 0) return events;
+    return events.map((ev) => {
+      const ov = overrides[ev.id];
+      return ov ? { ...ev, ...ov } : ev;
+    });
+  } catch {
+    return events;
   }
 }
 
@@ -221,10 +521,26 @@ export function getAllCertificates(): IssuedCertificateRecord[] {
   return [...extra, ...ISSUED_CERTIFICATES];
 }
 
+export function mergeDynamicCertificatesRaw(
+  dynamicCertsRaw: string
+): IssuedCertificateRecord[] {
+  if (!dynamicCertsRaw) return ISSUED_CERTIFICATES;
+  try {
+    const parsed = JSON.parse(dynamicCertsRaw) as IssuedCertificateRecord[];
+    if (!Array.isArray(parsed) || parsed.length === 0) return ISSUED_CERTIFICATES;
+    const seen = new Set(ISSUED_CERTIFICATES.map((c) => c.certCode));
+    return [
+      ...parsed.filter((c) => !seen.has(c.certCode)),
+      ...ISSUED_CERTIFICATES,
+    ];
+  } catch {
+    return ISSUED_CERTIFICATES;
+  }
+}
+
 export function getDefaultPortalPersonaState(
   persona: StaffMember
 ): PortalPersonaState {
-  // Khởi tạo giá trị học tập đa dạng theo từng tài khoản mẫu để kiểm thử thực tế
   const presets: Record<
     string,
     { q: [string, string][]; cum: string; baseNotes?: string }
@@ -284,7 +600,8 @@ export function getDefaultPortalPersonaState(
             id: 'ext-ev-default-1',
             criterion: 'Hội nhập tốt',
             categoryLabel: 'Chứng chỉ ngoại ngữ',
-            title: 'Chứng chỉ tiếng Anh IELTS 6.0 (Chuẩn B2 Khung tham chiếu châu Âu)',
+            title:
+              'Chứng chỉ tiếng Anh IELTS 6.0 (Chuẩn B2 Khung tham chiếu châu Âu)',
             issuer: 'IDP Education Việt Nam',
             issuedDate: '15/08/2026',
             referenceCode: '26VN004819',
@@ -295,7 +612,8 @@ export function getDefaultPortalPersonaState(
             id: 'ext-ev-default-2',
             criterion: 'Học tập tốt',
             categoryLabel: 'Nghiên cứu khoa học',
-            title: 'Báo cáo tham luận Hội thảo Sinh viên Nghiên cứu Khoa học EIU',
+            title:
+              'Báo cáo tham luận Hội thảo Sinh viên Nghiên cứu Khoa học EIU',
             issuer: 'Phòng Quản lý Nghiên cứu Khoa học EIU',
             issuedDate: '10/09/2026',
             referenceCode: 'EIU-NCKH-2026',

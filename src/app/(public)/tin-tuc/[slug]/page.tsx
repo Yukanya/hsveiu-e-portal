@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { SubpageBanner } from '@/components/public/subpage-banner';
 import { NEWS_POSTS } from '@/data/mock-data';
+import { formatDateDot } from '@/lib/domain-utils';
 import {
   ArrowLeft,
   Calendar,
@@ -12,16 +13,6 @@ import {
   Clock,
   Eye,
 } from 'lucide-react';
-
-function formatDateDot(dateStr?: string | null): string {
-  if (!dateStr || typeof dateStr !== 'string') return '';
-  const datePart = dateStr.includes('T') ? dateStr.split('T')[0] : dateStr;
-  const parts = datePart.split('-');
-  if (parts.length === 3 && parts[0].length === 4) {
-    return `${parts[2]}.${parts[1]}.${parts[0]}`;
-  }
-  return dateStr;
-}
 
 function TinTucDetailInner({
   params,

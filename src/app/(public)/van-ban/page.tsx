@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import { SubpageBanner } from '@/components/public/subpage-banner';
 import { OFFICIAL_DOCUMENTS } from '@/data/mock-data';
 import { useFocusTrap } from '@/hooks/use-focus-trap';
+import { parseDdMmYyyy as parseStrictDdMmYyyy } from '@/lib/domain-utils';
 import {
   DocFieldCategory,
   DocIssuingUnitCategory,
@@ -73,19 +74,8 @@ const DOCS_PER_PAGE = 12;
 function parseDdMmYyyy(val: string): number | null {
   const m = val.trim().match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
   if (!m) return null;
-  const day = Number(m[1]);
-  const month = Number(m[2]);
-  const year = Number(m[3]);
-  if (month < 1 || month > 12 || day < 1 || day > 31) return null;
-  const dt = new Date(year, month - 1, day);
-  if (
-    dt.getFullYear() !== year ||
-    dt.getMonth() !== month - 1 ||
-    dt.getDate() !== day
-  ) {
-    return null;
-  }
-  return dt.getTime();
+  const ts = parseStrictDdMmYyyy(val.trim());
+  return ts > 0 ? ts : null;
 }
 
 function formatDateInputMasked(raw: string): string {
@@ -1065,6 +1055,7 @@ function VanBanContent({
                       });
                       const url = URL.createObjectURL(blob);
                       window.open(url, '_blank', 'noopener,noreferrer');
+                      setTimeout(() => URL.revokeObjectURL(url), 60_000);
                     }}
                     className="inline-flex items-center gap-1 text-[11px] font-bold text-[#0054A6] hover:text-[#C10230] cursor-pointer font-eiu-display uppercase"
                   >

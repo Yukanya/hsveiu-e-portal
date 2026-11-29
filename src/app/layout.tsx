@@ -92,6 +92,17 @@ const EXTENSION_CLEANUP_SCRIPT = `
       childList: true,
       subtree: true,
     });
+    var stopObserver = function () {
+      setTimeout(function () {
+        observer.disconnect();
+      }, 2500);
+    };
+    if (document.readyState === 'complete') {
+      stopObserver();
+    } else {
+      window.addEventListener('load', stopObserver, { once: true });
+      setTimeout(stopObserver, 5000);
+    }
   } catch (e) {}
 })();
 `;

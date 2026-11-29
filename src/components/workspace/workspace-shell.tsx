@@ -19,6 +19,7 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
     allPersonas,
     setPersonaById,
     setActivePositionById,
+    isDemoPersonaEnabled,
   } = useRole();
 
   return (
@@ -79,34 +80,44 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
 
           {/* Phải: Bộ chuyển Vai trò và Ngữ cảnh Kiêm nhiệm duy nhất trong E-Office + 2 nút liên kết */}
           <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 flex-1 lg:justify-end">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 flex-1 lg:max-w-[660px]">
-              <div className="relative flex items-center">
-                <UserCheck
-                  className="w-3.5 h-3.5 text-[#00BCFF] absolute left-2.5 pointer-events-none"
-                  aria-hidden="true"
-                />
-                <label htmlFor="workspace-shell-persona" className="sr-only">
-                  Chọn tài khoản
-                </label>
-                <select
-                  id="workspace-shell-persona"
-                  name="workspacePersona"
-                  aria-label="Chọn tài khoản"
-                  value={currentPersona.id}
-                  onChange={(e) => setPersonaById(e.target.value)}
-                  className="w-full h-10 sm:h-9 pl-8 pr-8 py-0 border border-white/25 bg-[#133F68] text-white text-base sm:text-xs font-medium appearance-none leading-normal cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00BCFF]"
-                >
-                  {allPersonas.map((p) => (
-                    <option key={p.id} value={p.id} className="bg-white text-slate-900">
-                      {p.fullName} ({p.studentId})
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown
-                  className="w-3.5 h-3.5 text-white/80 pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2"
-                  aria-hidden="true"
-                />
-              </div>
+            <div
+              className={`grid grid-cols-1 ${
+                isDemoPersonaEnabled ? 'sm:grid-cols-2 lg:max-w-[660px]' : 'lg:max-w-[380px]'
+              } gap-2 flex-1`}
+            >
+              {isDemoPersonaEnabled && (
+                <div className="relative flex items-center">
+                  <UserCheck
+                    className="w-3.5 h-3.5 text-[#00BCFF] absolute left-2.5 pointer-events-none"
+                    aria-hidden="true"
+                  />
+                  <label htmlFor="workspace-shell-persona" className="sr-only">
+                    Chọn tài khoản
+                  </label>
+                  <select
+                    id="workspace-shell-persona"
+                    name="workspacePersona"
+                    aria-label="Chọn tài khoản"
+                    value={currentPersona.id}
+                    onChange={(e) => setPersonaById(e.target.value)}
+                    className="w-full h-10 sm:h-9 pl-8 pr-8 py-0 border border-white/25 bg-[#133F68] text-white text-base sm:text-xs font-medium appearance-none leading-normal cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00BCFF]"
+                  >
+                    {allPersonas.map((p) => (
+                      <option
+                        key={p.id}
+                        value={p.id}
+                        className="bg-white text-slate-900"
+                      >
+                        {p.fullName} ({p.studentId})
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown
+                    className="w-3.5 h-3.5 text-white/80 pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2"
+                    aria-hidden="true"
+                  />
+                </div>
+              )}
 
               <div className="relative flex items-center">
                 <ShieldCheck

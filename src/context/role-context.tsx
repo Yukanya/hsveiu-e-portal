@@ -13,9 +13,14 @@ import {
   RoleSessionRecord,
   subscribeStorageSync,
 } from '@/lib/portal-storage';
-import { PositionAssignment, StaffMember } from '@/types';
+import type { PositionAssignment, StaffMember } from '@/types';
 
-// Thêm 1 tài khoản Sinh viên mẫu (Cấp 1) để kiểm thử đóng vai đủ 6 cấp độ
+// Bật chế độ chuyển đổi nhanh 10 tài khoản mẫu khi chạy phát triển hoặc bật cờ môi trường rõ ràng
+export const IS_DEMO_PERSONA_ENABLED =
+  process.env.NODE_ENV !== 'production' ||
+  process.env.NEXT_PUBLIC_ENABLE_DEMO_PERSONA === 'true';
+
+// Tài khoản Sinh viên mẫu (Cấp 1) phục vụ kiểm thử đóng vai đủ 6 cấp độ
 export const DEMO_STUDENT_PROFILE: StaffMember = {
   id: 'student-demo',
   orderNumber: 99,
@@ -55,16 +60,16 @@ export const DEMO_STUDENT_PROFILE: StaffMember = {
 
 // Danh sách các tài khoản tiêu biểu đại diện cho các cấp độ và mảng kiêm nhiệm
 export const DEMO_PERSONAS: StaffMember[] = [
-  STAFF_MEMBERS[0],  // 1. Đ/c Trương Châu Phước Lộc - Chủ tịch HSV Trường (Cấp 6)
-  STAFF_MEMBERS[1],  // 2. Đ/c Nguyễn Như Quỳnh - PCT Thường trực / Tổng Thư ký VP / CHP 24QTKD01 (Cấp 6 -> 4 -> 3)
-  STAFF_MEMBERS[2],  // 3. Đ/c Trần Thị Thu Huyền - PCT / Trưởng BKT / Trưởng Ban TC-XDH / CHT 25CNTT01 (Cấp 6 -> 4 -> 3)
-  STAFF_MEMBERS[3],  // 4. Đ/c Nguyễn Mai Gia Tường - UV BTK / Trưởng Ban TG-PT (Phong trào) / CN CLB SV5T (Cấp 6 -> 4 -> 3)
-  STAFF_MEMBERS[5],  // 5. Đ/c Đặng Trí Toàn - UV BCH / Phó BKT / Trưởng Ban TG-PT (Tuyên giáo) / CHT 25CNTT02 (Cấp 5 -> 4 -> 3)
-  STAFF_MEMBERS[7],  // 6. Đ/c Nguyễn Mỹ Hạnh - UV BCH / Chánh Văn phòng / Phó Ban TC-XDH (CLB/Đội/Nhóm) (Cấp 5 -> 4)
-  STAFF_MEMBERS[4],  // 7. Đ/c Phạm Thị Thanh Thủy - UV BTK / Phó Ban TC-XDH (Cụm KHSK) / CHT 25KHSK01 (Cấp 6 -> 4 -> 3)
-  STAFF_MEMBERS[16], // 8. Đ/c Trần Nguyễn Quỳnh Trân - UV BKT / Phó Ban TC-XDH (Cụm CNTT) / CHP 25CNTT01 (Cấp 5 -> 4 -> 3)
-  STAFF_MEMBERS[19], // 9. Đ/c Nguyễn Thanh Đạt - Phó Ban TG-PT (Phong trào) / Đội trưởng Đội CTV Xung kích (Cấp 4 -> 3)
-  DEMO_STUDENT_PROFILE, // 10. Sinh viên EIU (Cấp 1)
+  STAFF_MEMBERS[0],
+  STAFF_MEMBERS[1],
+  STAFF_MEMBERS[2],
+  STAFF_MEMBERS[3],
+  STAFF_MEMBERS[5],
+  STAFF_MEMBERS[7],
+  STAFF_MEMBERS[4],
+  STAFF_MEMBERS[16],
+  STAFF_MEMBERS[19],
+  DEMO_STUDENT_PROFILE,
 ];
 
 function getRoleSessionSnapshot(): string {
@@ -79,14 +84,19 @@ function getServerRoleSessionSnapshot(): string {
   return '';
 }
 
+function getDefaultFallbackPersona(): StaffMember {
+  return IS_DEMO_PERSONA_ENABLED ? DEMO_PERSONAS[0] : DEMO_STUDENT_PROFILE;
+}
+
 function resolveSessionPersona(sessionRaw: string): {
   currentPersona: StaffMember;
   activePosition: PositionAssignment;
 } {
-  if (!sessionRaw) {
+  const fallback = getDefaultFallbackPersona();
+  if (!IS_DEMO_PERSONA_ENABLED || !sessionRaw) {
     return {
-      currentPersona: DEMO_PERSONAS[0],
-      activePosition: DEMO_PERSONAS[0].positions[0],
+      currentPersona: fallback,
+      activePosition: fallback.positions[0],
     };
   }
   try {
@@ -94,15 +104,15 @@ function resolveSessionPersona(sessionRaw: string): {
     const foundPersona =
       DEMO_PERSONAS.find((p) => p.id === parsed.personaId) ||
       STAFF_MEMBERS.find((p) => p.id === parsed.personaId) ||
-      DEMO_PERSONAS[0];
+      fallback;
     const foundPos =
       foundPersona.positions.find((pos) => pos.id === parsed.positionId) ||
       foundPersona.positions[0];
     return { currentPersona: foundPersona, activePosition: foundPos };
   } catch {
     return {
-      currentPersona: DEMO_PERSONAS[0],
-      activePosition: DEMO_PERSONAS[0].positions[0],
+      currentPersona: fallback,
+      activePosition: fallback.positions[0],
     };
   }
 }
@@ -111,6 +121,7 @@ interface RoleActionsContextValue {
   setPersonaById: (personaId: string) => void;
   setActivePositionById: (positionId: string) => void;
   allPersonas: StaffMember[];
+  isDemoPersonaEnabled: boolean;
 }
 
 interface RoleContextValue extends RoleActionsContextValue {
@@ -123,6 +134,7 @@ const RoleContext = createContext<RoleActionsContextValue | undefined>(undefined
 export function RoleProvider({ children }: { children: React.ReactNode }) {
   const value = useMemo<RoleActionsContextValue>(() => {
     const setPersonaById = (personaId: string) => {
+      if (!IS_DEMO_PERSONA_ENABLED) return;
       const found =
         DEMO_PERSONAS.find((p) => p.id === personaId) ||
         STAFF_MEMBERS.find((p) => p.id === personaId) ||
@@ -159,6 +171,7 @@ export function RoleProvider({ children }: { children: React.ReactNode }) {
       setPersonaById,
       setActivePositionById,
       allPersonas: DEMO_PERSONAS,
+      isDemoPersonaEnabled: IS_DEMO_PERSONA_ENABLED,
     };
   }, []);
 
@@ -171,7 +184,6 @@ export function useRole(): RoleContextValue {
     throw new Error('useRole must be used within a RoleProvider');
   }
 
-  // Gọi useSyncExternalStore trực tiếp tại component sử dụng để tương thích 100% qua ranh giới <Suspense>
   const sessionRaw = useSyncExternalStore(
     subscribeStorageSync,
     getRoleSessionSnapshot,
@@ -189,5 +201,6 @@ export function useRole(): RoleContextValue {
     setPersonaById: context.setPersonaById,
     setActivePositionById: context.setActivePositionById,
     allPersonas: context.allPersonas,
+    isDemoPersonaEnabled: context.isDemoPersonaEnabled,
   };
 }

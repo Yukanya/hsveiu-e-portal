@@ -6,6 +6,7 @@ import { AwardProgramItem, ClubUnit, IssuedCertificateRecord, StaffMember } from
 import { useFocusTrap } from '@/hooks/use-focus-trap';
 import { DeterministicQrCode } from '@/components/shared/deterministic-qr';
 import { CertificatePreviewPhuLuc2 } from '@/components/shared/certificate-preview';
+import { buildCertVerifyUrl } from '@/lib/domain-utils';
 import {
   AwardApplicationSnapshot,
   ExternalEvidenceRecord,
@@ -963,7 +964,11 @@ export function TranscriptModal({
               <div className="flex items-center gap-3 shrink-0">
                 <div className="border border-[#133F68] p-1 bg-white">
                   <DeterministicQrCode
-                    value={`TRANSCRIPT:${persona.studentId}:${persona.email}`}
+                    value={buildCertVerifyUrl(
+                      persona.studentId !== '-'
+                        ? persona.studentId
+                        : persona.fullName
+                    )}
                     size={56}
                     label={`QR xác thực hồ sơ ngoại khóa ${persona.studentId}`}
                   />

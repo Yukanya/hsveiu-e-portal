@@ -38,12 +38,6 @@ import {
 type MainTabId = 'hsv-eiu' | 'co-cau';
 type OrgBranchId = 'bch' | 'btk' | 'bkt' | 'tgpt' | 'vp' | 'tcxdh';
 
-function normalizeStaffDisplayName(fullName: string): string {
-  if (fullName === 'Trịnh Thị Phương Thủy') return 'Trịnh Thị Phương Thùy';
-  if (fullName === 'Nguyễn Thị Thúy Nhi') return 'Nguyễn Thị Thùy Nhi';
-  return fullName;
-}
-
 function StaffCompactCard({
   member,
   roleHighlight,
@@ -57,7 +51,7 @@ function StaffCompactCard({
   featured?: boolean;
   onSelect: (m: StaffMember) => void;
 }) {
-  const displayName = normalizeStaffDisplayName(member.fullName);
+  const displayName = member.fullName;
   const initials = displayName
     .split(' ')
     .slice(-2)
@@ -1068,9 +1062,7 @@ function GioiThieuContent({
             ref={staffModalRef}
             role="dialog"
             aria-modal="true"
-            aria-label={`Hồ sơ cán bộ ${normalizeStaffDisplayName(
-              selectedStaff.fullName
-            )}`}
+            aria-label={`Hồ sơ cán bộ ${selectedStaff.fullName}`}
             tabIndex={-1}
             className="bg-white max-w-xl w-full border-2 border-[#133F68] shadow-2xl overflow-hidden my-auto focus:outline-none"
             onClick={(e) => e.stopPropagation()}
@@ -1080,8 +1072,7 @@ function GioiThieuContent({
                 <Award className="w-5 h-5 text-[#FCB900] shrink-0" />
                 <div className="min-w-0">
                   <div className="text-sm font-bold font-eiu-display truncate">
-                    HỒ SƠ CÁN BỘ — Đ/c{' '}
-                    {normalizeStaffDisplayName(selectedStaff.fullName)}
+                    HỒ SƠ CÁN BỘ — Đ/c {selectedStaff.fullName}
                   </div>
                   <div className="text-[11px] font-eiu-serif text-[#DED1BE] truncate">
                     {selectedStaff.email}

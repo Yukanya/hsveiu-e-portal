@@ -59,15 +59,14 @@ The application is organized into **three Next.js App Router route groups** serv
   * `meetings` — Paperless Meeting room, online resolution voting, and Inspection Committee (`Ban Kiểm tra`) audit view (`QĐ 23/QĐ-HSV`).
 
 ### 1.4 API Routes — `src/app/api`
-* **`GET /api/news/facebook-feed`** — Fetches `[HSV NEWS]` posts from the official HSV EIU Facebook Fanpage (`https://www.facebook.com/eiuhsv/`) via Facebook Graph API `v19.0`, automatically falling back to `FALLBACK_HSV_NEWS` when offline or unconfigured.
+* **`POST /api/contests/grade`** — Server-side grading endpoint for Online Quiz contests (`src/lib/server/quiz-answer-key.ts`), keeping answer keys (`correctIndex` & official explanations) off the client bundle until submission.
 
 ---
 
 ## 2. Current Implementation Status
 
-This repository is currently an **active, high-fidelity interactive frontend prototype**:
-* **Data & Auth Simulation:** All portal pages, organizational directories, 10-digit MSSV / `@eiu.edu.vn` email decoders, events, certificates, and E-Office workflows run locally on structured TypeScript data in `src/data/mock-data.ts` and client-side role state in `src/context/role-context.tsx`.
-* **Live News Integration (Optional):** `src/lib/services/facebook-news.ts` supports live Facebook Graph API integration if `FB_PAGE_ACCESS_TOKEN` is provided, and gracefully falls back to curated local data otherwise.
+This repository is currently an **active, high-fidelity interactive frontend & E-Office platform**:
+* **Data & Auth Simulation:** Portal pages, organizational directories, 10-digit MSSV / `@eiu.edu.vn` email decoders, ISO/IEC 18004 scannable QR codes, events, e-certificates, and 2-way SV5T workflows run on structured TypeScript data in `src/data/mock-data.ts` and RBAC role state in `src/context/role-context.tsx` (demo persona switcher is gated behind `NODE_ENV !== 'production'` or `NEXT_PUBLIC_ENABLE_DEMO_PERSONA=true`).
 * **Target Production Backend (Planned):** Authentication (`@eiu.edu.vn` Google OAuth), PostgreSQL 15+ tables, enums, Row Level Security (RLS), Storage, and Realtime on **Supabase** are fully specified in [`docs/03_DATABASE_SCHEMA.md`](docs/03_DATABASE_SCHEMA.md) and [`docs/01_PRD.md`](docs/01_PRD.md) for upcoming integration phases.
 
 ---
@@ -125,19 +124,16 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ## 5. Environment Variables
 
-The application runs **out of the box** without `.env.local` by using built-in mock data (`src/data/mock-data.ts`) and fallback news (`FALLBACK_HSV_NEWS`).
+The application runs **out of the box** without `.env.local` using built-in structured datasets (`src/data/mock-data.ts` & `src/data/about-data.ts`).
 
-If you want to enable optional integrations, create a `.env.local` file at the project root (`.env*` is already ignored by `.gitignore`):
+Optional environment variables (`.env*` is ignored by `.gitignore`):
 
 ```env
-# Optional: Live Facebook Fanpage feed for /api/news/facebook-feed
-# Used in src/lib/services/facebook-news.ts
-FB_PAGE_ACCESS_TOKEN=your_facebook_page_access_token
-FB_PAGE_ID=eiuhsv
+# Optional: Enable the 10-persona demo switcher bar on a preview/staging deployment
+NEXT_PUBLIC_ENABLE_DEMO_PERSONA=true
 ```
 
-* **`FB_PAGE_ACCESS_TOKEN`** *(optional)* — Facebook Graph API v19.0 Page Access Token. When unset, `getFacebookHsvNews()` returns `FALLBACK_HSV_NEWS`.
-* **`FB_PAGE_ID`** *(optional, default: `eiuhsv`)* — Target Facebook Page ID or handle.
+* **`NEXT_PUBLIC_ENABLE_DEMO_PERSONA`** *(optional)* — In development (`npm run dev`), the 10-persona demo switcher is enabled automatically. In production builds, set `NEXT_PUBLIC_ENABLE_DEMO_PERSONA=true` only on staging/demo environments; leave unset in production so unauthenticated visitors default strictly to Level 1 access.
 * **`VERCEL_OIDC_TOKEN`** *(managed)* — Automatically injected if you link/pull environment settings with the Vercel CLI (`vercel env pull`). Never commit `.env.local` or secrets to Git.
 
 ---
@@ -198,16 +194,21 @@ To test all 6 permission levels (`role_level` 1–6) and dual-hat appointments w
     │   ├── (public)/                # Public portal pages & layout
     │   ├── (student-portal)/portal/ # Student & member portal
     │   ├── (workspace)/workspace/   # Internal E-Office & management workspace
-    │   └── api/news/facebook-feed/  # Facebook Graph API proxy route
+    │   └── api/contests/grade/      # Server-side quiz grading route (hides correctIndex)
     ├── components/
-    │   ├── public/                  # PublicNavbar, PublicFooter, SubpageBanner
-    │   └── shared/                  # PersonaSwitcherBar, ContestCard, ContestExamModal
+    │   ├── portal/                  # Student portal modals & modular tab views
+    │   ├── public/                  # PublicPortalShell, PublicNavbar, PublicFooter, SubpageBanner
+    │   ├── shared/                  # PersonaSwitcherBar, DeterministicQrCode, ContestSystem
+    │   └── workspace/               # WorkspaceShell & modular E-Office views
     ├── context/
     │   └── role-context.tsx         # RoleProvider & 10 demo personas across 6 RBAC levels
     ├── data/
-    │   └── mock-data.ts             # Org units (25 Branches, 30 Clubs), staff, events, docs, email/MSSV decoders
+    │   ├── about-data.ts            # HSV Charter, Term II Congress, 25 Branches & 30 Clubs roster
+    │   └── mock-data.ts             # Org units, staff, events, docs, email/MSSV decoders
     ├── lib/
-    │   └── services/facebook-news.ts# Facebook [HSV NEWS] fetcher + fallback dataset
+    │   ├── domain-utils.ts          # Date/status helpers, CSV defense, GPA & decision normalizers
+    │   ├── qr-code.ts               # Pure-TypeScript ISO/IEC 18004 QR matrix encoder
+    │   └── server/quiz-answer-key.ts# Server-only quiz answer bank & explanations
     └── types/
         └── index.ts                 # Shared TypeScript interfaces & enums
 ```

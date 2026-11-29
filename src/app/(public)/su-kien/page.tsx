@@ -17,12 +17,20 @@ import { EVENT_ITEMS } from '@/data/mock-data';
 import { useRole } from '@/context/role-context';
 import { useFocusTrap } from '@/hooks/use-focus-trap';
 import {
+  formatEventTimeRange,
+  getEventCardMeta,
+} from '@/lib/domain-utils';
+import {
+  applyWorkspaceEventOverrides,
   getRegisteredEventIds,
+  getServerEmptySnapshot,
+  getStorageSnapshot,
   REGISTERED_EVENTS_KEY,
   setRegisteredEventIds,
   subscribeStorageSync,
+  WORKSPACE_STATE_KEY,
 } from '@/lib/portal-storage';
-import { EventItem, EventStatusTag } from '@/types';
+import type { EventItem } from '@/types';
 import {
   ArrowRight,
   Calendar,
@@ -49,135 +57,6 @@ const EVENT_CRITERIA_PILLS: { id: CriteriaFilter; label: string }[] = [
 ];
 
 const EVENTS_PER_PAGE = 12;
-
-function formatEventTimeRange(
-  startIso?: string | null,
-  endIso?: string | null
-): string {
-  if (!startIso || !endIso) return 'Thời gian đang cập nhật';
-  const s = new Date(startIso);
-  const e = new Date(endIso);
-  if (isNaN(s.getTime()) || isNaN(e.getTime()))
-    return 'Thời gian đang cập nhật';
-  const pad = (n: number) => String(n).padStart(2, '0');
-  const startHours = `${pad(s.getHours())}:${pad(s.getMinutes())}`;
-  const endHours = `${pad(e.getHours())}:${pad(e.getMinutes())}`;
-  const dateStr = `${pad(s.getDate())}/${pad(s.getMonth() + 1)}/${s.getFullYear()}`;
-  return `${startHours} - ${endHours}, ${dateStr}`;
-}
-
-interface EventCardMeta {
-  deadline: string;
-  label: EventStatusTag;
-  bgClass: string;
-  isOpen: boolean;
-  ctaText: string;
-}
-
-function getEventCardMeta(ev: EventItem): EventCardMeta {
-  // 1. Xác định nhãn Tag theo quy định 07 trạng thái của hệ thống
-  let label: EventStatusTag = ev.statusTag || 'Đang mở đăng ký';
-
-  if (!ev.statusTag) {
-    if (ev.certWorkflowStatus === 'ongoing') {
-      label = 'Đang diễn ra';
-    } else if (
-      ev.certWorkflowStatus === 'decision_issued' ||
-      ev.certWorkflowStatus === 'list_submitted_sla'
-    ) {
-      label = 'Đã kết thúc';
-    } else {
-      label = 'Đang mở đăng ký';
-    }
-  }
-
-  // 2. Tính deadline hiển thị
-  const s = ev.startTime ? new Date(ev.startTime) : new Date();
-  const isValidDate = !isNaN(s.getTime());
-  const pad = (n: number) => String(n).padStart(2, '0');
-  const formattedDate = isValidDate
-    ? `${pad(s.getDate())}/${pad(s.getMonth() + 1)}/${s.getFullYear()}`
-    : 'Đang cập nhật';
-
-  // 3. Quy chuẩn màu sắc và thuộc tính tương tác cho 07 loại Tag
-  switch (label) {
-    case 'Chưa mở đăng ký':
-      return {
-        deadline: `Mở đơn: ${formattedDate}`,
-        label: 'Chưa mở đăng ký',
-        bgClass: 'bg-slate-600 text-white',
-        isOpen: false,
-        ctaText: 'CHƯA MỞ ĐƠN',
-      };
-
-    case 'Đang mở đăng ký':
-      return {
-        deadline: `17:00 ${
-          isValidDate
-            ? `${pad(Math.max(1, s.getDate() - 2))}/${pad(s.getMonth() + 1)}/${s.getFullYear()}`
-            : formattedDate
-        }`,
-        label: 'Đang mở đăng ký',
-        bgClass: 'bg-[#51803A] text-white',
-        isOpen: true,
-        ctaText: 'ĐĂNG KÝ NGAY',
-      };
-
-    case 'Còn 5 ngày':
-      return {
-        deadline: `17:00 ${
-          isValidDate
-            ? `${pad(s.getDate())}/${pad(s.getMonth() + 1)}/${s.getFullYear()}`
-            : formattedDate
-        }`,
-        label: 'Còn 5 ngày',
-        bgClass: 'bg-[#FCB900] text-[#02294E]',
-        isOpen: true,
-        ctaText: 'ĐĂNG KÝ NGAY',
-      };
-
-    case 'Còn 2 ngày':
-      return {
-        deadline: `17:00 ${
-          isValidDate
-            ? `${pad(s.getDate())}/${pad(s.getMonth() + 1)}/${s.getFullYear()}`
-            : formattedDate
-        }`,
-        label: 'Còn 2 ngày',
-        bgClass: 'bg-[#C10230] text-white',
-        isOpen: true,
-        ctaText: 'ĐĂNG KÝ NGAY',
-      };
-
-    case 'Đã đóng đăng ký':
-      return {
-        deadline: `17:00 ${formattedDate}`,
-        label: 'Đã đóng đăng ký',
-        bgClass: 'bg-[#EEB31D] text-[#02294E]',
-        isOpen: false,
-        ctaText: 'ĐÃ ĐÓNG ĐƠN',
-      };
-
-    case 'Đang diễn ra':
-      return {
-        deadline: `Diễn ra: ${formattedDate}`,
-        label: 'Đang diễn ra',
-        bgClass: 'bg-[#0054A6] text-white',
-        isOpen: false,
-        ctaText: 'ĐANG DIỄN RA',
-      };
-
-    case 'Đã kết thúc':
-    default:
-      return {
-        deadline: `Hoàn tất: ${formattedDate}`,
-        label: 'Đã kết thúc',
-        bgClass: 'bg-slate-700 text-slate-100',
-        isOpen: false,
-        ctaText: 'NHẬN GCN',
-      };
-  }
-}
 
 function matchesStatus(ev: EventItem, filter: string): boolean {
   if (filter === 'ALL') return true;
@@ -301,14 +180,19 @@ function SuKienContent({
 
   const registeredRaw = useSyncExternalStore(
     subscribeStorageSync,
-    () => {
-      try {
-        return window.localStorage.getItem(REGISTERED_EVENTS_KEY) || '';
-      } catch {
-        return '';
-      }
-    },
-    () => ''
+    () => getStorageSnapshot(REGISTERED_EVENTS_KEY),
+    getServerEmptySnapshot
+  );
+
+  const workspaceRaw = useSyncExternalStore(
+    subscribeStorageSync,
+    () => getStorageSnapshot(WORKSPACE_STATE_KEY),
+    getServerEmptySnapshot
+  );
+
+  const liveEvents = useMemo<EventItem[]>(
+    () => applyWorkspaceEventOverrides(EVENT_ITEMS, workspaceRaw),
+    [workspaceRaw]
   );
 
   const registeredIds = useMemo<string[]>(() => {
@@ -321,6 +205,15 @@ function SuKienContent({
       return [];
     }
   }, [registeredRaw, currentPersona.id]);
+
+  // Đồng bộ sự kiện trong Modal với eventOverrides mới nhất từ /workspace
+  const activeModalEvent = useMemo<EventItem | null>(() => {
+    if (!selectedModalEvent) return null;
+    return (
+      liveEvents.find((ev) => ev.id === selectedModalEvent.id) ||
+      selectedModalEvent
+    );
+  }, [selectedModalEvent, liveEvents]);
 
   const showToast = (msg: string) => {
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
@@ -390,8 +283,17 @@ function SuKienContent({
   };
 
   const handleRegister = (id: string) => {
+    const targetEv = liveEvents.find((item) => item.id === id);
     const current = getRegisteredEventIds(currentPersona.id);
     if (!current.includes(id)) {
+      if (
+        targetEv &&
+        targetEv.maxParticipants > 0 &&
+        targetEv.registeredCount >= targetEv.maxParticipants
+      ) {
+        showToast('Chương trình đã đủ sĩ số đăng ký tối đa.');
+        return;
+      }
       setRegisteredEventIds(currentPersona.id, [...current, id]);
     }
     showToast(
@@ -409,7 +311,7 @@ function SuKienContent({
   };
 
   // Lọc tập sự kiện theo toàn bộ các tiêu chí
-  const filteredEvents = EVENT_ITEMS.filter((ev) => {
+  const filteredEvents = liveEvents.filter((ev) => {
     const matchCrit =
       criteriaFilter === 'ALL' || ev.sv5tCriterion === criteriaFilter;
     const matchStat = matchesStatus(ev, statusFilter);
@@ -450,26 +352,28 @@ function SuKienContent({
   };
 
   const modalBenefits = useMemo(() => {
-    if (!selectedModalEvent) return [];
-    if (selectedModalEvent.benefits && selectedModalEvent.benefits.length > 0) {
-      return selectedModalEvent.benefits;
+    if (!activeModalEvent) return [];
+    if (activeModalEvent.benefits && activeModalEvent.benefits.length > 0) {
+      return activeModalEvent.benefits;
     }
-    const ptsLabel = selectedModalEvent.hasTrainingPoints
-      ? ` và +${selectedModalEvent.trainingPoints ?? 1} điểm rèn luyện`
+    const ptsLabel = activeModalEvent.hasTrainingPoints
+      ? ` và +${activeModalEvent.trainingPoints ?? 1} điểm rèn luyện`
       : '';
     return [
-      `Ghi nhận +${selectedModalEvent.baseVolunteerDays.toFixed(1)} ngày tình nguyện${ptsLabel}.`,
-      `Minh chứng xét chọn tiêu chuẩn "${selectedModalEvent.sv5tCriterion}" Sinh viên 5 Tốt.`,
+      `Ghi nhận +${activeModalEvent.baseVolunteerDays.toFixed(1)} ngày tình nguyện${ptsLabel}.`,
+      `Minh chứng xét chọn tiêu chuẩn "${activeModalEvent.sv5tCriterion}" Sinh viên 5 Tốt.`,
       'Cấp Giấy chứng nhận điện tử (E-Certificate) có mã QR sau khi hoàn thành điểm danh.',
     ];
-  }, [selectedModalEvent]);
+  }, [activeModalEvent]);
 
-  const isModalEventRegistered = selectedModalEvent
-    ? registeredIds.includes(selectedModalEvent.id)
+  const isModalEventRegistered = activeModalEvent
+    ? registeredIds.includes(activeModalEvent.id)
     : false;
 
-  const modalMeta = selectedModalEvent
-    ? getEventCardMeta(selectedModalEvent)
+  const modalMeta = activeModalEvent
+    ? getEventCardMeta(activeModalEvent, {
+        isAlreadyRegistered: isModalEventRegistered,
+      })
     : null;
 
   return (
@@ -1022,7 +926,7 @@ function SuKienContent({
         {/* =====================================================================
             MODAL DIALOG: PHIẾU ĐĂNG KÝ HOẶC NHẬN GCN (CHÂN MODAL GHIM ĐÁY)
            ===================================================================== */}
-        {selectedModalEvent && modalMeta && (
+        {activeModalEvent && modalMeta && (
           <div
             className="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto"
             onClick={(e) => {
@@ -1061,18 +965,18 @@ function SuKienContent({
                 {/* Ảnh thumbnail và thông tin cơ bản sự kiện */}
                 <div className="space-y-3 pb-4 border-b border-slate-200">
                   <div className="relative w-full h-44 sm:h-48 bg-[#02294E] overflow-hidden border border-slate-200">
-                    {selectedModalEvent.imageUrl &&
-                    !failedModalThumbIds[selectedModalEvent.id] ? (
+                    {activeModalEvent.imageUrl &&
+                    !failedModalThumbIds[activeModalEvent.id] ? (
                       <Image
-                        src={selectedModalEvent.imageUrl}
-                        alt={selectedModalEvent.title}
+                        src={activeModalEvent.imageUrl}
+                        alt={activeModalEvent.title}
                         fill
                         sizes="(max-width: 672px) 100vw, 624px"
                         className="object-cover"
                         onError={() =>
                           setFailedModalThumbIds((prev) => ({
                             ...prev,
-                            [selectedModalEvent.id]: true,
+                            [activeModalEvent.id]: true,
                           }))
                         }
                       />
@@ -1080,7 +984,7 @@ function SuKienContent({
                       <div className="w-full h-full eiu-arch-pattern bg-[#02294E] flex items-center justify-center">
                         <Image
                           src="/images/hsv-logo.png"
-                          alt={selectedModalEvent.title}
+                          alt={activeModalEvent.title}
                           width={56}
                           height={56}
                           style={{ width: 'auto' }}
@@ -1094,7 +998,7 @@ function SuKienContent({
                     id="modal-event-title"
                     className="text-base sm:text-lg font-bold text-[#133F68] leading-snug font-eiu-display"
                   >
-                    {selectedModalEvent.title}
+                    {activeModalEvent.title}
                   </h3>
 
                   <div className="text-slate-600 space-y-1.5 sm:text-[13px] font-sans">
@@ -1102,19 +1006,19 @@ function SuKienContent({
                       <Calendar className="w-4 h-4 text-[#A68556] shrink-0" />
                       <span>
                         {formatEventTimeRange(
-                          selectedModalEvent.startTime,
-                          selectedModalEvent.endTime
+                          activeModalEvent.startTime,
+                          activeModalEvent.endTime
                         )}
                       </span>
                     </div>
                     <div className="flex items-center gap-2">
                       <MapPin className="w-4 h-4 text-[#8E6D3E] shrink-0" />
-                      <span>{selectedModalEvent.location}</span>
+                      <span>{activeModalEvent.location}</span>
                     </div>
                     <div className="flex items-center gap-2">
                       <Users className="w-4 h-4 text-[#0054A6] shrink-0" />
                       <span>
-                        Đơn vị tổ chức: {selectedModalEvent.organizerUnit}
+                        Đơn vị tổ chức: {activeModalEvent.organizerUnit}
                       </span>
                     </div>
                   </div>
@@ -1143,8 +1047,8 @@ function SuKienContent({
                     Mô tả chương trình
                   </div>
                   <p className="text-slate-700 text-xs sm:text-[13px] leading-relaxed font-sans">
-                    {selectedModalEvent.description ||
-                      `Chương trình "${selectedModalEvent.title}" do ${selectedModalEvent.organizerUnit} tổ chức tại ${selectedModalEvent.location}, hướng tới rèn luyện tiêu chuẩn "${selectedModalEvent.sv5tCriterion}" cho sinh viên EIU.`}
+                    {activeModalEvent.description ||
+                      `Chương trình "${activeModalEvent.title}" do ${activeModalEvent.organizerUnit} tổ chức tại ${activeModalEvent.location}, hướng tới rèn luyện tiêu chuẩn "${activeModalEvent.sv5tCriterion}" cho sinh viên EIU.`}
                   </p>
                 </div>
 
@@ -1162,7 +1066,7 @@ function SuKienContent({
                     </div>
                   </div>
                   <DeterministicQrCode
-                    value={`CHECKIN:${selectedModalEvent.id}:${currentPersona.studentId}`}
+                    value={`CHECKIN:${activeModalEvent.id}:${currentPersona.studentId}`}
                     size={48}
                     label={`Mã QR điểm danh ${currentPersona.fullName}`}
                     className="shrink-0 border border-slate-200"
@@ -1187,19 +1091,41 @@ function SuKienContent({
                 )}
 
                 {!modalMeta.isOpen && modalMeta.label === 'Đã kết thúc' && (
-                  <div className="p-4 bg-[#51803A]/10 border border-[#51803A]/30 border-t-3 border-t-[#51803A] space-y-2">
-                    <div className="font-bold text-emerald-900 flex items-center gap-1.5 uppercase font-eiu-display">
-                      <CheckCircle2 className="w-4 h-4 text-[#51803A]" />
-                      <span>
-                        Chương trình đã kết thúc và Ban hành Giấy chứng nhận
-                      </span>
+                  activeModalEvent.certWorkflowStatus === 'list_submitted_sla' ? (
+                    <div className="p-4 bg-[#FFF9F0] border border-[#FCB900]/45 border-t-3 border-t-[#FCB900] space-y-2">
+                      <div className="font-bold text-[#8F5200] flex items-center gap-1.5 uppercase font-eiu-display">
+                        <Clock className="w-4 h-4 text-[#8F5200]" />
+                        <span>
+                          Đang thẩm định danh sách và trình ký Quyết định (SLA{' '}
+                          {String(activeModalEvent.slaDaysRemaining ?? 4).padStart(
+                            2,
+                            '0'
+                          )}
+                          /07 ngày làm việc)
+                        </span>
+                      </div>
+                      <p className="text-slate-700 leading-relaxed font-sans">
+                        Đơn vị tổ chức đã nộp Phụ lục 1 (xếp theo MSSV tăng dần).
+                        Sau khi Thường trực Hội Sinh viên Trường ký ban hành Quyết
+                        định trên E-Office, hệ thống sẽ tự động kích hoạt tra cứu
+                        E-Certificate tại đây.
+                      </p>
                     </div>
-                    <p className="text-emerald-900/90 leading-relaxed font-sans">
-                      {selectedModalEvent.decisionNumber
-                        ? `Đã ban hành Quyết định số ${selectedModalEvent.decisionNumber} công nhận ngày tình nguyện và cấp E-Certificate có mã QR xác thực.`
-                        : 'Sự kiện đã hoàn tất. Bạn có thể tra cứu và tải Giấy chứng nhận điện tử (E-Certificate) chính thức.'}
-                    </p>
-                  </div>
+                  ) : (
+                    <div className="p-4 bg-[#51803A]/10 border border-[#51803A]/30 border-t-3 border-t-[#51803A] space-y-2">
+                      <div className="font-bold text-emerald-900 flex items-center gap-1.5 uppercase font-eiu-display">
+                        <CheckCircle2 className="w-4 h-4 text-[#51803A]" />
+                        <span>
+                          Chương trình đã kết thúc và Ban hành Giấy chứng nhận
+                        </span>
+                      </div>
+                      <p className="text-emerald-900/90 leading-relaxed font-sans">
+                        {activeModalEvent.decisionNumber
+                          ? `Đã ban hành Quyết định số ${activeModalEvent.decisionNumber} công nhận ngày tình nguyện và cấp E-Certificate có mã QR xác thực.`
+                          : 'Sự kiện đã hoàn tất. Bạn có thể tra cứu và tải Giấy chứng nhận điện tử (E-Certificate) chính thức.'}
+                      </p>
+                    </div>
+                  )
                 )}
 
                 {!modalMeta.isOpen && modalMeta.label === 'Chưa mở đăng ký' && (
@@ -1247,7 +1173,7 @@ function SuKienContent({
                   <div className="flex flex-col sm:flex-row gap-2">
                     <button
                       type="button"
-                      onClick={() => handleRegister(selectedModalEvent.id)}
+                      onClick={() => handleRegister(activeModalEvent.id)}
                       className={`flex-1 py-3 text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer font-eiu-display min-h-[44px] shadow-sm ${
                         isModalEventRegistered
                           ? 'bg-[#51803A] text-white hover:bg-[#436C2F]'
@@ -1263,7 +1189,7 @@ function SuKienContent({
                       <button
                         type="button"
                         onClick={() =>
-                          handleCancelRegister(selectedModalEvent.id)
+                          handleCancelRegister(activeModalEvent.id)
                         }
                         className="px-4 py-3 border border-slate-300 hover:border-[#C10230] text-slate-700 hover:text-[#C10230] hover:bg-red-50/50 text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer font-eiu-display min-h-[44px] shrink-0"
                       >
@@ -1271,12 +1197,13 @@ function SuKienContent({
                       </button>
                     )}
                   </div>
-                ) : modalMeta.label === 'Đã kết thúc' ? (
+                ) : modalMeta.label === 'Đã kết thúc' &&
+                  activeModalEvent.certWorkflowStatus !== 'list_submitted_sla' ? (
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <Link
                       href={`/tra-cuu-gcn?q=${encodeURIComponent(
-                        selectedModalEvent.decisionNumber ||
-                          selectedModalEvent.title
+                        activeModalEvent.decisionNumber ||
+                          activeModalEvent.title
                       )}`}
                       onClick={closeEventModal}
                       className="min-h-[44px] inline-flex items-center gap-1.5 px-5 py-2.5 bg-[#133F68] hover:bg-[#0054A6] text-white text-xs font-bold uppercase tracking-wider font-eiu-display"

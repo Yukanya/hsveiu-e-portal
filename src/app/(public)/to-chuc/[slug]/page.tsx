@@ -4,12 +4,16 @@ import React, { Suspense, use, useState } from 'react';
 import Link from 'next/link';
 import { SubpageBanner } from '@/components/public/subpage-banner';
 import {
+  CHI_HOI_LIST,
+  EIU_CLUBS_DIRECTORY,
+} from '@/data/about-data';
+import {
   BRANCH_UNITS,
   CLUB_UNITS,
   FACULTY_METADATA,
 } from '@/data/mock-data';
 import { useRole } from '@/context/role-context';
-import { ClubUnit } from '@/types';
+import type { ClubUnit } from '@/types';
 import {
   ArrowLeft,
   Award,
@@ -124,6 +128,7 @@ function UnitMicrositeContent({ slug }: { slug: string }) {
      ======================================================================== */
   if (club) {
     const sv5tBenefit = getClubSv5tBenefit(club);
+    const directoryProfile = EIU_CLUBS_DIRECTORY.find((c) => c.slug === club.slug);
     const siblingClubs = CLUB_UNITS.filter(
       (c) => c.category === club.category && c.id !== club.id
     ).slice(0, 4);
@@ -131,13 +136,13 @@ function UnitMicrositeContent({ slug }: { slug: string }) {
     return (
       <div className="bg-[#F5F5F5] min-h-screen pb-16">
         <SubpageBanner
-          title={club.name}
-          subtitle={club.description}
+          title={directoryProfile?.name || club.name}
+          subtitle={directoryProfile?.description || club.description}
           breadcrumbs={[
-            { label: 'Chi hội và CLB', href: '/to-chuc?tab=clubs' },
+            { label: 'Chi hội và CLB', href: '/to-chuc?tab=clb' },
             {
               label: club.categoryLabel,
-              href: `/to-chuc?tab=clubs&category=${club.category}`,
+              href: `/to-chuc?tab=clb&category=${club.category}`,
             },
             { label: club.shortName },
           ]}
@@ -189,12 +194,24 @@ function UnitMicrositeContent({ slug }: { slug: string }) {
                     <div className="sm:col-span-4 font-bold text-slate-900">
                       Cơ cấu điều hành chuẩn:
                     </div>
-                    <div className="sm:col-span-8 text-slate-800 space-y-1">
+                    <div className="sm:col-span-8 text-slate-800 space-y-1.5">
                       <div>
-                        <strong>Ban Chủ nhiệm 05 đồng chí</strong> (01 Chủ
-                        nhiệm, 02 Phó Chủ nhiệm, 02 Ủy viên BCN)
+                        <strong>
+                          {directoryProfile?.isHsvAffiliated
+                            ? 'Đơn vị trực thuộc trực tiếp Hội Sinh viên Trường'
+                            : 'Câu lạc bộ Sinh viên Trường Đại học Quốc tế Miền Đông'}
+                        </strong>
                       </div>
-                      {club.presidentName && (
+                      {directoryProfile &&
+                      directoryProfile.boardMembers.length > 0 ? (
+                        <ul className="space-y-1 text-xs text-[#0054A6] font-semibold">
+                          {directoryProfile.boardMembers.map((bm, idx) => (
+                            <li key={idx}>
+                              • {bm.role}: Đ/c {bm.fullName}
+                            </li>
+                          ))}
+                        </ul>
+                      ) : club.presidentName ? (
                         <div className="text-xs text-[#0054A6] font-semibold">
                           •{' '}
                           {club.unitType === 'team' ? 'Đội trưởng' : 'Chủ nhiệm'}
@@ -203,7 +220,7 @@ function UnitMicrositeContent({ slug }: { slug: string }) {
                             ? ` • Phó CN: Đ/c ${club.vicePresidentName}`
                             : ''}
                         </div>
-                      )}
+                      ) : null}
                       {club.mentorName && (
                         <div className="text-xs text-slate-600">
                           • Cố vấn chuyên môn (Mentor):{' '}
@@ -532,6 +549,7 @@ function UnitMicrositeContent({ slug }: { slug: string }) {
      TRƯỜNG HỢP 2: MICRO-SITE CHI HỘI SINH VIÊN (25 CHI HỘI THUỘC 04 KHOA)
      ======================================================================== */
   const b = branch!;
+  const chiHoiRoster = CHI_HOI_LIST.find((ch) => ch.slug === b.slug);
   const facultyMeta = FACULTY_METADATA[b.facultyCode];
   const isCollectiveQualified =
     b.sv5tRegisteredRate === 100 &&
@@ -693,15 +711,34 @@ function UnitMicrositeContent({ slug }: { slug: string }) {
                   <div className="sm:col-span-4 font-bold text-slate-900">
                     Cơ cấu BCH Chi hội:
                   </div>
-                  <div className="sm:col-span-8 text-slate-800 space-y-1">
-                    <div>
-                      <strong>05 đồng chí</strong> (01 Chi hội trưởng, 02 Chi
-                      hội phó, 02 Ủy viên BCH Chi hội)
-                    </div>
-                    {b.branchPresidentName && (
-                      <div className="text-xs text-[#133F68] font-semibold">
-                        • Chi hội trưởng: Đ/c {b.branchPresidentName}
-                      </div>
+                  <div className="sm:col-span-8 text-slate-800 space-y-1.5">
+                    {chiHoiRoster && chiHoiRoster.boardMembers.length > 0 ? (
+                      <>
+                        <div>
+                          <strong>
+                            Ban Chấp hành đương nhiệm ({chiHoiRoster.boardMembers.length} đồng chí)
+                          </strong>
+                        </div>
+                        <ul className="space-y-1 text-xs text-[#133F68] font-semibold">
+                          {chiHoiRoster.boardMembers.map((bm, idx) => (
+                            <li key={idx}>
+                              • {bm.position}: Đ/c {bm.fullName}
+                            </li>
+                          ))}
+                        </ul>
+                      </>
+                    ) : (
+                      <>
+                        <div>
+                          <strong>05 đồng chí</strong> (01 Chi hội trưởng, 02 Chi
+                          hội phó, 02 Ủy viên BCH Chi hội)
+                        </div>
+                        {b.branchPresidentName && (
+                          <div className="text-xs text-[#133F68] font-semibold">
+                            • Chi hội trưởng: Đ/c {b.branchPresidentName}
+                          </div>
+                        )}
+                      </>
                     )}
                   </div>
                 </div>

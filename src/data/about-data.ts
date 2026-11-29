@@ -129,7 +129,7 @@ export interface ClubBoardMember {
 export interface EiuClubProfile {
   id: string;
   code: string;
-  slug?: string;
+  slug: string;
   name: string;
   englishName?: string;
   group: ClubDirectoryGroup;
@@ -1696,7 +1696,7 @@ export const EIU_CLUBS_DIRECTORY: EiuClubProfile[] = [
   {
     id: 'hsv-beam',
     code: 'BEAM',
-    slug: 'clb-truyen-thong-su-kien-beam',
+    slug: 'clb-cong-dong-eiu-beam-club',
     name: 'CLB Truyền thông Sự kiện BEAM',
     englishName: 'EIU BEAM Club',
     group: 'CONG_DONG',
@@ -1718,7 +1718,7 @@ export const EIU_CLUBS_DIRECTORY: EiuClubProfile[] = [
   {
     id: 'hsv-mcvu',
     code: 'MCVU',
-    slug: 'clb-mc-voiceup',
+    slug: 'clb-nghe-thuat-eiu-the-voice-up-club',
     name: 'CLB MC VoiceUP',
     englishName: 'Voice Up Club',
     group: 'NGHE_THUAT',
@@ -1738,7 +1738,7 @@ export const EIU_CLUBS_DIRECTORY: EiuClubProfile[] = [
   {
     id: 'hsv-bdc',
     code: 'BDC',
-    slug: 'clb-hien-mau-tinh-nguyen-eiu',
+    slug: 'clb-cong-dong-blood-donation-club',
     name: 'CLB Hiến máu Tình nguyện EIU',
     englishName: 'EIU Blood Donation Club',
     group: 'CONG_DONG',
@@ -1756,7 +1756,7 @@ export const EIU_CLUBS_DIRECTORY: EiuClubProfile[] = [
   {
     id: 'hsv-tre',
     code: 'TRE',
-    slug: 'clb-van-nghe-the-rising-ether',
+    slug: 'clb-nghe-thuat-the-rising-ether-club',
     name: 'CLB Văn nghệ The Rising Ether (TRE)',
     englishName: 'TRE Club',
     group: 'NGHE_THUAT',
@@ -1775,6 +1775,7 @@ export const EIU_CLUBS_DIRECTORY: EiuClubProfile[] = [
   {
     id: 'eiu-honors',
     code: 'HONORS',
+    slug: 'clb-hoc-thuat-honors-club',
     name: 'Câu lạc bộ Honors',
     englishName: 'Honors Club',
     group: 'HOC_THUAT',
@@ -1790,6 +1791,7 @@ export const EIU_CLUBS_DIRECTORY: EiuClubProfile[] = [
   {
     id: 'eiu-bbs-finance',
     code: 'BBS-FIN',
+    slug: 'clb-hoc-thuat-bbs-finance-club',
     name: 'Câu lạc bộ Tài chính BBS (BBS Finance)',
     englishName: 'BBS Finance Club',
     group: 'HOC_THUAT',
@@ -1805,6 +1807,7 @@ export const EIU_CLUBS_DIRECTORY: EiuClubProfile[] = [
   {
     id: 'eiu-technical',
     code: 'SET-TECH',
+    slug: 'clb-hoc-thuat-eiu-student-technical-club',
     name: 'Câu lạc bộ Sinh viên Kỹ thuật EIU',
     englishName: 'EIU Student Technical Club',
     group: 'HOC_THUAT',
@@ -1824,6 +1827,7 @@ export const EIU_CLUBS_DIRECTORY: EiuClubProfile[] = [
   {
     id: 'eiu-it',
     code: 'IT-CLUB',
+    slug: 'clb-hoc-thuat-eiu-it-club',
     name: 'Câu lạc bộ Công nghệ Thông tin EIU',
     englishName: 'EIU IT Club',
     group: 'HOC_THUAT',
@@ -1836,6 +1840,7 @@ export const EIU_CLUBS_DIRECTORY: EiuClubProfile[] = [
   {
     id: 'eiu-economics',
     code: 'ECON',
+    slug: 'clb-hoc-thuat-eiu-economics-club',
     name: 'Câu lạc bộ Kinh tế EIU',
     englishName: 'EIU Economics Club',
     group: 'HOC_THUAT',
@@ -1850,6 +1855,7 @@ export const EIU_CLUBS_DIRECTORY: EiuClubProfile[] = [
   {
     id: 'eiu-bumblebee',
     code: 'BUMBLEBEE',
+    slug: 'clb-nghe-thuat-bumblebee-dance-club',
     name: 'Câu lạc bộ Bumblebee Dance',
     englishName: 'Bumblebee Dance Club',
     group: 'NGHE_THUAT',
@@ -1866,6 +1872,7 @@ export const EIU_CLUBS_DIRECTORY: EiuClubProfile[] = [
   {
     id: 'eiu-passion',
     code: 'PASSION',
+    slug: 'clb-nghe-thuat-passion-club',
     name: 'Câu lạc bộ Passion',
     englishName: 'Passion Club',
     group: 'NGHE_THUAT',
@@ -1881,6 +1888,7 @@ export const EIU_CLUBS_DIRECTORY: EiuClubProfile[] = [
   {
     id: 'eiu-photography',
     code: 'PHOTO',
+    slug: 'clb-nghe-thuat-eiu-photography-club',
     name: 'Câu lạc bộ Nhiếp ảnh EIU',
     englishName: 'EIU Photography Club',
     group: 'NGHE_THUAT',
@@ -1896,6 +1904,7 @@ export const EIU_CLUBS_DIRECTORY: EiuClubProfile[] = [
   {
     id: 'eiu-soarers',
     code: 'SOARERS',
+    slug: 'clb-nghe-thuat-soarers-club',
     name: 'Câu lạc bộ Soarers',
     englishName: 'Soarers Club',
     group: 'NGHE_THUAT',
@@ -1911,6 +1920,7 @@ export const EIU_CLUBS_DIRECTORY: EiuClubProfile[] = [
   {
     id: 'eiu-villains',
     code: 'VILLAINS',
+    slug: 'clb-nghe-thuat-the-villains',
     name: 'Câu lạc bộ The Villains',
     englishName: 'The Villains Club',
     group: 'NGHE_THUAT',
@@ -1930,6 +1940,7 @@ export const EIU_CLUBS_DIRECTORY: EiuClubProfile[] = [
   {
     id: 'eiu-helios',
     code: 'HELIOS',
+    slug: 'clb-nghe-thuat-helios-cheer-club',
     name: 'Câu lạc bộ Helios Cheer',
     englishName: 'Helios Cheer Club',
     group: 'NGHE_THUAT',
@@ -1946,6 +1957,7 @@ export const EIU_CLUBS_DIRECTORY: EiuClubProfile[] = [
   {
     id: 'eiu-nauzzy',
     code: 'NAUZZY',
+    slug: 'clb-nghe-thuat-nauzzy-dance',
     name: 'Câu lạc bộ NAUZZY Dance',
     englishName: 'NAUZZY Dance Club',
     group: 'NGHE_THUAT',
@@ -1961,6 +1973,7 @@ export const EIU_CLUBS_DIRECTORY: EiuClubProfile[] = [
   {
     id: 'eiu-korean',
     code: 'KOREAN',
+    slug: 'clb-hoc-thuat-eiu-korean-club',
     name: 'Câu lạc bộ Văn hóa Hàn Quốc EIU',
     englishName: 'EIU Korean Club',
     group: 'NGHE_THUAT',
@@ -1973,6 +1986,7 @@ export const EIU_CLUBS_DIRECTORY: EiuClubProfile[] = [
   {
     id: 'eiu-kurume',
     code: 'KURUME',
+    slug: 'clb-nghe-thuat-eiu-kurume-club',
     name: 'Câu lạc bộ Kurume',
     englishName: 'Kurume Club',
     group: 'NGHE_THUAT',
@@ -1987,6 +2001,7 @@ export const EIU_CLUBS_DIRECTORY: EiuClubProfile[] = [
   {
     id: 'eiu-pingpong',
     code: 'PINGPONG',
+    slug: 'clb-the-thao-eiu-ping-pong-club',
     name: 'Câu lạc bộ Bóng bàn EIU',
     englishName: 'EIU Ping-Pong Club',
     group: 'THE_THAO',
@@ -2002,6 +2017,7 @@ export const EIU_CLUBS_DIRECTORY: EiuClubProfile[] = [
   {
     id: 'eiu-firelions',
     code: 'FIRELIONS',
+    slug: 'clb-the-thao-firelions',
     name: 'Câu lạc bộ Bóng rổ FIRELIONS',
     englishName: 'FIRELIONS Basketball Club',
     group: 'THE_THAO',
@@ -2020,6 +2036,7 @@ export const EIU_CLUBS_DIRECTORY: EiuClubProfile[] = [
   {
     id: 'eiu-ace',
     code: 'ACE',
+    slug: 'clb-the-thao-eiu-ace-volleyball-club',
     name: 'Câu lạc bộ Bóng chuyền ACE',
     englishName: 'ACE Volleyball Club',
     group: 'THE_THAO',
@@ -2040,6 +2057,7 @@ export const EIU_CLUBS_DIRECTORY: EiuClubProfile[] = [
   {
     id: 'eiu-badminton',
     code: 'BADMINTON',
+    slug: 'clb-the-thao-eiu-badminton-club',
     name: 'Câu lạc bộ Cầu lông EIU',
     englishName: 'EIU Badminton Club',
     group: 'THE_THAO',
@@ -2053,6 +2071,7 @@ export const EIU_CLUBS_DIRECTORY: EiuClubProfile[] = [
   {
     id: 'eiu-football',
     code: 'FOOTBALL',
+    slug: 'clb-the-thao-eiu-football-club',
     name: 'Câu lạc bộ Bóng đá EIU',
     englishName: 'EIU Football Club',
     group: 'THE_THAO',
@@ -2065,6 +2084,7 @@ export const EIU_CLUBS_DIRECTORY: EiuClubProfile[] = [
   {
     id: 'eiu-calisthenics',
     code: 'CALISTHENICS',
+    slug: 'clb-the-thao-eiu-calisthenics-club',
     name: 'Câu lạc bộ Calisthenics EIU',
     englishName: 'EIU Calisthenics Club',
     group: 'THE_THAO',
@@ -2077,6 +2097,7 @@ export const EIU_CLUBS_DIRECTORY: EiuClubProfile[] = [
   {
     id: 'eiu-taekwondo',
     code: 'TAEKWONDO',
+    slug: 'clb-the-thao-eiu-taekwondo-club',
     name: 'Câu lạc bộ Taekwondo EIU',
     englishName: 'EIU Taekwondo Club',
     group: 'THE_THAO',
@@ -2091,6 +2112,7 @@ export const EIU_CLUBS_DIRECTORY: EiuClubProfile[] = [
   {
     id: 'eiu-hospitality',
     code: 'HOSPITALITY',
+    slug: 'clb-cong-dong-eiu-hospitality-club',
     name: 'Câu lạc bộ Hospitality',
     englishName: 'Hospitality Club',
     group: 'CONG_DONG',
@@ -2106,6 +2128,7 @@ export const EIU_CLUBS_DIRECTORY: EiuClubProfile[] = [
   {
     id: 'eiu-sunshine',
     code: 'SUNSHINE',
+    slug: 'clb-cong-dong-sunshine-club',
     name: 'Câu lạc bộ Sunshine (Nhà Nắng)',
     englishName: 'Sunshine Club',
     group: 'CONG_DONG',
@@ -2122,6 +2145,7 @@ export const EIU_CLUBS_DIRECTORY: EiuClubProfile[] = [
   {
     id: 'eiu-first-aid',
     code: 'FIRST-AID',
+    slug: 'clb-cong-dong-eiu-first-aid-club',
     name: 'Câu lạc bộ Sơ Cấp Cứu Ban Đầu (First Aid)',
     englishName: 'First Aid Club',
     group: 'CONG_DONG',

@@ -6,7 +6,8 @@ import Image from 'next/image';
 import { useSearchParams } from 'next/navigation';
 import { SubpageBanner } from '@/components/public/subpage-banner';
 import { NEWS_POSTS } from '@/data/mock-data';
-import { NewsPost } from '@/types';
+import { formatDateDot } from '@/lib/domain-utils';
+import type { NewsPost } from '@/types';
 import {
   ArrowRight,
   Calendar,
@@ -38,16 +39,6 @@ const FEATURED_SLIDES_COUNT = 3;
 const FEATURED_AUTOPLAY_MS = 5000;
 // Lưới tin tức hiển thị tất cả các tin, chia mỗi trang 09 tin để tạo bố cục lưới 3x3
 const GRID_ITEMS_PER_PAGE = 9;
-
-function formatDateDot(dateStr?: string | null): string {
-  if (!dateStr || typeof dateStr !== 'string') return '';
-  const datePart = dateStr.includes('T') ? dateStr.split('T')[0] : dateStr;
-  const parts = datePart.split('-');
-  if (parts.length === 3 && parts[0].length === 4) {
-    return `${parts[2]}.${parts[1]}.${parts[0]}`;
-  }
-  return dateStr;
-}
 
 function getLatestPostYearMonth(posts: NewsPost[]): string {
   const validMonths = posts

@@ -272,8 +272,12 @@ export interface OnlineQuizQuestion {
     | 'Hội nhập tốt';
   question: string;
   options: string[];
+}
+
+export interface GradedQuizFeedback {
   correctIndex: number;
   explanation: string;
+  isCorrect: boolean;
 }
 
 export type ContestTopicCategory =

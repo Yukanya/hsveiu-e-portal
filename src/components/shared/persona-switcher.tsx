@@ -1,17 +1,28 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, {
+  useEffect,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useRole } from '@/context/role-context';
 import {
-  BRANCH_UNITS,
-  CLUB_UNITS,
-  EVENT_ITEMS,
-  NEWS_POSTS,
-  OFFICIAL_DOCUMENTS,
-} from '@/data/mock-data';
-import { getAllCertificates } from '@/lib/portal-storage';
+  getServerEmptySnapshot,
+  getStorageSnapshot,
+  ISSUED_CERTS_KEY,
+  subscribeStorageSync,
+} from '@/lib/portal-storage';
+import type {
+  BranchUnit,
+  ClubUnit,
+  EventItem,
+  IssuedCertificateRecord,
+  NewsPost,
+  OfficialDocumentItem,
+} from '@/types';
 import {
   ChevronDown,
   Search,
@@ -20,6 +31,15 @@ import {
   X,
 } from 'lucide-react';
 
+interface SearchDatasets {
+  BRANCH_UNITS: BranchUnit[];
+  CLUB_UNITS: ClubUnit[];
+  EVENT_ITEMS: EventItem[];
+  ISSUED_CERTIFICATES: IssuedCertificateRecord[];
+  NEWS_POSTS: NewsPost[];
+  OFFICIAL_DOCUMENTS: OfficialDocumentItem[];
+}
+
 export function PersonaSwitcherBar() {
   const {
     currentPersona,
@@ -27,6 +47,7 @@ export function PersonaSwitcherBar() {
     setPersonaById,
     setActivePositionById,
     allPersonas,
+    isDemoPersonaEnabled,
   } = useRole();
   const pathname = usePathname();
   const router = useRouter();
@@ -35,10 +56,38 @@ export function PersonaSwitcherBar() {
     'NONE'
   );
   const [globalQuery, setGlobalQuery] = useState('');
+  const [datasets, setDatasets] = useState<SearchDatasets | null>(null);
 
   const isWorkspaceRoute = pathname.startsWith('/workspace');
 
-  // Phím tắt Cmd/Ctrl + K mở nhanh khay Tìm kiếm Toàn Cổng (trên các trang công khai và Portal)
+  // Lắng nghe dữ liệu GCN động để khay tìm kiếm cập nhật tức thời ngay khi vừa ký Quyết định
+  const dynamicCertsRaw = useSyncExternalStore(
+    subscribeStorageSync,
+    () => getStorageSnapshot(ISSUED_CERTS_KEY),
+    getServerEmptySnapshot
+  );
+
+  // Chỉ tải gói dữ liệu tìm kiếm khi người dùng thực sự mở khay Tìm kiếm (giảm kích thước bundle gốc)
+  useEffect(() => {
+    if (openDrawer !== 'SEARCH' || datasets) return;
+    let active = true;
+    import('@/data/mock-data').then((mod) => {
+      if (!active) return;
+      setDatasets({
+        BRANCH_UNITS: mod.BRANCH_UNITS,
+        CLUB_UNITS: mod.CLUB_UNITS,
+        EVENT_ITEMS: mod.EVENT_ITEMS,
+        ISSUED_CERTIFICATES: mod.ISSUED_CERTIFICATES,
+        NEWS_POSTS: mod.NEWS_POSTS,
+        OFFICIAL_DOCUMENTS: mod.OFFICIAL_DOCUMENTS,
+      });
+    });
+    return () => {
+      active = false;
+    };
+  }, [openDrawer, datasets]);
+
+  // Phím tắt Cmd/Ctrl + K mở nhanh khay Tìm kiếm Toàn Cổng
   useEffect(() => {
     if (isWorkspaceRoute) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -55,9 +104,21 @@ export function PersonaSwitcherBar() {
 
   const quickResults = useMemo(() => {
     const q = globalQuery.trim().toLowerCase();
-    if (!q) return null;
+    if (!q || !datasets) return null;
 
-    const allCerts = getAllCertificates();
+    let allCerts = datasets.ISSUED_CERTIFICATES;
+    if (dynamicCertsRaw) {
+      try {
+        const parsed = JSON.parse(dynamicCertsRaw) as IssuedCertificateRecord[];
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          const seen = new Set(allCerts.map((c) => c.certCode));
+          allCerts = [...parsed.filter((c) => !seen.has(c.certCode)), ...allCerts];
+        }
+      } catch {
+        // Bỏ qua lỗi đọc JSON
+      }
+    }
+
     const certs = allCerts
       .filter(
         (c) =>
@@ -68,26 +129,26 @@ export function PersonaSwitcherBar() {
       )
       .slice(0, 3);
 
-    const docs = OFFICIAL_DOCUMENTS.filter(
+    const docs = datasets.OFFICIAL_DOCUMENTS.filter(
       (d) =>
         d.documentNumber.toLowerCase().includes(q) ||
         d.title.toLowerCase().includes(q)
     ).slice(0, 3);
 
-    const posts = NEWS_POSTS.filter(
+    const posts = datasets.NEWS_POSTS.filter(
       (p) =>
         p.title.toLowerCase().includes(q) ||
         p.categoryLabel.toLowerCase().includes(q)
     ).slice(0, 3);
 
-    const events = EVENT_ITEMS.filter(
+    const events = datasets.EVENT_ITEMS.filter(
       (e) =>
         e.title.toLowerCase().includes(q) ||
         e.organizerUnit.toLowerCase().includes(q)
     ).slice(0, 3);
 
     const units = [
-      ...CLUB_UNITS.filter(
+      ...datasets.CLUB_UNITS.filter(
         (c) =>
           c.name.toLowerCase().includes(q) ||
           c.shortName.toLowerCase().includes(q) ||
@@ -98,7 +159,7 @@ export function PersonaSwitcherBar() {
         sub: `CLB/Đội • ${c.categoryLabel}`,
         href: `/to-chuc/${c.slug}`,
       })),
-      ...BRANCH_UNITS.filter(
+      ...datasets.BRANCH_UNITS.filter(
         (b) =>
           b.code.toLowerCase().includes(q) ||
           b.name.toLowerCase().includes(q) ||
@@ -112,9 +173,8 @@ export function PersonaSwitcherBar() {
     ].slice(0, 4);
 
     return { certs, docs, posts, events, units };
-  }, [globalQuery]);
+  }, [globalQuery, datasets, dynamicCertsRaw]);
 
-  // Ẩn hoàn toàn thanh utility công khai khi ở trong vỏ E-Office riêng (/workspace)
   if (isWorkspaceRoute) {
     return null;
   }
@@ -159,7 +219,10 @@ export function PersonaSwitcherBar() {
             <span className="hidden sm:inline">TÌM KIẾM</span>
           </button>
 
-          <span className="hidden sm:inline-block h-3 w-px bg-white/35" aria-hidden="true" />
+          <span
+            className="hidden sm:inline-block h-3 w-px bg-white/35"
+            aria-hidden="true"
+          />
 
           <Link
             href="/portal"
@@ -172,39 +235,51 @@ export function PersonaSwitcherBar() {
             HỒ SƠ HỘI VIÊN
           </Link>
 
-          <span className="hidden sm:inline-block h-3 w-px bg-white/35" aria-hidden="true" />
+          {activePosition.roleLevel >= 2 && (
+            <>
+              <span
+                className="hidden sm:inline-block h-3 w-px bg-white/35"
+                aria-hidden="true"
+              />
+              <Link
+                href="/workspace"
+                className="min-h-[36px] sm:min-h-[32px] inline-flex items-center uppercase tracking-wide transition-colors px-2 py-1 rounded-xs text-white/95 hover:text-[#DED1BE] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FCB900]"
+              >
+                E-OFFICE
+              </Link>
+            </>
+          )}
 
-          <Link
-            href="/workspace"
-            className="min-h-[36px] sm:min-h-[32px] inline-flex items-center uppercase tracking-wide transition-colors px-2 py-1 rounded-xs text-white/95 hover:text-[#DED1BE] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FCB900]"
-          >
-            E-OFFICE
-          </Link>
-
-          <span className="hidden sm:inline-block h-3 w-px bg-white/35" aria-hidden="true" />
-
-          <button
-            type="button"
-            onClick={() =>
-              setOpenDrawer(openDrawer === 'PERSONA' ? 'NONE' : 'PERSONA')
-            }
-            aria-expanded={openDrawer === 'PERSONA'}
-            aria-controls="persona-switcher-panel"
-            className={`min-h-[36px] sm:min-h-[32px] inline-flex items-center gap-1.5 uppercase tracking-wide font-semibold transition-colors cursor-pointer px-2 py-1 rounded-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FCB900] ${
-              openDrawer === 'PERSONA'
-                ? 'text-[#FCB900]'
-                : 'text-white hover:text-[#FCB900]'
-            }`}
-          >
-            <UserCheck className="w-3.5 h-3.5 text-[#00BCFF] hidden sm:inline" />
-            <span className="truncate max-w-[205px] sm:max-w-none">
-              {currentPersona.fullName}
-              {currentPersona.studentId !== '-'
-                ? ` (${currentPersona.studentId})`
-                : ''}
-            </span>
-            <ChevronDown className="w-3.5 h-3.5 shrink-0" />
-          </button>
+          {(isDemoPersonaEnabled || currentPersona.positions.length > 1) && (
+            <>
+              <span
+                className="hidden sm:inline-block h-3 w-px bg-white/35"
+                aria-hidden="true"
+              />
+              <button
+                type="button"
+                onClick={() =>
+                  setOpenDrawer(openDrawer === 'PERSONA' ? 'NONE' : 'PERSONA')
+                }
+                aria-expanded={openDrawer === 'PERSONA'}
+                aria-controls="persona-switcher-panel"
+                className={`min-h-[36px] sm:min-h-[32px] inline-flex items-center gap-1.5 uppercase tracking-wide font-semibold transition-colors cursor-pointer px-2 py-1 rounded-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FCB900] ${
+                  openDrawer === 'PERSONA'
+                    ? 'text-[#FCB900]'
+                    : 'text-white hover:text-[#FCB900]'
+                }`}
+              >
+                <UserCheck className="w-3.5 h-3.5 text-[#00BCFF] hidden sm:inline" />
+                <span className="truncate max-w-[205px] sm:max-w-none">
+                  {currentPersona.fullName}
+                  {currentPersona.studentId !== '-'
+                    ? ` (${currentPersona.studentId})`
+                    : ''}
+                </span>
+                <ChevronDown className="w-3.5 h-3.5 shrink-0" />
+              </button>
+            </>
+          )}
         </div>
       </div>
 
@@ -258,29 +333,53 @@ export function PersonaSwitcherBar() {
                 type="submit"
                 className="min-h-[44px] sm:min-h-10 px-6 bg-[#A68556] hover:bg-[#8e7046] text-white text-xs font-bold uppercase tracking-wider cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FCB900]"
               >
-                Tìm kiếm
+                Tra cứu
               </button>
             </form>
 
-            {quickResults ? (
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1 text-xs">
-                <div className="bg-[#133F68] border border-white/10 p-3.5 space-y-2">
-                  <div className="font-bold uppercase tracking-wider text-[#FCB900] text-[11px]">
+            {quickResults &&
+            quickResults.certs.length +
+              quickResults.docs.length +
+              quickResults.posts.length +
+              quickResults.events.length +
+              quickResults.units.length ===
+              0 ? (
+              <div className="p-3 bg-white/5 border border-white/15 text-xs text-slate-300 font-sans">
+                Không tìm thấy kết quả khớp trực tiếp với từ khóa{' '}
+                <strong className="text-white">&ldquo;{globalQuery.trim()}&rdquo;</strong>.
+                Nhấn <strong>Tra cứu</strong> để tìm sâu hơn trên trang Tin tức hoặc
+                Tra cứu Giấy chứng nhận.
+              </div>
+            ) : null}
+
+            {quickResults &&
+            quickResults.certs.length +
+              quickResults.docs.length +
+              quickResults.posts.length +
+              quickResults.events.length +
+              quickResults.units.length >
+              0 ? (
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs pt-1 font-sans">
+                <div className="bg-white/5 border border-white/15 p-3 space-y-2">
+                  <div className="font-bold text-[#FCB900] uppercase text-[11px] font-eiu-display">
                     Giấy chứng nhận và Văn bản ({quickResults.certs.length + quickResults.docs.length})
                   </div>
-                  {quickResults.certs.length === 0 && quickResults.docs.length === 0 ? (
-                    <p className="text-white/70">Không khớp hồ sơ GCN hoặc Quyết định.</p>
+                  {quickResults.certs.length === 0 &&
+                  quickResults.docs.length === 0 ? (
+                    <p className="text-slate-400">Không có kết quả khớp.</p>
                   ) : (
-                    <ul className="space-y-2">
+                    <ul className="space-y-1.5">
                       {quickResults.certs.map((c) => (
                         <li key={c.id}>
                           <Link
-                            href={`/tra-cuu-gcn?q=${encodeURIComponent(c.studentId)}`}
+                            href={`/tra-cuu-gcn?q=${encodeURIComponent(c.certCode)}`}
                             onClick={() => setOpenDrawer('NONE')}
                             className="block py-0.5 hover:text-[#FCB900] focus-visible:outline-none focus-visible:text-[#FCB900]"
                           >
-                            <span className="font-eiu-serif text-[#00BCFF]">{c.studentId}</span> —{' '}
-                            <strong>{c.fullName}</strong> ({c.decisionNumber})
+                            <span className="font-eiu-serif text-[#00BCFF]">
+                              {c.certCode}
+                            </span>{' '}
+                            — {c.fullName} ({c.studentId})
                           </Link>
                         </li>
                       ))}
@@ -291,8 +390,10 @@ export function PersonaSwitcherBar() {
                             onClick={() => setOpenDrawer('NONE')}
                             className="block py-0.5 hover:text-[#FCB900] line-clamp-1 focus-visible:outline-none focus-visible:text-[#FCB900]"
                           >
-                            <span className="font-eiu-serif text-[#DED1BE]">{d.documentNumber}</span>:{' '}
-                            {d.title}
+                            <span className="font-eiu-serif text-[#DED1BE]">
+                              {d.documentNumber}
+                            </span>{' '}
+                            — {d.title}
                           </Link>
                         </li>
                       ))}
@@ -300,14 +401,14 @@ export function PersonaSwitcherBar() {
                   )}
                 </div>
 
-                <div className="bg-[#133F68] border border-white/10 p-3.5 space-y-2">
-                  <div className="font-bold uppercase tracking-wider text-[#FCB900] text-[11px]">
-                    25 Chi hội và 30 CLB ({quickResults.units.length})
+                <div className="bg-white/5 border border-white/15 p-3 space-y-2">
+                  <div className="font-bold text-[#FCB900] uppercase text-[11px] font-eiu-display">
+                    Chi hội và CLB / Đội ({quickResults.units.length})
                   </div>
                   {quickResults.units.length === 0 ? (
-                    <p className="text-white/70">Không khớp mã Chi hội hoặc tên CLB.</p>
+                    <p className="text-slate-400">Không có đơn vị khớp.</p>
                   ) : (
-                    <ul className="space-y-2">
+                    <ul className="space-y-1.5">
                       {quickResults.units.map((u) => (
                         <li key={u.code}>
                           <Link
@@ -315,8 +416,8 @@ export function PersonaSwitcherBar() {
                             onClick={() => setOpenDrawer('NONE')}
                             className="block py-0.5 hover:text-[#FCB900] focus-visible:outline-none focus-visible:text-[#FCB900]"
                           >
-                            <strong className="text-white">{u.name}</strong>
-                            <span className="block text-[11px] text-[#DED1BE]">{u.sub}</span>
+                            <strong>{u.name}</strong>{' '}
+                            <span className="text-slate-300">({u.sub})</span>
                           </Link>
                         </li>
                       ))}
@@ -324,14 +425,15 @@ export function PersonaSwitcherBar() {
                   )}
                 </div>
 
-                <div className="bg-[#133F68] border border-white/10 p-3.5 space-y-2">
-                  <div className="font-bold uppercase tracking-wider text-[#FCB900] text-[11px]">
+                <div className="bg-white/5 border border-white/15 p-3 space-y-2">
+                  <div className="font-bold text-[#FCB900] uppercase text-[11px] font-eiu-display">
                     Tin tức và Sự kiện ({quickResults.posts.length + quickResults.events.length})
                   </div>
-                  {quickResults.posts.length === 0 && quickResults.events.length === 0 ? (
-                    <p className="text-white/70">Không khớp bài viết hoặc sự kiện.</p>
+                  {quickResults.posts.length === 0 &&
+                  quickResults.events.length === 0 ? (
+                    <p className="text-slate-400">Không có tin/sự kiện khớp.</p>
                   ) : (
-                    <ul className="space-y-2">
+                    <ul className="space-y-1.5">
                       {quickResults.posts.map((p) => (
                         <li key={p.id}>
                           <Link
@@ -339,7 +441,7 @@ export function PersonaSwitcherBar() {
                             onClick={() => setOpenDrawer('NONE')}
                             className="block py-0.5 hover:text-[#FCB900] line-clamp-1 focus-visible:outline-none focus-visible:text-[#FCB900]"
                           >
-                            [Tin tức] {p.title}
+                            [Tin] {p.title}
                           </Link>
                         </li>
                       ))}
@@ -363,94 +465,97 @@ export function PersonaSwitcherBar() {
         </div>
       )}
 
-      {/* KHAY 2: CHUYỂN ĐỔI TÀI KHOẢN VÀ VAI TRÒ CÔNG TÁC */}
-      {openDrawer === 'PERSONA' && (
-        <div
-          id="persona-switcher-panel"
-          role="region"
-          aria-label="Tài khoản và vai trò công tác"
-          onKeyDown={(e) => {
-            if (e.key === 'Escape') setOpenDrawer('NONE');
-          }}
-          className="bg-[#02294E] border-t border-white/15 shadow-2xl"
-        >
-          <div className={`${containerClass} mx-auto px-4 sm:px-6 py-4 space-y-3`}>
-            <div className="flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#FCB900] font-eiu-display">
-                <ShieldCheck className="w-4 h-4 text-[#00BCFF]" />
-                <span>Tài khoản và Vai trò công tác</span>
-              </span>
-              <button
-                type="button"
-                onClick={() => setOpenDrawer('NONE')}
-                aria-label="Đóng khay chuyển vai trò"
-                className="min-h-11 min-w-11 inline-flex items-center justify-center text-white/80 hover:text-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FCB900]"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label
-                  htmlFor="select-demo-persona"
-                  className="block text-xs text-[#DED1BE] mb-1 font-sans"
+      {/* KHAY 2: CHUYỂN ĐỔI TÀI KHOẢN (DEMO) VÀ VAI TRÒ KIÊM NHIỆM */}
+      {openDrawer === 'PERSONA' &&
+        (isDemoPersonaEnabled || currentPersona.positions.length > 1) && (
+          <div
+            id="persona-switcher-panel"
+            role="region"
+            aria-label="Tài khoản và vai trò công tác"
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') setOpenDrawer('NONE');
+            }}
+            className="bg-[#02294E] border-t border-white/15 shadow-2xl"
+          >
+            <div className={`${containerClass} mx-auto px-4 sm:px-6 py-4 space-y-3`}>
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#FCB900] font-eiu-display">
+                  <ShieldCheck className="w-4 h-4 text-[#00BCFF]" />
+                  <span>Tài khoản và Vai trò công tác</span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setOpenDrawer('NONE')}
+                  aria-label="Đóng khay chuyển vai trò"
+                  className="min-h-11 min-w-11 inline-flex items-center justify-center text-white/80 hover:text-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FCB900]"
                 >
-                  Tài khoản:
-                </label>
-                <div className="relative">
-                  <select
-                    id="select-demo-persona"
-                    name="demoPersona"
-                    value={currentPersona.id}
-                    onChange={(e) => setPersonaById(e.target.value)}
-                    className="w-full min-h-11 sm:min-h-9 bg-white text-slate-900 pl-3 pr-8 py-0 text-base sm:text-xs font-medium appearance-none leading-normal cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00BCFF]"
-                  >
-                    {allPersonas.map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {p.fullName} ({p.studentId}) —{' '}
-                        {p.bchRole !== 'Không' ? p.bchRole : p.internalDeptRole}
-                      </option>
-                    ))}
-                  </select>
-                  <ChevronDown
-                    className="w-3.5 h-3.5 text-[#133F68] pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2"
-                    aria-hidden="true"
-                  />
-                </div>
+                  <X className="w-4 h-4" />
+                </button>
               </div>
 
-              <div>
-                <label
-                  htmlFor="select-active-position"
-                  className="block text-xs text-[#DED1BE] mb-1 font-sans"
-                >
-                  Vai trò công tác:
-                </label>
-                <div className="relative">
-                  <select
-                    id="select-active-position"
-                    name="activePosition"
-                    value={activePosition.id}
-                    onChange={(e) => setActivePositionById(e.target.value)}
-                    className="w-full min-h-11 sm:min-h-9 bg-white text-slate-900 pl-3 pr-8 py-0 text-base sm:text-xs font-semibold appearance-none leading-normal cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00BCFF]"
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {isDemoPersonaEnabled && (
+                  <div>
+                    <label
+                      htmlFor="select-demo-persona"
+                      className="block text-xs text-[#DED1BE] mb-1 font-sans"
+                    >
+                      Tài khoản kiểm thử (Chế độ Demo):
+                    </label>
+                    <div className="relative">
+                      <select
+                        id="select-demo-persona"
+                        name="demoPersona"
+                        value={currentPersona.id}
+                        onChange={(e) => setPersonaById(e.target.value)}
+                        className="w-full min-h-11 sm:min-h-9 bg-white text-slate-900 pl-3 pr-8 py-0 text-base sm:text-xs font-medium appearance-none leading-normal cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00BCFF]"
+                      >
+                        {allPersonas.map((p) => (
+                          <option key={p.id} value={p.id}>
+                            {p.fullName} ({p.studentId}) —{' '}
+                            {p.bchRole !== 'Không' ? p.bchRole : p.internalDeptRole}
+                          </option>
+                        ))}
+                      </select>
+                      <ChevronDown
+                        className="w-3.5 h-3.5 text-[#133F68] pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2"
+                        aria-hidden="true"
+                      />
+                    </div>
+                  </div>
+                )}
+
+                <div>
+                  <label
+                    htmlFor="select-active-position"
+                    className="block text-xs text-[#DED1BE] mb-1 font-sans"
                   >
-                    {currentPersona.positions.map((pos) => (
-                      <option key={pos.id} value={pos.id}>
-                        [Cấp {pos.roleLevel}/6] {pos.positionTitle} — {pos.unitName}
-                      </option>
-                    ))}
-                  </select>
-                  <ChevronDown
-                    className="w-3.5 h-3.5 text-[#133F68] pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2"
-                    aria-hidden="true"
-                  />
+                    Vai trò công tác:
+                  </label>
+                  <div className="relative">
+                    <select
+                      id="select-active-position"
+                      name="activePosition"
+                      value={activePosition.id}
+                      onChange={(e) => setActivePositionById(e.target.value)}
+                      className="w-full min-h-11 sm:min-h-9 bg-white text-slate-900 pl-3 pr-8 py-0 text-base sm:text-xs font-semibold appearance-none leading-normal cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00BCFF]"
+                    >
+                      {currentPersona.positions.map((pos) => (
+                        <option key={pos.id} value={pos.id}>
+                          [Cấp {pos.roleLevel}/6] {pos.positionTitle} — {pos.unitName}
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronDown
+                      className="w-3.5 h-3.5 text-[#133F68] pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2"
+                      aria-hidden="true"
+                    />
+                  </div>
                 </div>
               </div>
             </div>
           </div>
-        </div>
-      )}
+        )}
     </div>
   );
 }

@@ -22,126 +22,18 @@ import {
   Star,
   Users,
 } from 'lucide-react';
-import { FALLBACK_HSV_NEWS } from '@/lib/services/facebook-news';
+import {
+  formatDateDot,
+  formatEventTimeRange,
+  getEventCardMeta,
+} from '@/lib/domain-utils';
 
-function formatDateDot(dateStr?: string | null): string {
-  if (!dateStr || typeof dateStr !== 'string') return '';
-  const datePart = dateStr.includes('T') ? dateStr.split('T')[0] : dateStr;
-  const parts = datePart.split('-');
-  if (parts.length === 3 && parts[0].length === 4) {
-    return `${parts[2]}.${parts[1]}.${parts[0]}`;
-  }
-  return dateStr;
-}
-
-function formatEventTimeRange(startIso?: string | null, endIso?: string | null): string {
-  if (!startIso || !endIso) return 'Thời gian đang cập nhật';
-  const s = new Date(startIso);
-  const e = new Date(endIso);
-  if (isNaN(s.getTime()) || isNaN(e.getTime())) return 'Thời gian đang cập nhật';
-  const pad = (n: number) => String(n).padStart(2, '0');
-  const startHours = `${pad(s.getHours())}:${pad(s.getMinutes())}`;
-  const endHours = `${pad(e.getHours())}:${pad(e.getMinutes())}`;
-  const dateStr = `${pad(s.getDate())}/${pad(s.getMonth() + 1)}/${s.getFullYear()}`;
-  return `${startHours} - ${endHours}, ${dateStr}`;
-}
-
-function getEventCardMeta(ev: (typeof EVENT_ITEMS)[0]) {
-  if (!ev) {
-    return {
-      deadline: 'Đang cập nhật',
-      label: 'Đang mở đăng ký',
-      bgClass: 'bg-[#51803A] text-white',
-      isOpen: false,
-      ctaText: 'CHƯA MỞ ĐƠN',
-    };
-  }
-
-  let label = ev.statusTag || 'Đang mở đăng ký';
-  if (!ev.statusTag) {
-    if (ev.certWorkflowStatus === 'ongoing') {
-      label = 'Đang diễn ra';
-    } else if (
-      ev.certWorkflowStatus === 'decision_issued' ||
-      ev.certWorkflowStatus === 'list_submitted_sla'
-    ) {
-      label = 'Đã kết thúc';
-    } else {
-      label = 'Đang mở đăng ký';
-    }
-  }
-
-  const s = ev.startTime ? new Date(ev.startTime) : new Date();
-  const isValidDate = !isNaN(s.getTime());
-  const pad = (n: number) => String(n).padStart(2, '0');
-  const formattedDate = isValidDate
-    ? `${pad(s.getDate())}/${pad(s.getMonth() + 1)}/${s.getFullYear()}`
-    : 'Đang cập nhật';
-
-  switch (label) {
-    case 'Chưa mở đăng ký':
-      return {
-        deadline: `Mở đơn: ${formattedDate}`,
-        label: 'Chưa mở đăng ký',
-        bgClass: 'bg-slate-600 text-white',
-        isOpen: false,
-        ctaText: 'CHƯA MỞ ĐƠN',
-      };
-    case 'Đang mở đăng ký':
-      return {
-        deadline: `17:00 ${
-          isValidDate
-            ? `${pad(Math.max(1, s.getDate() - 2))}/${pad(s.getMonth() + 1)}/${s.getFullYear()}`
-            : formattedDate
-        }`,
-        label: 'Đang mở đăng ký',
-        bgClass: 'bg-[#51803A] text-white',
-        isOpen: true,
-        ctaText: 'ĐĂNG KÝ NGAY',
-      };
-    case 'Còn 5 ngày':
-      return {
-        deadline: `17:00 ${formattedDate}`,
-        label: 'Còn 5 ngày',
-        bgClass: 'bg-[#FCB900] text-[#02294E]',
-        isOpen: true,
-        ctaText: 'ĐĂNG KÝ NGAY',
-      };
-    case 'Còn 2 ngày':
-      return {
-        deadline: `17:00 ${formattedDate}`,
-        label: 'Còn 2 ngày',
-        bgClass: 'bg-[#C10230] text-white',
-        isOpen: true,
-        ctaText: 'ĐĂNG KÝ NGAY',
-      };
-    case 'Đã đóng đăng ký':
-      return {
-        deadline: `17:00 ${formattedDate}`,
-        label: 'Đã đóng đăng ký',
-        bgClass: 'bg-[#EEB31D] text-[#02294E]',
-        isOpen: false,
-        ctaText: 'ĐÃ ĐÓNG ĐƠN',
-      };
-    case 'Đang diễn ra':
-      return {
-        deadline: `Diễn ra: ${formattedDate}`,
-        label: 'Đang diễn ra',
-        bgClass: 'bg-[#0054A6] text-white',
-        isOpen: false,
-        ctaText: 'ĐANG DIỄN RA',
-      };
-    case 'Đã kết thúc':
-    default:
-      return {
-        deadline: `Hoàn tất: ${formattedDate}`,
-        label: 'Đã kết thúc',
-        bgClass: 'bg-slate-700 text-slate-100',
-        isOpen: false,
-        ctaText: 'NHẬN GCN',
-      };
-  }
-}
+const HOME_NEWS_FALLBACK_IMAGES = [
+  '/images/sv5t/luong-gia-han.jpg',
+  '/images/sv5t/dang-tri-toan.jpg',
+  '/images/sv5t/nguyen-nhu-quynh.jpg',
+  '/images/sv5t/tran-thi-thu-huyen.jpg',
+];
 
 const EVENT_CRITERIA_PILLS = [
   { id: 'ALL', label: 'TẤT CẢ' },
@@ -977,9 +869,9 @@ export default function HomePage() {
                     </div>
 
                     <div className="w-20 sm:w-24 h-14 sm:h-16 shrink-0 bg-[#02294E] border border-slate-200 overflow-hidden relative group-hover:border-[#0054A6] transition-colors rounded-xs">
-                      {(post.imageUrl || FALLBACK_HSV_NEWS[idx + 2]?.imageUrl) && !failedNewsImages[post.id] ? (
+                      {(post.imageUrl || HOME_NEWS_FALLBACK_IMAGES[idx]) && !failedNewsImages[post.id] ? (
                         <Image
-                          src={(post.imageUrl || FALLBACK_HSV_NEWS[idx + 2]?.imageUrl) as string}
+                          src={(post.imageUrl || HOME_NEWS_FALLBACK_IMAGES[idx]) as string}
                           alt={post.title}
                           fill
                           sizes="96px"

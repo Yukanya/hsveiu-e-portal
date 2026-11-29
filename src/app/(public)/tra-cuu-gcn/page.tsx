@@ -6,32 +6,26 @@ import { SubpageBanner } from '@/components/public/subpage-banner';
 import { CertificatePreviewPhuLuc2 } from '@/components/shared/certificate-preview';
 import {
   decodeEiuStudentId,
-  ISSUED_CERTIFICATES,
   OFFICIAL_DOCUMENTS,
 } from '@/data/mock-data';
 import {
+  looksLikeDecisionQuery,
+  normalizeDecisionCode,
+} from '@/lib/domain-utils';
+import {
+  getServerEmptySnapshot,
+  getStorageSnapshot,
   ISSUED_CERTS_KEY,
+  mergeDynamicCertificatesRaw,
   subscribeStorageSync,
 } from '@/lib/portal-storage';
-import { IssuedCertificateRecord } from '@/types';
+import type { IssuedCertificateRecord } from '@/types';
 import {
   AlertCircle,
   Eye,
   Search,
   ShieldCheck,
 } from 'lucide-react';
-
-function getDynamicCertsSnapshot(): string {
-  try {
-    return window.localStorage.getItem(ISSUED_CERTS_KEY) || '';
-  } catch {
-    return '';
-  }
-}
-
-function getServerDynamicCertsSnapshot(): string {
-  return '';
-}
 
 function TraCuuGcnContent({ initialQuery }: { initialQuery: string }) {
   const [inputVal, setInputVal] = useState(initialQuery);
@@ -40,37 +34,32 @@ function TraCuuGcnContent({ initialQuery }: { initialQuery: string }) {
 
   const dynamicCertsRaw = useSyncExternalStore(
     subscribeStorageSync,
-    getDynamicCertsSnapshot,
-    getServerDynamicCertsSnapshot
+    () => getStorageSnapshot(ISSUED_CERTS_KEY),
+    getServerEmptySnapshot
   );
 
-  const allCertificates = useMemo<IssuedCertificateRecord[]>(() => {
-    if (!dynamicCertsRaw) return ISSUED_CERTIFICATES;
-    try {
-      const parsed = JSON.parse(dynamicCertsRaw) as IssuedCertificateRecord[];
-      if (!Array.isArray(parsed) || parsed.length === 0) {
-        return ISSUED_CERTIFICATES;
-      }
-      const seen = new Set(ISSUED_CERTIFICATES.map((c) => c.certCode));
-      return [...parsed.filter((c) => !seen.has(c.certCode)), ...ISSUED_CERTIFICATES];
-    } catch {
-      return ISSUED_CERTIFICATES;
-    }
-  }, [dynamicCertsRaw]);
+  const allCertificates = useMemo<IssuedCertificateRecord[]>(
+    () => mergeDynamicCertificatesRaw(dynamicCertsRaw),
+    [dynamicCertsRaw]
+  );
 
   const normalized = submittedQuery.trim();
   const upper = normalized.toUpperCase();
 
-  // Phân tích loại mã tra cứu: (1) Số Quyết định, (2) Mã GCN, hoặc (3) MSSV / Họ tên
-  const isDecisionSearch =
-    upper.includes('/QĐ-HSV') || upper === '32/QĐ' || upper === 'QD32';
+  // Phân tích loại mã tra cứu: (1) Số Quyết định khớp chính xác, (2) Mã GCN, hoặc (3) MSSV / Họ tên
+  const isDecisionSearch = looksLikeDecisionQuery(normalized);
+  const canonicalDecisionQuery = isDecisionSearch
+    ? normalizeDecisionCode(normalized)
+    : null;
 
   const matchedCerts: IssuedCertificateRecord[] = !normalized
     ? []
     : isDecisionSearch
-    ? allCertificates.filter((c) =>
-        c.decisionNumber.toUpperCase().includes(upper.replace('QD32', '32/QĐ'))
-      )
+    ? canonicalDecisionQuery
+      ? allCertificates.filter(
+          (c) => normalizeDecisionCode(c.decisionNumber) === canonicalDecisionQuery
+        )
+      : []
     : allCertificates.filter(
         (c) =>
           c.studentId === normalized ||
@@ -86,12 +75,19 @@ function TraCuuGcnContent({ initialQuery }: { initialQuery: string }) {
     : null;
 
   const matchedDecisionDoc = isDecisionSearch
-    ? OFFICIAL_DOCUMENTS.find((d) =>
-        d.documentNumber.toUpperCase().includes(upper)
-      )
+    ? canonicalDecisionQuery
+      ? OFFICIAL_DOCUMENTS.find(
+          (d) =>
+            d.id !== 'doc-qd-28' &&
+            normalizeDecisionCode(d.documentNumber) === canonicalDecisionQuery
+        )
+      : undefined
     : activePreviewCert
     ? OFFICIAL_DOCUMENTS.find(
-        (d) => d.documentNumber === activePreviewCert.decisionNumber
+        (d) =>
+          d.id !== 'doc-qd-28' &&
+          normalizeDecisionCode(d.documentNumber) ===
+            normalizeDecisionCode(activePreviewCert.decisionNumber)
       )
     : undefined;
 

@@ -13,14 +13,13 @@ import { useRole } from '@/context/role-context';
 import { useFocusTrap } from '@/hooks/use-focus-trap';
 import {
   CONTEST_ATTEMPTS_KEY,
-  emitStorageSync,
   getContestDraftKey,
   LEGACY_CONTEST_ATTEMPTS_KEY,
   readJsonStorage,
   subscribeStorageSync,
   writeJsonStorage,
 } from '@/lib/portal-storage';
-import { OnlineContestItem } from '@/types';
+import type { GradedQuizFeedback, OnlineContestItem } from '@/types';
 import {
   CheckCircle2,
   ChevronRight,
@@ -42,6 +41,7 @@ export interface ContestAttemptRecord {
   totalQuestions: number;
   passed: boolean;
   answers: Record<string, number>;
+  feedbackByQuestion?: Record<string, GradedQuizFeedback>;
   completedAt: string;
 }
 
@@ -169,7 +169,6 @@ export function useContestAttempts() {
         },
       };
       writeJsonStorage(CONTEST_ATTEMPTS_KEY, nextMap, true);
-      emitStorageSync();
     },
     [currentPersona.id]
   );
@@ -202,20 +201,40 @@ export interface ContestCardMeta {
   ctaText: string;
 }
 
-export function getContestCardMeta(c: OnlineContestItem): ContestCardMeta {
-  const e = c.endTime ? new Date(c.endTime) : new Date();
-  const s = c.startTime ? new Date(c.startTime) : new Date();
+export function getContestCardMeta(
+  c: OnlineContestItem,
+  nowMs: number | null = typeof window !== 'undefined' ? Date.now() : null
+): ContestCardMeta {
+  const e = c.endTime ? new Date(c.endTime) : null;
+  const s = c.startTime ? new Date(c.startTime) : null;
+  const hasValidEnd = Boolean(e && !isNaN(e.getTime()));
+  const hasValidStart = Boolean(s && !isNaN(s.getTime()));
   const pad = (n: number) => String(n).padStart(2, '0');
-  const endDateFormatted = !isNaN(e.getTime())
-    ? `${pad(e.getHours())}:${pad(e.getMinutes())} ${pad(e.getDate())}/${pad(
-        e.getMonth() + 1
-      )}/${e.getFullYear()}`
+  const endDateFormatted = hasValidEnd
+    ? `${pad((e as Date).getHours())}:${pad((e as Date).getMinutes())} ${pad(
+        (e as Date).getDate()
+      )}/${pad((e as Date).getMonth() + 1)}/${(e as Date).getFullYear()}`
     : 'Đang cập nhật';
-  const startDateFormatted = !isNaN(s.getTime())
-    ? `${pad(s.getDate())}/${pad(s.getMonth() + 1)}/${s.getFullYear()}`
+  const startDateFormatted = hasValidStart
+    ? `${pad((s as Date).getDate())}/${pad((s as Date).getMonth() + 1)}/${(
+        s as Date
+      ).getFullYear()}`
     : 'Đang cập nhật';
 
-  switch (c.statusTag) {
+  let effectiveTag = c.statusTag;
+  if (nowMs !== null && hasValidEnd && nowMs > (e as Date).getTime()) {
+    effectiveTag = 'Đã kết thúc';
+  } else if (
+    (effectiveTag === 'Đang mở đăng ký' ||
+      effectiveTag === 'Còn 5 ngày' ||
+      effectiveTag === 'Còn 2 ngày') &&
+    c.maxParticipants > 0 &&
+    c.participantsCount >= c.maxParticipants
+  ) {
+    effectiveTag = 'Đã đóng đăng ký';
+  }
+
+  switch (effectiveTag) {
     case 'Chưa mở đăng ký':
       return {
         deadline: `Mở thi: ${startDateFormatted}`,
@@ -274,8 +293,10 @@ export function getContestCardMeta(c: OnlineContestItem): ContestCardMeta {
     default:
       return {
         deadline: `Hoàn tất: ${
-          !isNaN(e.getTime())
-            ? `${pad(e.getDate())}/${pad(e.getMonth() + 1)}/${e.getFullYear()}`
+          hasValidEnd
+            ? `${pad((e as Date).getDate())}/${pad(
+                (e as Date).getMonth() + 1
+              )}/${(e as Date).getFullYear()}`
             : 'Đang cập nhật'
         }`,
         label: 'Đã kết thúc',
@@ -508,6 +529,7 @@ function ContestExamModalInner({
     () => attempt || null
   );
   const [confirmMode, setConfirmMode] = useState<ExamConfirmMode>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const hasAutoSubmittedRef = useRef(false);
   const modalDialogRef = useRef<HTMLDivElement>(null);
   const confirmDialogRef = useRef<HTMLDivElement>(null);
@@ -522,34 +544,59 @@ function ContestExamModalInner({
   }, [contest.id, currentPersona.id, step, answers, examEndsAt]);
 
   const handleSubmitExam = useCallback(
-    (nextStep: ModalStep = 'result') => {
-      const totalQuestions = contest.questions.length || 1;
-      const correctCount = contest.questions.reduce(
-        (acc, q) => acc + (answers[q.id] === q.correctIndex ? 1 : 0),
-        0
-      );
-      const scorePct = Math.round((correctCount / totalQuestions) * 100);
-      const passed = scorePct >= contest.passScore;
+    async (nextStep: ModalStep = 'result') => {
+      if (isSubmitting) return;
+      setIsSubmitting(true);
+      try {
+        const res = await fetch('/api/contests/grade', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contestId: contest.id,
+            answers,
+          }),
+        });
+        const payload = (await res.json()) as {
+          success?: boolean;
+          correctCount?: number;
+          totalQuestions?: number;
+          scorePct?: number;
+          passed?: boolean;
+          feedbackByQuestion?: Record<string, GradedQuizFeedback>;
+        };
 
-      const record: ContestAttemptRecord = {
-        contestId: contest.id,
-        attemptsUsed: 1,
-        bestScore: scorePct,
-        correctCount,
-        totalQuestions,
-        passed,
-        answers,
-        completedAt: new Date().toISOString(),
-      };
-      clearContestDraft(currentPersona.id, contest.id);
-      setHasSavedDraft(false);
-      setExamEndsAt(null);
-      setLatestResult(record);
-      onSaveAttempt(record);
-      setConfirmMode(null);
-      setStep(nextStep);
+        const totalQuestions =
+          payload.totalQuestions || contest.questions.length || 1;
+        const correctCount = payload.correctCount ?? 0;
+        const scorePct =
+          payload.scorePct ?? Math.round((correctCount / totalQuestions) * 100);
+        const passed = payload.passed ?? scorePct >= contest.passScore;
+
+        const record: ContestAttemptRecord = {
+          contestId: contest.id,
+          attemptsUsed: 1,
+          bestScore: scorePct,
+          correctCount,
+          totalQuestions,
+          passed,
+          answers,
+          feedbackByQuestion: payload.feedbackByQuestion,
+          completedAt: new Date().toISOString(),
+        };
+        clearContestDraft(currentPersona.id, contest.id);
+        setHasSavedDraft(false);
+        setExamEndsAt(null);
+        setLatestResult(record);
+        onSaveAttempt(record);
+        setConfirmMode(null);
+        setStep(nextStep);
+      } catch {
+        setConfirmMode(null);
+      } finally {
+        setIsSubmitting(false);
+      }
     },
-    [contest, currentPersona.id, answers, onSaveAttempt]
+    [contest, currentPersona.id, answers, onSaveAttempt, isSubmitting]
   );
 
   // Countdown Timer during active exam step
@@ -876,9 +923,32 @@ function ContestExamModalInner({
                   </div>
                   <button
                     type="button"
-                    onClick={() => {
-                      setLatestResult(attempt);
+                    onClick={async () => {
                       setAnswers(attempt.answers);
+                      if (attempt.feedbackByQuestion) {
+                        setLatestResult(attempt);
+                        setStep('result');
+                        return;
+                      }
+                      try {
+                        const res = await fetch('/api/contests/grade', {
+                          method: 'POST',
+                          headers: { 'Content-Type': 'application/json' },
+                          body: JSON.stringify({
+                            contestId: contest.id,
+                            answers: attempt.answers,
+                          }),
+                        });
+                        const payload = (await res.json()) as {
+                          feedbackByQuestion?: Record<string, GradedQuizFeedback>;
+                        };
+                        setLatestResult({
+                          ...attempt,
+                          feedbackByQuestion: payload.feedbackByQuestion,
+                        });
+                      } catch {
+                        setLatestResult(attempt);
+                      }
                       setStep('result');
                     }}
                     className="px-3.5 py-2 bg-white border border-slate-300 hover:border-[#133F68] text-[#133F68] font-bold uppercase font-eiu-display shrink-0 cursor-pointer"
@@ -1065,6 +1135,7 @@ function ContestExamModalInner({
               <div className="space-y-3">
                 {contest.questions.map((q, qIdx) => {
                   const chosen = latestResult.answers[q.id];
+                  const fb = latestResult.feedbackByQuestion?.[q.id];
                   return (
                     <div
                       key={q.id}
@@ -1079,7 +1150,7 @@ function ContestExamModalInner({
                       <div className="space-y-1.5 text-xs font-sans">
                         {q.options.map((opt, optIdx) => {
                           const isPicked = chosen === optIdx;
-                          const isRight = q.correctIndex === optIdx;
+                          const isRight = fb ? fb.correctIndex === optIdx : false;
                           let cls =
                             'border-slate-200 bg-[#F8FAFC] text-slate-700';
                           if (isRight) {
@@ -1102,12 +1173,14 @@ function ContestExamModalInner({
                           );
                         })}
                       </div>
-                      <div className="p-3 bg-[#F0F6FC] border border-[#0054A6]/25 text-xs text-slate-700 leading-relaxed font-sans">
-                        <strong className="text-[#133F68]">
-                          Căn cứ và Giải thích:
-                        </strong>{' '}
-                        {q.explanation}
-                      </div>
+                      {fb?.explanation && (
+                        <div className="p-3 bg-[#F0F6FC] border border-[#0054A6]/25 text-xs text-slate-700 leading-relaxed font-sans">
+                          <strong className="text-[#133F68]">
+                            Căn cứ và Giải thích:
+                          </strong>{' '}
+                          {fb.explanation}
+                        </div>
+                      )}
                     </div>
                   );
                 })}
@@ -1183,10 +1256,11 @@ function ContestExamModalInner({
                       </button>
                       <button
                         type="button"
-                        onClick={() => handleSubmitExam('intro')}
-                        className="min-h-[44px] px-4 py-2 bg-[#C10230] hover:bg-[#9E0024] text-white text-xs font-bold uppercase tracking-wider font-eiu-display cursor-pointer transition-colors"
+                        disabled={isSubmitting}
+                        onClick={() => void handleSubmitExam('result')}
+                        className="min-h-[44px] px-4 py-2 bg-[#C10230] hover:bg-[#9E0024] disabled:opacity-60 text-white text-xs font-bold uppercase tracking-wider font-eiu-display cursor-pointer transition-colors"
                       >
-                        Nộp bài ngay
+                        {isSubmitting ? 'Đang chấm...' : 'Nộp bài ngay'}
                       </button>
                     </>
                   ) : (
@@ -1200,10 +1274,11 @@ function ContestExamModalInner({
                       </button>
                       <button
                         type="button"
-                        onClick={() => handleSubmitExam('result')}
-                        className="min-h-[44px] px-5 py-2 bg-[#133F68] hover:bg-[#02294E] text-white text-xs font-bold uppercase tracking-wider font-eiu-display cursor-pointer transition-colors"
+                        disabled={isSubmitting}
+                        onClick={() => void handleSubmitExam('result')}
+                        className="min-h-[44px] px-5 py-2 bg-[#133F68] hover:bg-[#02294E] disabled:opacity-60 text-white text-xs font-bold uppercase tracking-wider font-eiu-display cursor-pointer transition-colors"
                       >
-                        Nộp bài
+                        {isSubmitting ? 'Đang chấm...' : 'Nộp bài'}
                       </button>
                     </>
                   )}

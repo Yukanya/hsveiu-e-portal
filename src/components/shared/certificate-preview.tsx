@@ -4,7 +4,11 @@ import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { DeterministicQrCode } from '@/components/shared/deterministic-qr';
-import { IssuedCertificateRecord } from '@/types';
+import {
+  buildCertVerifyUrl,
+  getSignerAuthorityLines,
+} from '@/lib/domain-utils';
+import type { IssuedCertificateRecord } from '@/types';
 
 export function CertificatePreviewPhuLuc2({
   cert,
@@ -113,12 +117,12 @@ export function CertificatePreviewPhuLuc2({
       <div className="grid grid-cols-1 sm:grid-cols-12 gap-6 items-end pt-6 border-t border-slate-200 text-xs">
         <div className="sm:col-span-5 flex items-center gap-3.5">
           <Link
-            href={`/van-ban?doc=${encodeURIComponent(cert.decisionNumber)}`}
-            title={`Mở Quyết định gốc ${cert.decisionNumber}`}
+            href={`/tra-cuu-gcn?q=${encodeURIComponent(cert.certCode)}`}
+            title={`Xác thực trực tuyến ${cert.certCode}`}
             className="w-20 h-20 border-2 border-[#133F68] p-1 flex items-center justify-center bg-white shrink-0 hover:border-[#0054A6]"
           >
             <DeterministicQrCode
-              value={`${cert.certCode}|${cert.decisionNumber}|${cert.studentId}`}
+              value={buildCertVerifyUrl(cert.certCode)}
               size={68}
               label={`Mã QR xác thực ${cert.certCode}`}
             />
@@ -135,16 +139,21 @@ export function CertificatePreviewPhuLuc2({
           </div>
         </div>
 
-        <div className="sm:col-span-7 text-center sm:text-right space-y-1.5">
+        <div className="sm:col-span-7 text-center sm:text-right space-y-1">
           <div className="italic text-slate-700">
             Thành phố Hồ Chí Minh, ngày {day} tháng {month} năm {year}
           </div>
           <div className="font-bold uppercase text-slate-900 font-eiu-display">
             TM. BAN THƯ KÝ HỘI SINH VIÊN TRƯỜNG
           </div>
-          <div className="font-bold uppercase text-slate-900 font-eiu-display">
-            CHỦ TỊCH
-          </div>
+          {getSignerAuthorityLines(cert.signerTitle).map((line) => (
+            <div
+              key={line}
+              className="font-bold uppercase text-slate-900 font-eiu-display leading-snug"
+            >
+              {line}
+            </div>
+          ))}
           <div className="py-2 font-bold italic text-[#C10230]">(Đã ký)</div>
           <div className="font-bold text-sm text-[#133F68] font-eiu-display">
             {cert.signerName}

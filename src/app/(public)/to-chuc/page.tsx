@@ -139,11 +139,16 @@ function ClubCard({
           )}
         </div>
 
-        {/* Nội dung thông tin chung & mô tả */}
+        {/* Nội dung thông tin chung và mô tả */}
         <div className="p-5 space-y-3">
           <div className="space-y-0.5">
             <h3 className="text-[15px] font-bold text-[#133F68] leading-snug font-eiu-display">
-              {club.name}
+              <Link
+                href={`/to-chuc/${club.slug}`}
+                className="hover:text-[#C10230] transition-colors"
+              >
+                {club.name}
+              </Link>
             </h3>
             {club.englishName && (
               <div className="text-xs text-slate-500 font-eiu-serif italic">
@@ -190,21 +195,18 @@ function ClubCard({
         </div>
       </div>
 
-      {/* Chân thẻ: Liên hệ công khai (Email CLB / Fanpage — ẩn SĐT cá nhân) */}
-      {(club.email || club.facebookUrl) && (
-        <div className="px-5 py-3 bg-[#F8FAFC] border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs font-sans">
-          {club.email ? (
+      {/* Chân thẻ: Liên hệ công khai và liên kết vào trang đơn vị */}
+      <div className="px-5 py-3 bg-[#F8FAFC] border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs font-sans">
+        <div className="flex flex-wrap items-center gap-3 min-w-0">
+          {club.email && (
             <a
               href={`mailto:${club.email}`}
-              className="inline-flex items-center gap-1.5 text-slate-700 hover:text-[#0054A6] truncate max-w-full"
+              className="inline-flex items-center gap-1.5 text-slate-700 hover:text-[#0054A6] truncate max-w-[200px]"
             >
               <Mail className="w-3.5 h-3.5 text-[#8E6D3E] shrink-0" />
               <span className="truncate">{club.email}</span>
             </a>
-          ) : (
-            <span />
           )}
-
           {club.facebookUrl && (
             <a
               href={club.facebookUrl}
@@ -217,7 +219,14 @@ function ClubCard({
             </a>
           )}
         </div>
-      )}
+
+        <Link
+          href={`/to-chuc/${club.slug}`}
+          className="inline-flex items-center gap-1 font-bold text-[#133F68] hover:text-[#C10230] shrink-0 font-eiu-display uppercase text-[11px] ml-auto"
+        >
+          <span>Trang đơn vị →</span>
+        </Link>
+      </div>
     </article>
   );
 }
@@ -760,32 +769,42 @@ function ToChucContent({
                         </div>
                       </div>
 
-                      {/* Chân thẻ: Email liên hệ đại diện & Quyết định chuẩn y (ẩn SĐT cá nhân) */}
-                      {ch.hasActiveBoard && (
-                        <div className="px-5 py-3 bg-[#F8FAFC] border-t border-slate-200 space-y-1.5 text-xs font-sans">
-                          {ch.representativeEmail && (
-                            <div className="flex flex-wrap items-center justify-between gap-2">
-                              <span className="text-slate-600">
-                                Đại diện: <strong>{ch.representativeName}</strong>{' '}
-                                ({ch.representativeRole})
-                              </span>
-                              <a
-                                href={`mailto:${ch.representativeEmail}`}
-                                className="inline-flex items-center gap-1 text-[#0054A6] hover:text-[#C10230] font-medium break-all"
-                              >
-                                <Mail className="w-3.5 h-3.5 shrink-0" />
-                                <span>{ch.representativeEmail}</span>
-                              </a>
-                            </div>
-                          )}
-                          {ch.latestDecisionFile && (
+                      {/* Chân thẻ: Email liên hệ đại diện, Quyết định chuẩn y và liên kết trang Chi hội */}
+                      <div className="px-5 py-3 bg-[#F8FAFC] border-t border-slate-200 space-y-1.5 text-xs font-sans">
+                        {ch.hasActiveBoard && ch.representativeEmail && (
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span className="text-slate-600">
+                              Đại diện: <strong>{ch.representativeName}</strong>{' '}
+                              ({ch.representativeRole})
+                            </span>
+                            <a
+                              href={`mailto:${ch.representativeEmail}`}
+                              className="inline-flex items-center gap-1 text-[#0054A6] hover:text-[#C10230] font-medium break-all"
+                            >
+                              <Mail className="w-3.5 h-3.5 shrink-0" />
+                              <span>{ch.representativeEmail}</span>
+                            </a>
+                          </div>
+                        )}
+                        <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                          {ch.hasActiveBoard && ch.latestDecisionFile ? (
                             <div className="flex items-start gap-1.5 text-[11.5px] text-slate-500">
                               <FileCheck2 className="w-3.5 h-3.5 text-[#51803A] shrink-0 mt-0.5" />
                               <span>{ch.latestDecisionFile}</span>
                             </div>
+                          ) : (
+                            <span className="text-[11px] text-slate-500">
+                              Chi hội Khóa K{ch.cohort}
+                            </span>
                           )}
+                          <Link
+                            href={`/to-chuc/${ch.slug}`}
+                            className="inline-flex items-center gap-1 font-bold text-[#133F68] hover:text-[#C10230] font-eiu-display uppercase text-[11px] ml-auto"
+                          >
+                            <span>Trang Chi hội →</span>
+                          </Link>
                         </div>
-                      )}
+                      </div>
                     </article>
                   );
                 })}
