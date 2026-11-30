@@ -249,12 +249,11 @@ Tuân thủ tuyệt đối **Quyết định số 28/QĐ-HSV ngày 01/9/2026** v
    - `/to-chuc` & `/to-chuc/[slug]` – Danh bạ & Micro-site các Chi hội Khoa (`CIT`, `BBS`, `SET`, `SNS`) và CLB/Đội/Nhóm
    - `/van-ban` – Kho Văn bản, Quy chế, Hướng dẫn công khai
    - `/tra-cuu-gcn` – Cổng tra cứu & xác thực Giấy chứng nhận điện tử / Quyết định công nhận bằng mã QR hoặc MSSV
-2. **`(student-portal)` – Hồ sơ Hội viên EIU (Yêu cầu đăng nhập `@eiu.edu.vn`):**
-   - `/portal?tab=overview` – Thông tin chung (4 chỉ số tổng quan cá nhân, thông tin học vụ giải mã từ MSSV/Email, Chi hội gốc và CLB đang tham gia, mở nhanh Mã QR Hội viên và Góp ý/Hỗ trợ)
-   - `/portal?tab=sv5t` – Sổ tay Sinh viên 5 tốt (5 tiêu chuẩn đóng/mở kèm Máy tính GPA Quý EIU tích hợp, gợi ý hoạt động đang mở bù tiêu chuẩn thiếu và bổ sung minh chứng ngoại khóa)
+2. **`(student-portal)` – Hồ sơ Hội viên EIU (Yêu cầu đăng nhập `@eiu.edu.vn`, chuẩn khung `max-w-[1140px]` đồng bộ toàn hệ thống):**
+   - `/portal?tab=overview` – Hồ sơ cá nhân (Thanh 4 chỉ số rèn luyện tinh gọn 1 hàng, thông tin học vụ giải mã từ MSSV/Email không trùng lặp header, Chi hội gốc và CLB đang tham gia, cập nhật SĐT liên hệ, mở nhanh Mã QR Hội viên và Góp ý/Hỗ trợ)
+   - `/portal?tab=sv5t` – Sinh viên 5 tốt (5 tiêu chuẩn đóng/mở mượt kèm Máy tính GPA Quý EIU tích hợp, chỉ gợi ý hoạt động đang mở cho tiêu chuẩn chưa đạt và bổ sung minh chứng ngoại khóa)
    - `/portal?tab=applications` – Xét chọn hồ sơ (Danh mục đợt Danh hiệu, Khen thưởng, Học bổng với biểu mẫu trực tuyến tự động điền thông tin từ Hồ sơ Hội viên)
-   - `/portal?tab=activities` – Sự kiện và Cuộc thi (Vé QR Check-in cá nhân, lịch sử hoạt động kèm đối soát điểm danh, phòng thi Online Quiz)
-   - `/portal?tab=certificates` – Kho Giấy chứng nhận (Xem trước trực quan E-Certificate chuẩn Phụ lục 2 và xuất Bảng tổng hợp Hoạt động Ngoại khóa khổ A4)
+   - `/portal?tab=activities` – Hoạt động và Giấy chứng nhận (hợp nhất từ `activities` + `certificates`, vẫn hỗ trợ liên kết cũ `?tab=certificates`: Vé QR sự kiện cá nhân, cuộc thi trực tuyến đã tham gia, danh sách hợp nhất Giấy chứng nhận điện tử chuẩn Phụ lục 2 và Lịch sử công nhận kèm đối soát điểm danh, xuất Bảng tổng hợp Hoạt động Ngoại khóa khổ A4)
 3. **`(workspace)` – Khu vực Quản trị & E-Office Nội bộ (Phân quyền từ Cấp 2 đến Cấp 6, có Context Switcher):**
    - `/workspace` – Dashboard điều hành tổng quan & Biểu đồ Real-time đa chiều
    - `/workspace/cms` – Quản trị Bài viết, Chuyên mục, Banner (Ban TG-PT)

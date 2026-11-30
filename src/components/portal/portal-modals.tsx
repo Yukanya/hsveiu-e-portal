@@ -45,7 +45,7 @@ export function MemberQrPassModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-[#02294E]/75 backdrop-blur-xs flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 portal-modal-scrim flex items-center justify-center p-4"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -56,7 +56,7 @@ export function MemberQrPassModal({
         aria-modal="true"
         aria-labelledby="member-qr-modal-title"
         tabIndex={-1}
-        className="bg-white border-2 border-[#133F68] w-full max-w-md shadow-2xl overflow-hidden focus:outline-none"
+        className="bg-white border-2 border-[#133F68] w-full max-w-md shadow-2xl overflow-hidden focus:outline-none portal-modal-sheet"
       >
         <div className="bg-[#133F68] eiu-arch-pattern text-white px-5 py-4 flex items-center justify-between gap-3 border-b-3 border-[#A68556]">
           <div className="flex items-center gap-3 min-w-0">
@@ -86,7 +86,7 @@ export function MemberQrPassModal({
             type="button"
             onClick={onClose}
             aria-label="Đóng thẻ QR Hội viên"
-            className="min-h-11 min-w-11 inline-flex items-center justify-center text-white/85 hover:text-white cursor-pointer"
+            className="min-h-11 min-w-11 inline-flex items-center justify-center text-white/85 hover:text-white cursor-pointer portal-press"
           >
             <X className="w-5 h-5" />
           </button>
@@ -102,10 +102,10 @@ export function MemberQrPassModal({
           </div>
 
           <div className="space-y-1">
-            <div className="text-lg font-bold text-[#133F68] font-eiu-display">
+            <div className="text-lg font-bold text-[#133F68] font-eiu-display tracking-[-0.015em]">
               {persona.fullName}
             </div>
-            <div className="text-xs font-eiu-serif font-bold text-[#0054A6]">
+            <div className="text-xs font-eiu-serif font-bold text-[#0054A6] tabular-nums">
               {persona.studentId !== '-' ? `MSSV: ${persona.studentId}` : 'Cán bộ Trường'}
             </div>
           </div>
@@ -212,7 +212,7 @@ function SupportTicketModalInner({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-[#02294E]/75 backdrop-blur-xs flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 portal-modal-scrim flex items-center justify-center p-4"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -223,7 +223,7 @@ function SupportTicketModalInner({
         aria-modal="true"
         aria-labelledby="support-modal-title"
         tabIndex={-1}
-        className="bg-white border-2 border-[#133F68] w-full max-w-2xl max-h-[90vh] flex flex-col shadow-2xl focus:outline-none"
+        className="bg-white border-2 border-[#133F68] w-full max-w-2xl max-h-[90vh] flex flex-col shadow-2xl focus:outline-none portal-modal-sheet"
       >
         <div className="bg-[#133F68] text-white px-5 py-3.5 flex items-center justify-between gap-3 border-b-2 border-[#A68556] shrink-0">
           <h2
@@ -236,7 +236,7 @@ function SupportTicketModalInner({
             type="button"
             onClick={onClose}
             aria-label="Đóng hộp thư hỗ trợ"
-            className="min-h-11 min-w-11 inline-flex items-center justify-center text-white/85 hover:text-white cursor-pointer"
+            className="min-h-11 min-w-11 inline-flex items-center justify-center text-white/85 hover:text-white cursor-pointer portal-press"
           >
             <X className="w-5 h-5" />
           </button>
@@ -250,7 +250,7 @@ function SupportTicketModalInner({
                 <button
                   type="button"
                   onClick={() => setRecipient('BKT')}
-                  className={`min-h-[44px] px-3.5 py-2 border text-left font-semibold cursor-pointer transition-colors ${
+                  className={`min-h-[44px] px-3.5 py-2 border text-left font-semibold cursor-pointer portal-press ${
                     recipient === 'BKT'
                       ? 'bg-[#133F68] text-white border-[#133F68]'
                       : 'bg-[#F8FAFC] text-[#133F68] border-slate-300 hover:bg-[#EAE3D2]'
@@ -261,7 +261,7 @@ function SupportTicketModalInner({
                 <button
                   type="button"
                   onClick={() => setRecipient('BAN_TGPT')}
-                  className={`min-h-[44px] px-3.5 py-2 border text-left font-semibold cursor-pointer transition-colors ${
+                  className={`min-h-[44px] px-3.5 py-2 border text-left font-semibold cursor-pointer portal-press ${
                     recipient === 'BAN_TGPT'
                       ? 'bg-[#133F68] text-white border-[#133F68]'
                       : 'bg-[#F8FAFC] text-[#133F68] border-slate-300 hover:bg-[#EAE3D2]'
@@ -352,7 +352,7 @@ function SupportTicketModalInner({
               </span>
               <button
                 type="submit"
-                className="min-h-[44px] px-5 bg-[#0054A6] hover:bg-[#133F68] text-white font-bold uppercase tracking-wider font-eiu-display rounded cursor-pointer"
+                className="min-h-[44px] px-5 bg-[#0054A6] hover:bg-[#133F68] text-white font-bold uppercase tracking-wider font-eiu-display cursor-pointer portal-press"
               >
                 Gửi yêu cầu
               </button>
@@ -361,7 +361,7 @@ function SupportTicketModalInner({
 
           {voiceTickets.length > 0 && (
             <div className="border-t border-slate-200 pt-4 space-y-2.5">
-              <div className="font-bold uppercase tracking-wider text-[#133F68] font-eiu-display">
+              <div className="font-bold uppercase tracking-wider text-[#133F68] font-eiu-display tabular-nums">
                 Lịch sử yêu cầu đã gửi ({voiceTickets.length})
               </div>
               <div className="divide-y divide-slate-200 border border-slate-200">
@@ -369,12 +369,12 @@ function SupportTicketModalInner({
                   <div key={t.id} className="p-3 space-y-1">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
-                        <span className="px-2 py-0.5 bg-[#133F68] text-white font-eiu-serif font-bold">
+                        <span className="px-2 py-0.5 bg-[#133F68] text-white font-eiu-serif font-bold tabular-nums">
                           {t.id}
                         </span>
                         <span className="font-semibold text-[#0054A6]">{t.category}</span>
                       </div>
-                      <span className="font-eiu-serif text-slate-500">{t.createdAt}</span>
+                      <span className="font-eiu-serif text-slate-500 tabular-nums">{t.createdAt}</span>
                     </div>
                     <p className="text-slate-700 leading-relaxed">{t.content}</p>
                     <div className="text-[#2E521D] font-semibold">✓ {t.status}</div>
@@ -507,7 +507,7 @@ function AwardApplicationModalInner({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-[#02294E]/75 backdrop-blur-xs flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 portal-modal-scrim flex items-center justify-center p-4"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -518,13 +518,13 @@ function AwardApplicationModalInner({
         aria-modal="true"
         aria-labelledby="award-modal-title"
         tabIndex={-1}
-        className="bg-white border-2 border-[#133F68] w-full max-w-3xl max-h-[92vh] flex flex-col shadow-2xl focus:outline-none"
+        className="bg-white border-2 border-[#133F68] w-full max-w-3xl max-h-[92vh] flex flex-col shadow-2xl focus:outline-none portal-modal-sheet"
       >
         <div className="bg-[#133F68] text-white px-5 py-4 flex items-start justify-between gap-3 border-b-3 border-[#A68556] shrink-0">
           <div className="space-y-1 min-w-0">
             <h2
               id="award-modal-title"
-              className="text-base font-bold font-eiu-display leading-snug"
+              className="text-base font-bold font-eiu-display leading-snug tracking-[-0.015em]"
             >
               {program.title}
             </h2>
@@ -533,7 +533,7 @@ function AwardApplicationModalInner({
               <span aria-hidden="true">•</span>
               <span>{program.issuingBody}</span>
               <span aria-hidden="true">•</span>
-              <span className="font-eiu-serif text-[#FCB900] font-semibold">
+              <span className="font-eiu-serif text-[#FCB900] font-semibold tabular-nums">
                 Hạn nộp: {program.deadline}
               </span>
             </div>
@@ -542,7 +542,7 @@ function AwardApplicationModalInner({
             type="button"
             onClick={onClose}
             aria-label="Đóng biểu mẫu xét chọn hồ sơ"
-            className="min-h-11 min-w-11 inline-flex items-center justify-center text-white/85 hover:text-white cursor-pointer shrink-0"
+            className="min-h-11 min-w-11 inline-flex items-center justify-center text-white/85 hover:text-white cursor-pointer shrink-0 portal-press"
           >
             <X className="w-5 h-5" />
           </button>
@@ -579,7 +579,7 @@ function AwardApplicationModalInner({
               <button
                 type="button"
                 onClick={handleReSyncProfile}
-                className="min-h-[40px] sm:min-h-[34px] px-3 py-1.5 bg-white border border-[#0054A6] text-[#0054A6] hover:bg-[#0054A6] hover:text-white font-bold uppercase font-eiu-display inline-flex items-center gap-1.5 shrink-0 cursor-pointer transition-colors"
+                className="min-h-[40px] sm:min-h-[34px] px-3 py-1.5 bg-white border border-[#0054A6] text-[#0054A6] hover:bg-[#0054A6] hover:text-white font-bold uppercase font-eiu-display inline-flex items-center gap-1.5 shrink-0 cursor-pointer portal-press"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
                 <span>Đồng bộ lại từ Hồ sơ</span>
@@ -593,7 +593,7 @@ function AwardApplicationModalInner({
             </div>
           )}
 
-          {/* Khối 1: Thông tin cá nhân & Chỉ số tự động điền */}
+          {/* Khối 1: Thông tin cá nhân và Chỉ số tự động điền */}
           <div className="border border-slate-200 divide-y divide-slate-200">
             <div className="bg-[#F8FAFC] px-4 py-2.5 font-bold uppercase tracking-wider text-[#133F68] font-eiu-display">
               Thông tin hội viên và thành tích học tập
@@ -605,11 +605,11 @@ function AwardApplicationModalInner({
               </div>
               <div>
                 <span className="text-slate-500 block">Mã số sinh viên</span>
-                <strong className="font-eiu-serif text-[#133F68]">{snapshot.studentId}</strong>
+                <strong className="font-eiu-serif text-[#133F68] tabular-nums">{snapshot.studentId}</strong>
               </div>
               <div>
                 <span className="text-slate-500 block">Số điện thoại liên hệ</span>
-                <strong className="font-eiu-serif text-slate-900">{snapshot.phone}</strong>
+                <strong className="font-eiu-serif text-slate-900 tabular-nums">{snapshot.phone}</strong>
               </div>
               <div>
                 <span className="text-slate-500 block">Khoa / Ngành đào tạo</span>
@@ -629,30 +629,30 @@ function AwardApplicationModalInner({
               </div>
               <div>
                 <span className="text-slate-500 block">GPA xét chọn tốt nhất</span>
-                <strong className="font-eiu-serif text-[#0054A6] text-sm">
+                <strong className="font-eiu-serif text-[#0054A6] text-sm tabular-nums">
                   {snapshot.effectiveGpa} / 4.00
                 </strong>
               </div>
               <div>
                 <span className="text-slate-500 block">Điểm rèn luyện</span>
-                <strong className="font-eiu-serif text-[#133F68] text-sm">
+                <strong className="font-eiu-serif text-[#133F68] text-sm tabular-nums">
                   {snapshot.ethicsScore} / 100
                 </strong>
               </div>
               <div>
                 <span className="text-slate-500 block">Ngày tình nguyện tích lũy</span>
-                <strong className="font-eiu-serif text-[#51803A] text-sm">
+                <strong className="font-eiu-serif text-[#51803A] text-sm tabular-nums">
                   {snapshot.volunteerDays} ngày ({snapshot.metCriteriaCount}/05 chuẩn SV5T)
                 </strong>
               </div>
             </div>
           </div>
 
-          {/* Khối 2: Giấy chứng nhận & Minh chứng đính kèm */}
+          {/* Khối 2: Giấy chứng nhận và Minh chứng đính kèm */}
           <div className="border border-slate-200 divide-y divide-slate-200">
             <div className="bg-[#F8FAFC] px-4 py-2.5 font-bold uppercase tracking-wider text-[#133F68] font-eiu-display flex items-center justify-between gap-2">
               <span>Giấy chứng nhận và Minh chứng đính kèm</span>
-              <span className="font-eiu-serif text-[#0054A6]">
+              <span className="font-eiu-serif text-[#0054A6] tabular-nums">
                 Đã chọn {selectedCertCodes.length + selectedEvidenceIds.length} mục
               </span>
             </div>
@@ -759,7 +759,7 @@ function AwardApplicationModalInner({
             <button
               type="button"
               onClick={onClose}
-              className="min-h-[44px] px-4 py-2 border border-slate-300 text-slate-700 hover:bg-slate-50 font-bold uppercase font-eiu-display cursor-pointer"
+              className="min-h-[44px] px-4 py-2 border border-slate-300 text-slate-700 hover:bg-slate-50 font-bold uppercase font-eiu-display cursor-pointer portal-press"
             >
               Đóng
             </button>
@@ -767,14 +767,14 @@ function AwardApplicationModalInner({
               <button
                 type="button"
                 onClick={() => onRequestWithdraw(existingApplication.id)}
-                className="min-h-[44px] px-5 py-2 border border-[#C10230] text-[#C10230] hover:bg-red-50 font-bold uppercase font-eiu-display cursor-pointer"
+                className="min-h-[44px] px-5 py-2 border border-[#C10230] text-[#C10230] hover:bg-red-50 font-bold uppercase font-eiu-display cursor-pointer portal-press"
               >
                 Rút hồ sơ để chỉnh sửa
               </button>
             ) : (
               <button
                 type="submit"
-                className="min-h-[44px] px-6 py-2 bg-[#0054A6] hover:bg-[#133F68] text-white font-bold uppercase tracking-wider font-eiu-display cursor-pointer"
+                className="min-h-[44px] px-6 py-2 bg-[#0054A6] hover:bg-[#133F68] text-white font-bold uppercase tracking-wider font-eiu-display cursor-pointer portal-press"
               >
                 Gửi hồ sơ xét chọn
               </button>
@@ -803,7 +803,7 @@ export function CertificateViewerModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-[#02294E]/80 backdrop-blur-xs flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 portal-modal-scrim flex items-center justify-center p-4"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -814,17 +814,17 @@ export function CertificateViewerModal({
         aria-modal="true"
         aria-labelledby="cert-viewer-title"
         tabIndex={-1}
-        className="bg-[#F5F5F5] border-2 border-[#133F68] w-full max-w-4xl max-h-[92vh] flex flex-col shadow-2xl focus:outline-none"
+        className="bg-[#F5F5F5] border-2 border-[#133F68] w-full max-w-4xl max-h-[92vh] flex flex-col shadow-2xl focus:outline-none portal-modal-sheet"
       >
         <div className="bg-[#133F68] text-white px-5 py-3.5 flex items-center justify-between gap-3 border-b-2 border-[#A68556] shrink-0">
-          <h2 id="cert-viewer-title" className="text-xs sm:text-sm font-bold font-eiu-display truncate">
+          <h2 id="cert-viewer-title" className="text-xs sm:text-sm font-bold font-eiu-display truncate tabular-nums">
             Giấy chứng nhận điện tử {cert.certCode}
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Đóng bản xem trước Giấy chứng nhận"
-            className="min-h-11 min-w-11 inline-flex items-center justify-center text-white/85 hover:text-white cursor-pointer"
+            className="min-h-11 min-w-11 inline-flex items-center justify-center text-white/85 hover:text-white cursor-pointer portal-press"
           >
             <X className="w-5 h-5" />
           </button>
@@ -892,7 +892,7 @@ export function TranscriptModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-[#02294E]/80 backdrop-blur-xs flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 portal-modal-scrim flex items-center justify-center p-4"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -903,7 +903,7 @@ export function TranscriptModal({
         aria-modal="true"
         aria-labelledby="transcript-modal-title"
         tabIndex={-1}
-        className="bg-[#F5F5F5] border-2 border-[#133F68] w-full max-w-4xl max-h-[92vh] flex flex-col shadow-2xl focus:outline-none"
+        className="bg-[#F5F5F5] border-2 border-[#133F68] w-full max-w-4xl max-h-[92vh] flex flex-col shadow-2xl focus:outline-none portal-modal-sheet"
       >
         <div className="no-print bg-[#133F68] text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 border-b-2 border-[#A68556] shrink-0">
           <h2 id="transcript-modal-title" className="text-xs sm:text-sm font-bold font-eiu-display">
@@ -913,7 +913,7 @@ export function TranscriptModal({
             <button
               type="button"
               onClick={handlePrint}
-              className="min-h-[40px] px-4 py-1.5 bg-[#FCB900] hover:bg-[#eab000] text-[#02294E] text-xs font-bold uppercase font-eiu-display inline-flex items-center gap-1.5 cursor-pointer"
+              className="min-h-[40px] px-4 py-1.5 bg-[#FCB900] hover:bg-[#eab000] text-[#02294E] text-xs font-bold uppercase font-eiu-display inline-flex items-center gap-1.5 cursor-pointer portal-press"
             >
               <Printer className="w-4 h-4" />
               <span>In / Lưu bản PDF</span>
@@ -922,7 +922,7 @@ export function TranscriptModal({
               type="button"
               onClick={onClose}
               aria-label="Đóng bảng tổng hợp hoạt động ngoại khóa"
-              className="min-h-11 min-w-11 inline-flex items-center justify-center text-white/85 hover:text-white cursor-pointer"
+              className="min-h-11 min-w-11 inline-flex items-center justify-center text-white/85 hover:text-white cursor-pointer portal-press"
             >
               <X className="w-5 h-5" />
             </button>
@@ -1023,25 +1023,25 @@ export function TranscriptModal({
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
               <div className="border border-slate-200 p-3">
                 <div className="text-[11px] text-slate-600">Tiêu chuẩn SV5T</div>
-                <div className="text-lg font-extrabold font-eiu-serif text-[#133F68]">
+                <div className="text-lg font-extrabold font-eiu-serif text-[#133F68] tabular-nums">
                   {String(metCriteriaCount).padStart(2, '0')} / 05
                 </div>
               </div>
               <div className="border border-slate-200 p-3">
                 <div className="text-[11px] text-slate-600">GPA xét chọn</div>
-                <div className="text-lg font-extrabold font-eiu-serif text-[#0054A6]">
+                <div className="text-lg font-extrabold font-eiu-serif text-[#0054A6] tabular-nums">
                   {effectiveGpa.toFixed(2)} / 4.00
                 </div>
               </div>
               <div className="border border-slate-200 p-3">
                 <div className="text-[11px] text-slate-600">Điểm rèn luyện</div>
-                <div className="text-lg font-extrabold font-eiu-serif text-[#133F68]">
+                <div className="text-lg font-extrabold font-eiu-serif text-[#133F68] tabular-nums">
                   {ethicsScore} / 100
                 </div>
               </div>
               <div className="border border-slate-200 p-3">
                 <div className="text-[11px] text-slate-600">Ngày tình nguyện</div>
-                <div className="text-lg font-extrabold font-eiu-serif text-[#51803A]">
+                <div className="text-lg font-extrabold font-eiu-serif text-[#51803A] tabular-nums">
                   {totalVolunteerDays.toFixed(1)} ngày
                 </div>
               </div>

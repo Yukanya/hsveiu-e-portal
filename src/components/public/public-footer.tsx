@@ -13,8 +13,7 @@ function PublicFooterInner() {
   const [errorMsg, setErrorMsg] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const isWideWorkspace =
-    pathname.startsWith('/workspace') || pathname.startsWith('/portal');
+  const isWideWorkspace = pathname.startsWith('/workspace');
   const containerClass = isWideWorkspace
     ? 'max-w-[1200px]'
     : 'max-w-[1140px]';

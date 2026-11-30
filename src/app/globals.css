@@ -230,6 +230,86 @@ pre {
   animation: eiuProgressBar 5000ms linear forwards;
 }
 
+/* Apple-grade Fluid Craft Utilities (Zero-dependency, EIU 0px Architecture) */
+.portal-glass-bar {
+  background-color: rgba(255, 255, 255, 0.88);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  backdrop-filter: blur(16px) saturate(160%);
+}
+
+.portal-press {
+  transition:
+    transform 100ms cubic-bezier(0.2, 0, 0, 1),
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
+}
+
+.portal-press:active:not(:disabled) {
+  transform: scale(0.975);
+}
+
+.portal-accordion-grid {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 240ms cubic-bezier(0.25, 0.1, 0.25, 1),
+    opacity 180ms ease;
+}
+
+.portal-accordion-grid[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.portal-accordion-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+@keyframes portalModalEnter {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.portal-modal-scrim {
+  background-color: rgba(2, 41, 78, 0.68);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.portal-modal-sheet {
+  animation: portalModalEnter 180ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .portal-glass-bar {
+    background-color: #FFFFFF;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .portal-modal-scrim {
+    background-color: rgba(2, 41, 78, 0.86);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .portal-glass-bar {
+    background-color: #FFFFFF;
+    border-bottom-color: #133F68;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -237,9 +317,20 @@ pre {
 
   .eiu-fade-slide-in,
   .eiu-card-entrance,
-  .eiu-progress-active {
+  .eiu-progress-active,
+  .portal-modal-sheet {
     animation: none !important;
     transition: none !important;
+  }
+
+  .portal-press,
+  .portal-press:active:not(:disabled) {
+    transform: none !important;
+    transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease !important;
+  }
+
+  .portal-accordion-grid {
+    transition: opacity 120ms ease !important;
   }
 }
 
@@ -269,5 +360,13 @@ pre {
 
   body.printing-transcript .no-print {
     display: none !important;
+  }
+
+  body.printing-transcript .portal-modal-scrim,
+  body.printing-transcript .portal-modal-sheet {
+    animation: none !important;
+    transform: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
   }
 }

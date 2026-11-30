@@ -1,24 +1,24 @@
-# Graph Report - CỔNG THÔNG TIN ĐIỆN TỬ HSV TRƯỜNG  (2026-11-30)
+# Graph Report - CỔNG THÔNG TIN ĐIỆN TỬ HSV TRƯỜNG  (2026-12-01)
 
 ## Corpus Check
-- 77 files · ~401,181 words
+- 77 files · ~401,253 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 72 file(s) not represented in the graph (top: .css 67, (none) 2, .ico 2)
 
 ## Summary
-- 1236 nodes · 2087 edges · 119 communities (115 shown, 4 thin omitted)
+- 1236 nodes · 2091 edges · 115 communities (111 shown, 4 thin omitted)
 - Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 130 edges (avg confidence: 0.91)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `c445eb9b`
+- Built from commit: `adec74c4`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - van-ban/page.tsx
 - SV5T Awardees & Portfolios
-- portal/page.tsx
+- tra-cuu-gcn/page.tsx
 - Tooling & Package Dependencies
 - BÁO CÁO ĐÁNH GIÁ THIẾT KẾ (DESIGN CRITIQUE REPORT)
 - Document: 01_PRD.md
@@ -27,8 +27,7 @@
 - BRANCH_UNITS
 - to-chuc/[slug]/page.tsx
 - HSV Organization Structure
-- workspace/page.tsx
-- next
+- portal/page.tsx
 - EIU Stylesheet Manifest
 - SV 5 Tốt Regulations & Criteria
 - portal-storage.ts
@@ -119,7 +118,7 @@
 - Design System & Typography
 - Sinh Vien Html
 - Tin Tuyen Sinh Html
-- useRole
+- ops-meetings-modules.tsx
 - Readme Md
 - qr-code.ts
 - Student Handbook Guidelines
@@ -129,23 +128,20 @@
 - SubpageBanner
 - Final 20-Slide Sequence & Oral Delivery Notes
 - domain-and-security.test.mts
-- tin-tuc/page.tsx
-- cuoc-thi/page.tsx
-- to-chuc/[slug]/page.tsx
 - ui-layout-standards.md
 - mock-data.ts
 
 ## God Nodes (most connected - your core abstractions)
 1. `all_stylesheets` - 65 edges
 2. `react` - 37 edges
-3. `next` - 31 edges
-4. `StudentPortalContent()` - 30 edges
-5. `lucide-react` - 28 edges
-6. `SubpageBanner()` - 28 edges
-7. `ISSUED_CERTIFICATES` - 23 edges
-8. `PublicNavbar()` - 23 edges
-9. `useRole()` - 21 edges
-10. `PublicFooter()` - 21 edges
+3. `StudentPortalContent()` - 31 edges
+4. `next` - 31 edges
+5. `SubpageBanner()` - 28 edges
+6. `lucide-react` - 28 edges
+7. `PublicNavbar()` - 23 edges
+8. `ISSUED_CERTIFICATES` - 23 edges
+9. `PublicFooter()` - 21 edges
+10. `useRole()` - 21 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `SV5T Awardee: [Hsv] [Pro5] LiêU Gia Kỳ` --semantically_similar_to--> `ISSUED_CERTIFICATES`  [INFERRED] [semantically similar]
@@ -162,7 +158,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (119 total, 4 thin omitted)
+## Communities (115 total, 4 thin omitted)
 
 ### Community 0 - "van-ban/page.tsx"
 Cohesion: 0.22
@@ -172,29 +168,29 @@ Nodes (15): buildPrintableHtml(), DOC_TYPE_PILLS, DocTypeFilter, downloadDocumen
 Cohesion: 0.05
 Nodes (43): Image: [HSV] [PRO5] LIÊU GIA KỲ.jpg, SV5T Awardee: [Hsv] [Pro5] LiêU Gia Kỳ, Image: [HSV] [PRO5] LƯƠNG GIA HÂN.jpg, SV5T Awardee: [Hsv] [Pro5] LưƠNg Gia HâN, Image: [HSV] [PRO5] NGUYỄN HOÀNG THỊ BÍCH NGỌC.png, SV5T Awardee: [Hsv] [Pro5] NguyễN HoàNg Thị BíCh NgọC, Image: [HSV] [PRO5] NGUYỄN MAI GIA TƯỜNG.jpg, SV5T Awardee: [Hsv] [Pro5] NguyễN Mai Gia TưỜNg (+35 more)
 
-### Community 2 - "portal/page.tsx"
-Cohesion: 0.15
-Nodes (26): TraCuuGcnContent(), TraCuuGcnPage(), TraCuuSearchBridge(), calculateWeightedQuarterGpa(), getMonogramInitials(), parseLocaleDecimal(), PORTAL_TABS, PortalTab (+18 more)
+### Community 2 - "tra-cuu-gcn/page.tsx"
+Cohesion: 0.33
+Nodes (11): TraCuuGcnContent(), TraCuuGcnPage(), TraCuuSearchBridge(), PersonaSwitcherBar(), OFFICIAL_DOCUMENTS, looksLikeDecisionQuery(), normalizeDecisionCode(), getServerEmptySnapshot() (+3 more)
 
 ### Community 3 - "Tooling & Package Dependencies"
-Cohesion: 0.07
-Nodes (33): eslintConfig, dependencies, lucide-react@^1.63.0, next@16.4.6, react@19.3.0, react-dom@19.3.0, devDependencies, eslint@^9 (+25 more)
+Cohesion: 0.08
+Nodes (29): eslintConfig, react-dom@19.3.0, devDependencies, eslint@^9, eslint-config-next@16.4.6, tailwindcss@^4, @tailwindcss/turbopack@^4, @types/node@^20 (+21 more)
 
 ### Community 4 - "BÁO CÁO ĐÁNH GIÁ THIẾT KẾ (DESIGN CRITIQUE REPORT)"
 Cohesion: 0.22
 Nodes (8): BÁO CÁO ĐÁNH GIÁ THIẾT KẾ (DESIGN CRITIQUE REPORT), Câu hỏi mang tính Đột phá (Provocative Questions), Design Health Score (Nielsen's 10 Heuristics), Design Specificity Verdict: ĐẠT (PASS), Rủi ro theo Chân dung Người dùng (Persona Red Flags), Tổng quan Nhận định (Overall Impression), Vấn đề Ưu tiên Cải thiện (Priority Issues), Điểm sáng Nổi bật (What's Working)
 
 ### Community 5 - "Document: 01_PRD.md"
-Cohesion: 0.07
-Nodes (28): Document: 01_PRD.md, 1. TỔNG QUAN & MỤC TIÊU HỆ THỐNG, 2.1. Các Khối Đơn vị (`units`) trong Hệ thống (Chuẩn hóa theo Sơ đồ Cơ cấu Tổ ch, 2. CƠ CẤU TỔ CHỨC NGHIỆP VỤ (THEO VĂN BẢN PHÁP LÝ KHÓA II, NK 2026 – 2028), 3.1. Ma trận Phân quyền 6 Cấp độ (`role_level` từ 1 đến 6), 3.2. Cơ chế Kiêm nhiệm Đa vị trí (Multi-Role & Context Switcher), 3. HỆ THỐNG PHÂN QUYỀN 6 CẤP & CƠ CHẾ KIÊM NHIỆM ĐA VAI TRÒ (RBAC + CONTEXT SWIT, 4.1. Tự động Nhận diện Hồ sơ Sinh viên từ Email `@eiu.edu.vn` & Giải mã MSSV 10  (+20 more)
+Cohesion: 0.08
+Nodes (26): Document: 01_PRD.md, 1. TỔNG QUAN & MỤC TIÊU HỆ THỐNG, 2.1. Các Khối Đơn vị (`units`) trong Hệ thống (Chuẩn hóa theo Sơ đồ Cơ cấu Tổ ch, 2. CƠ CẤU TỔ CHỨC NGHIỆP VỤ (THEO VĂN BẢN PHÁP LÝ KHÓA II, NK 2026 – 2028), 3.1. Ma trận Phân quyền 6 Cấp độ (`role_level` từ 1 đến 6), 3.2. Cơ chế Kiêm nhiệm Đa vị trí (Multi-Role & Context Switcher), 3. HỆ THỐNG PHÂN QUYỀN 6 CẤP & CƠ CHẾ KIÊM NHIỆM ĐA VAI TRÒ (RBAC + CONTEXT SWIT, 4.1. Tự động Nhận diện Hồ sơ Sinh viên từ Email `@eiu.edu.vn` & Giải mã MSSV 10  (+18 more)
 
 ### Community 6 - "contest-system.tsx"
-Cohesion: 0.21
-Nodes (14): clearContestDraft(), ContestCardMeta, ContestDraftData, ContestExamModalInner(), ExamConfirmMode, getContestAttemptsSnapshot(), getServerContestAttemptsSnapshot(), loadContestDraft() (+6 more)
+Cohesion: 0.09
+Nodes (34): Priority Issues, Questions to Consider, GradeRequestBody, CONTEST_CRITERIA_PILLS, CriteriaFilter, CuocThiContent(), CuocThiPage(), CuocThiSearchBridge() (+26 more)
 
 ### Community 7 - "to-chuc/page.tsx"
-Cohesion: 0.14
-Nodes (16): Image: hsv-bchđh2.png, BCH HSV Khóa II Photo, Image: hsv-bch-dh2.png, BCH HSV Khóa II Photo, ClubCard(), ClubFilter, ClusterFilter, MainOrgTab (+8 more)
+Cohesion: 0.13
+Nodes (17): Image: hsv-bchđh2.png, BCH HSV Khóa II Photo, Image: hsv-bch-dh2.png, BCH HSV Khóa II Photo, ClubCard(), ClubFilter, ClusterFilter, MainOrgTab (+9 more)
 
 ### Community 8 - "BRANCH_UNITS"
 Cohesion: 0.07
@@ -208,13 +204,9 @@ Nodes (7): Document: Danh Sách Câu Lạc Bộ EIU_87912758.md, Khối Học th
 Cohesion: 0.11
 Nodes (18): compilerOptions, allowJs, esModuleInterop, incremental, isolatedModules, jsx, lib, module (+10 more)
 
-### Community 11 - "workspace/page.tsx"
-Cohesion: 0.18
-Nodes (17): buildDecisionRecipients(), DEFAULT_WORKSPACE_STATE, getHashSnapshot(), isValidWorkspaceModule(), subscribeToHash(), WorkspaceConfirmState, WorkspaceContent(), WorkspaceSearchAndHashBridge() (+9 more)
-
-### Community 12 - "next"
-Cohesion: 0.20
-Nodes (22): nextConfig, lucide-react, next, ApplicationsActivitiesAndCertsTabsProps, OverviewAndSv5tTabsProps, PortalTabId, Sv5tStandardViewItem, ContestAttemptRecord (+14 more)
+### Community 12 - "portal/page.tsx"
+Cohesion: 0.08
+Nodes (57): nextConfig, dependencies, lucide-react@^1.63.0, next@16.4.6, react@19.3.0, lucide-react, next, react (+49 more)
 
 ### Community 13 - "EIU Stylesheet Manifest"
 Cohesion: 0.12
@@ -225,8 +217,8 @@ Cohesion: 0.13
 Nodes (15): Document: 2026-11-03T09-26-34Z__src-app-public-page-tsx.md, Design Health Score (Điểm Sức khỏe Thiết kế), Design Specificity Verdict (Độ Đặc thù Bản sắc Thiết kế), Minor Observations (Quan sát Nhỏ), Overall Impression (Ấn tượng Tổng thể), [P1] "Hội chứng Avatar Vô danh" tại Mục Gương sáng SV5T & Tin tức, [P1] Thiếu Lối vào Hành động tại Hero Banner (Zero Primary CTA), [P2] Băng chuyền Tự cuộn SV5T Vi phạm Tiếp cận & Gây Xung đột Cảm ứng (+7 more)
 
 ### Community 15 - "portal-storage.ts"
-Cohesion: 0.17
-Nodes (21): allocateNextPortalCode(), appendDynamicIssuedCerts(), getAllCertificates(), getApplicationStageStatusLabel(), getDynamicIssuedCerts(), getNextAvailableDecisionSeq(), getRegisteredEventsMap(), getWorkspaceStoredState() (+13 more)
+Cohesion: 0.12
+Nodes (36): buildDecisionRecipients(), DEFAULT_WORKSPACE_STATE, getHashSnapshot(), isValidWorkspaceModule(), subscribeToHash(), WorkspaceConfirmState, WorkspaceContent(), WorkspaceSearchAndHashBridge() (+28 more)
 
 ### Community 16 - "Product Strategy & Accessibility"
 Cohesion: 0.14
@@ -234,11 +226,11 @@ Nodes (14): Document: PRODUCT.md, Accessibility & Inclusion, Brand Commitments, 
 
 ### Community 17 - "su-kien/page.tsx"
 Cohesion: 0.07
-Nodes (48): RFC-4180, Phân hệ Quản lý Sự kiện & Check-in, Phase 3: Events & QR Check-in, EVENT_CRITERIA_PILLS, getReducedMotionSnapshot(), HOME_NEWS_FALLBACK_IMAGES, HomePage(), subscribeEmpty() (+40 more)
+Nodes (45): RFC-4180, Phân hệ Quản lý Sự kiện & Check-in, Phase 3: Events & QR Check-in, EVENT_CRITERIA_PILLS, getReducedMotionSnapshot(), HOME_NEWS_FALLBACK_IMAGES, HomePage(), subscribeEmpty() (+37 more)
 
 ### Community 18 - "role-context.tsx"
-Cohesion: 0.13
-Nodes (20): beVietnamPro, crimsonText, metadata, montserrat, RootLayout(), DecisionRecipientEntry, DEMO_PERSONAS, DEMO_STUDENT_PROFILE (+12 more)
+Cohesion: 0.11
+Nodes (24): beVietnamPro, crimsonText, metadata, montserrat, RootLayout(), WorkspaceLayout(), DecisionRecipientEntry, WorkspaceShell() (+16 more)
 
 ### Community 19 - "Product Requirements & Core Modules"
 Cohesion: 0.25
@@ -286,7 +278,7 @@ Nodes (8): HTML: tuyen-sinh.html, THAM QUAN EIU, Tuyển Sinh EIU – Chương T
 
 ### Community 30 - "react"
 Cohesion: 0.05
-Nodes (55): Document: 02_DESIGN_SYSTEM.md, 1. Triết lý Hòa phối Thương hiệu: "70% Di sản Học thuật EIU × 30% Bản sắc Thanh , 2. Hệ Màu Quy Chuẩn (Chromatic Architecture), 3. Hệ thống Chữ viết 3 Bộ Font Chuẩn (Typography Scale), 4. Quy chuẩn Hình học & Khung Lưới 3 Khu vực (Geometry & Layout Grids), BỘ QUY CHUẨN THIẾT KẾ CỐT LÕI (EIU × HSV DESIGN SPECIFICATION), EIU Gold Accent (#D4AF37), EIU Navy Primary (#002855) (+47 more)
+Nodes (53): Document: 02_DESIGN_SYSTEM.md, 1. Triết lý Hòa phối Thương hiệu: "70% Di sản Học thuật EIU × 30% Bản sắc Thanh , 2. Hệ Màu Quy Chuẩn (Chromatic Architecture), 3. Hệ thống Chữ viết 3 Bộ Font Chuẩn (Typography Scale), 4. Quy chuẩn Hình học & Khung Lưới 3 Khu vực (Geometry & Layout Grids), BỘ QUY CHUẨN THIẾT KẾ CỐT LÕI (EIU × HSV DESIGN SPECIFICATION), EIU Gold Accent (#D4AF37), EIU Navy Primary (#002855) (+45 more)
 
 ### Community 31 - "5. Các Mẫu Thành Phần Nhận Diện Chuẩn (Signature Component Patterns)"
 Cohesion: 0.11
@@ -345,16 +337,16 @@ Cohesion: 0.33
 Nodes (6): https://eiu.edu.vn/wp-content/cache/background-css/eiu.edu.vn/wp-content/uploads/elementor/css/post-28377.css, href, id, local_file, pages, size_bytes
 
 ### Community 45 - "Https: Eiu Edu Vn"
-Cohesion: 0.29
-Nodes (7): all_stylesheets, https://eiu.edu.vn/wp-content/cache/background-css/eiu.edu.vn/wp-content/uploads/elementor/css/post-3817.css, href, id, local_file, pages, size_bytes
+Cohesion: 0.33
+Nodes (6): https://eiu.edu.vn/wp-content/cache/background-css/eiu.edu.vn/wp-content/uploads/elementor/css/post-3817.css, href, id, local_file, pages, size_bytes
 
 ### Community 46 - "Https: Eiu Edu Vn"
 Cohesion: 0.33
 Nodes (6): https://eiu.edu.vn/wp-content/cache/background-css/eiu.edu.vn/wp-content/uploads/elementor/css/post-5018.css, href, id, local_file, pages, size_bytes
 
 ### Community 47 - "Https: Eiu Edu Vn"
-Cohesion: 0.33
-Nodes (6): https://eiu.edu.vn/wp-content/cache/background-css/eiu.edu.vn/wp-content/uploads/elementor/css/post-5065.css, href, id, local_file, pages, size_bytes
+Cohesion: 0.29
+Nodes (7): all_stylesheets, https://eiu.edu.vn/wp-content/cache/background-css/eiu.edu.vn/wp-content/uploads/elementor/css/post-5065.css, href, id, local_file, pages, size_bytes
 
 ### Community 48 - "Https: Eiu Edu Vn"
 Cohesion: 0.33
@@ -576,9 +568,9 @@ Nodes (6): HTML: sinh-vien.html, AAO, Instagram, moodle, Sinh viên EIU | Easter
 Cohesion: 0.33
 Nodes (6): HTML: tin-tuyen-sinh.html, Instagram, TIN TUYỂN SINH, Tin Tuyển sinh | Eastern International University, Trang chủ/Tuyển sinh/Tin tuyển sinh, Tuyển sinh
 
-### Community 103 - "useRole"
-Cohesion: 0.39
-Nodes (5): WorkspaceLayout(), WorkspaceShell(), WORKSPACE_MODULE_GROUPS, WORKSPACE_MODULES, WorkspaceModuleMeta
+### Community 103 - "ops-meetings-modules.tsx"
+Cohesion: 0.20
+Nodes (13): OFFICE_SHIFTS, OperationsAndMeetingsModulesProps, SEAL_LOGS, VOTE_OPTION_LABELS, VoiceTicketRecord, WorkspaceStoredState, WORKSPACE_MODULE_GROUPS, WORKSPACE_MODULES (+5 more)
 
 ### Community 104 - "Readme Md"
 Cohesion: 0.40
@@ -594,46 +586,34 @@ Nodes (23): AwardItem, CharterArticle, CharterChapter, ChiHoiBoardMember, ChiHoi
 
 ### Community 109 - "gioi-thieu/page.tsx"
 Cohesion: 0.27
-Nodes (9): GioiThieuContent(), GioiThieuPage(), GioiThieuSearchBridge(), MainTabId, OrgBranchId, StaffCompactCard(), CHI_HOI_SUMMARY_STATS, HSV_EIU_OVERVIEW (+1 more)
+Nodes (9): GioiThieuContent(), GioiThieuPage(), GioiThieuSearchBridge(), MainTabId, OrgBranchId, StaffCompactCard(), HSV_EIU_OVERVIEW, SCHOOL_ORG_DEPARTMENTS (+1 more)
 
 ### Community 110 - "SubpageBanner"
-Cohesion: 0.22
-Nodes (12): Design Health Score, Design Specificity Verdict, Minor Observations, Overall Impression, Persona Red Flags, Priority Issues, Questions to Consider, What's Working (+4 more)
+Cohesion: 0.27
+Nodes (9): Design Health Score, Design Specificity Verdict, Minor Observations, Overall Impression, Persona Red Flags, What's Working, Minor Observations, HoiSinhVienVietNamPage() (+1 more)
 
 ### Community 111 - "Final 20-Slide Sequence & Oral Delivery Notes"
 Cohesion: 0.17
 Nodes (11): Final 20-Slide Sequence & Oral Delivery Notes, Oral Presentation Blueprint: Determinants of Waste Classification Intention at Eastern International University (19-Slide Final Advisor-Reviewed Edition), Slide 10: Common Method Bias Assessment *(Promoted Before Measurement Model)*, Slide 11: Unified Measurement Model: Reliability, Convergent and Discriminant Validity (`Tables 2, 3, and 4`), Slide 12: Structural Model Assessment *(Advisor Focus: `R² = 57.8%` & `Inner VIF`)*, Slide 13: Hypothesis Testing (`Table 6`, Chart Removed), Slide 14: Theoretical Implications *(Unchanged)*, Slide 15: Practical Implication 1: Student Sorting Culture *(Dedicated 4-Stage Diagram Slide)* (+3 more)
 
 ### Community 112 - "domain-and-security.test.mts"
-Cohesion: 0.22
-Nodes (6): CHI_HOI_LIST, EIU_CLUBS_DIRECTORY, decodeEiuEmail(), calculateEffectiveSv5tGpa(), SERVER_QUIZ_ANSWER_KEY, ServerQuizAnswerEntry
-
-### Community 117 - "tin-tuc/page.tsx"
-Cohesion: 0.33
-Nodes (10): FILTER_PILLS, getCategorySemantic(), getLatestPostYearMonth(), getPostLevel(), isPostInLatestMonth(), matchesFilterPill(), NewsFilterPillId, TinTucContent() (+2 more)
-
-### Community 118 - "cuoc-thi/page.tsx"
-Cohesion: 0.25
-Nodes (13): CONTEST_CRITERIA_PILLS, CriteriaFilter, CuocThiContent(), CuocThiPage(), CuocThiSearchBridge(), matchesBenefit(), matchesContestDuration(), matchesContestStatus() (+5 more)
-
-### Community 121 - "to-chuc/[slug]/page.tsx"
-Cohesion: 0.43
-Nodes (5): getClubSv5tBenefit(), UnitMicrositeContent(), UnitMicrositeInner(), UnitMicrositePage(), SubpageBannerProps
+Cohesion: 0.23
+Nodes (8): getClubSv5tBenefit(), UnitMicrositeContent(), UnitMicrositeInner(), UnitMicrositePage(), CHI_HOI_LIST, EIU_CLUBS_DIRECTORY, FACULTY_METADATA, calculateEffectiveSv5tGpa()
 
 ### Community 132 - "mock-data.ts"
-Cohesion: 0.09
-Nodes (35): GradeRequestBody, OFFICE_SHIFTS, OperationsAndMeetingsModulesProps, SEAL_LOGS, VOTE_OPTION_LABELS, PLAN_STAGE_LABELS, Sv5tAndDocumentsModulesProps, EVENT_ITEMS (+27 more)
+Cohesion: 0.15
+Nodes (24): SearchDatasets, IssueDecisionConfirmPayload, OverviewAndCertsModulesProps, PLAN_STAGE_LABELS, Sv5tAndDocumentsModulesProps, AWARD_PROGRAMS, OFFICE_206_ASSETS, ONLINE_QUIZ_QUESTIONS (+16 more)
 
 ## Knowledge Gaps
 - **115 isolated node(s):** `RFC-4180`, `Image: [HSV] [PRO5] LIÊU GIA KỲ.jpg`, `Image: [HSV] [PRO5] LƯƠNG GIA HÂN.jpg`, `Image: [HSV] [PRO5] NGUYỄN HOÀNG THỊ BÍCH NGỌC.png`, `Image: [HSV] [PRO5] NGUYỄN MAI GIA TƯỜNG.jpg` (+110 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 607 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 606 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **4 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `all_stylesheets` connect `Https: Eiu Edu Vn` to `EIU Stylesheet Manifest`, `EIU Stylesheet Manifest`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Design System & Typography`, `Design System & Typography`, `Design System & Typography`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Design System & Typography`, `Design System & Typography`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Navigation & Header Components`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Design System & Typography`, `Design System & Typography`?**
-  _High betweenness centrality (0.109) - this node is a cross-community bridge._
+  _High betweenness centrality (0.106) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `StudentPortalContent()` (e.g. with `getServerEmptySnapshot()` and `subscribeStorageSync()`) actually correct?**
   _`StudentPortalContent()` has 2 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `RFC-4180`, `Image: [HSV] [PRO5] LIÊU GIA KỲ.jpg`, `Image: [HSV] [PRO5] LƯƠNG GIA HÂN.jpg` to the rest of the system?**
@@ -641,8 +621,8 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `SV5T Awardees & Portfolios` be split into smaller, more focused modules?**
   _Cohesion score 0.046511627906976744 - nodes in this community are weakly interconnected._
 - **Why does `ISSUED_CERTIFICATES` connect `SV5T Awardees & Portfolios` to `mock-data.ts`, `portal-storage.ts`?**
-  _High betweenness centrality (0.039) - this node is a cross-community bridge._
+  _High betweenness centrality (0.041) - this node is a cross-community bridge._
+- **Are the 7 inferred relationships involving `SubpageBanner()` (e.g. with `Subpage Banner Component Pattern` and `Design Health Score`) actually correct?**
+  _`SubpageBanner()` has 7 INFERRED edges - model-reasoned connections that need verification._
 - **Should `Tooling & Package Dependencies` be split into smaller, more focused modules?**
-  _Cohesion score 0.07394957983193277 - nodes in this community are weakly interconnected._
-- **Why does `SubpageBanner()` connect `SubpageBanner` to `van-ban/page.tsx`, `portal/page.tsx`, `to-chuc/page.tsx`, `about-data.ts`, `gioi-thieu/page.tsx`, `su-kien/page.tsx`, `tin-tuc/page.tsx`, `cuoc-thi/page.tsx`, `to-chuc/[slug]/page.tsx`, `react`?**
-  _High betweenness centrality (0.027) - this node is a cross-community bridge._
+  _Cohesion score 0.08387096774193549 - nodes in this community are weakly interconnected._
