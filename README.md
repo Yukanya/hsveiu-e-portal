@@ -149,8 +149,9 @@ Run these commands from the repository root:
 | `npm run start` | Serve the production build locally (run `npm run build` first). |
 | `npm run lint` | Run ESLint (`eslint-config-next/core-web-vitals` + `typescript`). |
 | `npx tsc --noEmit` | Run strict TypeScript type-checking without emitting files. |
+| `npm test` | Run the repository's Node.js tests. |
 
-> **Before committing:** Always run `npx tsc --noEmit`, `npm run lint`, and check affected pages in the browser.
+> **Before committing code changes**, run `npx tsc --noEmit`, `npm run lint`, and `npm test`. Check affected pages in the browser when changing UI.
 
 ---
 
@@ -171,8 +172,9 @@ To test all 6 permission levels (`role_level` 1–6) and dual-hat appointments w
 
 ```text
 .
-├── AGENTS.md                        # Agent & developer pre-flight rules (Next.js + HSV architecture)
-├── GEMINI_RULES.md                  # Mandatory business, organizational & coding constitution
+├── AGENTS.md                        # Shared entry point for Codex and Antigravity
+├── GEMINI_RULES.md                  # Shared HSV EIU business and engineering rules
+├── .agents/skills/                  # Repository skills for both agents
 ├── PRODUCT.md                       # Product scope, personas, constraints & brand commitments
 ├── DESIGN.md                        # Master design system specification
 ├── next.config.ts                   # Next.js 16 config (cacheComponents, turbopack, remote image hosts)
@@ -181,7 +183,8 @@ To test all 6 permission levels (`role_level` 1–6) and dual-hat appointments w
 ├── docs/
 │   ├── 01_PRD.md                    # Full Product Requirements Document (Term II, 2026–2028)
 │   ├── 02_DESIGN_SYSTEM.md          # Detailed UI patterns, colors, typography & hardening rules
-│   └── 03_DATABASE_SCHEMA.md        # Target Supabase PostgreSQL 15+ schema, enums & relations
+│   ├── 03_DATABASE_SCHEMA.md        # Target Supabase PostgreSQL 15+ schema, enums & relations
+│   └── 04_EOFFICE_SPEC.md           # E-Office workflows, roles and data model
 ├── KNOWLEDGE/                       # Official HSV EIU source documents (.docx, .pdf, .xlsx, .html)
 │                                    # (QĐ 09, QĐ 23, QĐ 24, QĐ 28, TB 04, EIU Student Handbook, etc.)
 ├── graphify-out/                    # Prebuilt knowledge graph of the codebase & specs
@@ -242,16 +245,35 @@ Collaborators must preserve the following non-negotiable domain and visual rules
 
 ## 10. Contributor & AI Workflow Guidelines
 
-1. **Read Before Editing:** Before modifying code, UI, or database specs, read:
-   * [`GEMINI_RULES.md`](GEMINI_RULES.md)
-   * [`docs/01_PRD.md`](docs/01_PRD.md)
-   * [`DESIGN.md`](DESIGN.md) & [`docs/02_DESIGN_SYSTEM.md`](docs/02_DESIGN_SYSTEM.md)
-   * [`docs/03_DATABASE_SCHEMA.md`](docs/03_DATABASE_SCHEMA.md)
-   * [`.agents/rules/ui-layout-standards.md`](.agents/rules/ui-layout-standards.md)
-2. **Next.js 16 Note:** This project uses Next.js `16.4.6` (`AGENTS.md` is auto-maintained by `next dev`). Check `node_modules/next/dist/docs/` if you are unsure about Next.js 16 APIs such as `cacheComponents` or `partialPrefetching`.
-3. **Keep Docs & Knowledge Graph Synced:**
-   * Update `docs/` whenever business rules, UI standards, or schema definitions change.
-   * If you use `graphify`, run `graphify update .` after modifying code files to keep `graphify-out/` current (see [`.agents/rules/graphify.md`](.agents/rules/graphify.md)).
+Mở thư mục gốc của repo và bắt đầu phiên mới trong Codex hoặc Antigravity. Cả hai đọc [AGENTS.md](AGENTS.md), nơi chỉ đến quy tắc nghiệp vụ, PRD, thiết kế, schema, đặc tả E-Office và quy trình kiểm tra. Cập nhật tài liệu gốc tương ứng khi chốt thay đổi cho dự án. Phần hướng dẫn Next.js có đánh dấu riêng trong `AGENTS.md` do `next dev` quản lý.
+
+### Skill và công cụ
+
+| Skill hoặc công cụ | Cách dùng |
+| --- | --- |
+| [Graphify](.agents/skills/graphify/SKILL.md) | Dùng `/graphify` trong Antigravity hoặc `$graphify` trong Codex. Thêm `query <câu hỏi>` để tra graph sẵn có hoặc `update` để cập nhật phần mã nguồn. Máy mới có thể cài CLI bằng `uv tool install graphifyy`. |
+| Impeccable | Dùng chung bộ skill đã cài và [PRODUCT.md](PRODUCT.md), [DESIGN.md](DESIGN.md). Chạy `<thư-mục-skill>/scripts/impeccable detect <tệp>` từ gốc repo. Codex có thêm [hook Impeccable](.codex/hooks.json) có thể xem và duyệt bằng `/hooks` trong CLI. [Hook Gemini CLI](.gemini/settings.json) dùng cấu hình riêng. |
+| `hsv-docs-style` và `pptx-deck-creation` | Dùng bộ soạn thảo trên máy cho văn bản Word hành chính HSV hoặc slide PowerPoint chỉnh sửa được. Bản PowerPoint đăng ký là bản compact có thư mục `references/`. |
+| Ponytail | Dùng `/ponytail` hoặc `$ponytail` cho các thay đổi mã nguồn nhỏ, dễ kiểm tra. Antigravity cần `ponytail/SKILL.md` ngay dưới thư mục skill cá nhân, kể cả khi bộ tải về chứa skill trong `ponytail/skills/ponytail/`. |
+
+Các skill cá nhân ở trên dùng bản cài đặt hiện có của Antigravity. Trên máy khác, khi đã có đúng các thư mục nguồn, có thể tạo liên kết cho Codex như sau. Mỗi liên kết trỏ đến cả thư mục skill để giữ script, mẫu và tài liệu tham chiếu đi kèm. Bỏ qua lệnh tương ứng với liên kết đã có.
+
+```bash
+mkdir -p "$HOME/.agents/skills"
+ln -s "$HOME/.gemini/config/skills/impeccable" "$HOME/.agents/skills/impeccable"
+ln -s "$HOME/.gemini/config/skills/hsv-docs-style" "$HOME/.agents/skills/hsv-docs-style"
+ln -s "$HOME/.gemini/config/skills/agent-pptify-kit-main/pptx-deck-creation-compact" "$HOME/.agents/skills/pptx-deck-creation"
+```
+
+Giữ bộ mẫu văn bản nội bộ và thiết lập tài khoản trên máy. Mỗi agent sử dụng quyền truy cập, plugin và lịch sử hội thoại của phiên riêng. Các phiên ở máy khác cần có bản cài công cụ và quyền truy cập tương ứng.
+
+### Làm việc song song và chuyển giao
+
+1. Giao một agent triển khai và agent còn lại review cùng diff. Khi cả hai cần sửa mã, mở từng agent trong một Git worktree riêng từ cùng commit gốc, mỗi worktree có nhánh riêng.
+2. Dùng cùng yêu cầu, tài liệu và tiêu chí nghiệm thu. Ví dụ, với `/su-kien`, đối chiếu quy chuẩn `+1 ĐRL`, mở chi tiết sự kiện và kiểm tra giao diện ở kích thước desktop và mobile.
+3. Chuyển giao bằng nhánh hoặc commit và ghi ngắn gọn mục tiêu, tệp đã sửa, quyết định, kết quả kiểm tra và việc còn lại. Lưu các quyết định nghiệp vụ hoặc thiết kế lâu dài vào tài liệu dự án để cả hai phiên sau đọc được.
+
+Tài liệu tham khảo về cách nạp cấu hình và skill của [Codex](https://learn.chatgpt.com/docs/agent-configuration/agents-md), [Codex Skills](https://learn.chatgpt.com/docs/build-skills) và [Antigravity](https://antigravity.google/docs/customization-discovery/).
 
 ---
 

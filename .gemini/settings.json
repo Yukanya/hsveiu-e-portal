@@ -7,7 +7,7 @@
           {
             "name": "impeccable-session",
             "type": "command",
-            "command": "[ ! -f '/Users/yuka/.gemini/skills/impeccable/scripts/impeccable' ] || '/Users/yuka/.gemini/skills/impeccable/scripts/impeccable' hook",
+            "command": "[ ! -x \"$HOME/.gemini/skills/impeccable/scripts/impeccable\" ] || \"$HOME/.gemini/skills/impeccable/scripts/impeccable\" hook",
             "timeout": 5000
           }
         ]
@@ -19,7 +19,7 @@
           {
             "name": "impeccable-completion",
             "type": "command",
-            "command": "[ ! -f '/Users/yuka/.gemini/skills/impeccable/scripts/impeccable' ] || '/Users/yuka/.gemini/skills/impeccable/scripts/impeccable' hook",
+            "command": "[ ! -x \"$HOME/.gemini/skills/impeccable/scripts/impeccable\" ] || \"$HOME/.gemini/skills/impeccable/scripts/impeccable\" hook",
             "timeout": 30000
           }
         ]

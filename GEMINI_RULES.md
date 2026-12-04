@@ -1,6 +1,8 @@
-# QUY TẮC SỐNG CÒN DÀNH CHO AI (GEMINI_RULES / VIBE CODING CONSTITUTION)
+# QUY TẮC CHUNG CHO AGENT CỦA HSV EIU PORTAL
 **Dự án:** Hệ thống Thông tin Điện tử & E-Office Hội Sinh viên Việt Nam Trường Đại học Quốc tế Miền Đông (HSV EIU Portal)  
 **Chủ nhiệm dự án / Kiến trúc sư trưởng:** Đ/c Trương Châu Phước Lộc – Chủ tịch Hội Sinh viên Trường
+
+Codex và Antigravity cùng áp dụng các quy tắc trong tài liệu này qua [AGENTS.md](AGENTS.md).
 
 ---
 

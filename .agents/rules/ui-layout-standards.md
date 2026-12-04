@@ -1,3 +1,8 @@
+---
+trigger: model_decision
+description: Áp dụng khi sửa giao diện Trang chủ, Tin tức, Sự kiện, dữ liệu liên quan hoặc nội dung hiển thị trên bất kỳ trang nào của HSV EIU Portal.
+---
+
 ## UI Layout & Visual Standards (Trang chủ, Tin tức, Sự kiện)
 
 Khi chỉnh sửa hoặc mở rộng giao diện công khai (`src/app/(public)/page.tsx`, `tin-tuc`, `su-kien`) và dữ liệu liên quan, bắt buộc tuân thủ các quy chuẩn sau:
