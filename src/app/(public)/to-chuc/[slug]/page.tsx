@@ -1,6 +1,6 @@
 'use client';
 
-import React, { Suspense, use, useState } from 'react';
+import React, { Suspense, use } from 'react';
 import Link from 'next/link';
 import { SubpageBanner } from '@/components/public/subpage-banner';
 import {
@@ -12,13 +12,13 @@ import {
   CLUB_UNITS,
   FACULTY_METADATA,
 } from '@/data/mock-data';
-import { useRole } from '@/context/role-context';
+import { useOperations, usePreviewEntry } from '@/lib/operations/store';
+import { enrollmentOpen } from '@/lib/operations/workflows';
 import type { ClubUnit } from '@/types';
 import {
   ArrowLeft,
   Award,
   CheckCircle2,
-  ChevronDown,
   ChevronRight,
   ExternalLink,
   Layers,
@@ -85,20 +85,11 @@ function UnitMicrositeInner({
 }
 
 function UnitMicrositeContent({ slug }: { slug: string }) {
-  const { currentPersona } = useRole();
+  const state = useOperations();
+  const preview = usePreviewEntry();
 
   const club = CLUB_UNITS.find((c) => c.slug === slug);
   const branch = BRANCH_UNITS.find((b) => b.slug === slug);
-
-  const defaultDivision =
-    club?.managedSubteams?.[0] ?? 'Ban Chuyên môn / Hoạt động';
-  const [selectedDivision, setSelectedDivision] = useState(defaultDivision);
-  const [reasonText, setReasonText] = useState('');
-  const [formError, setFormError] = useState('');
-  const [submittedNote, setSubmittedNote] = useState<{
-    division: string;
-    submittedAt: string;
-  } | null>(null);
 
   if (!club && !branch) {
     return (
@@ -128,6 +119,7 @@ function UnitMicrositeContent({ slug }: { slug: string }) {
      ======================================================================== */
   if (club) {
     const sv5tBenefit = getClubSv5tBenefit(club);
+    const recruiting = preview ? enrollmentOpen(state, club.slug) : club.recruitmentOpen;
     const directoryProfile = EIU_CLUBS_DIRECTORY.find((c) => c.slug === club.slug);
     const siblingClubs = CLUB_UNITS.filter(
       (c) => c.category === club.category && c.id !== club.id
@@ -307,194 +299,17 @@ function UnitMicrositeContent({ slug }: { slug: string }) {
                 </div>
               </div>
 
-              {/* 3. Khu vực Tuyển thành viên 1-Chạm (Có điều kiện theo club.recruitmentOpen) */}
+              {/* 3. Khu vực Tuyển thành viên 1-Chạm (Có điều kiện theo recruiting) */}
               <div className="bg-white border border-slate-200">
                 <div className="bg-[#133F68] text-white px-5 py-3 text-xs font-bold uppercase tracking-wider font-eiu-display">
-                  {club.recruitmentOpen
+                  {recruiting
                     ? `Đăng ký Ứng tuyển Thành viên — ${club.shortName}`
                     : `Thông báo Đợt tuyển Thành viên — ${club.shortName}`}
                 </div>
 
-                {club.recruitmentOpen ? (
-                  <form
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      const cleaned = reasonText.trim();
-                      if (cleaned.length < 10) {
-                        setFormError(
-                          'Vui lòng nhập tối thiểu 10 ký tự giới thiệu thế mạnh hoặc nguyện vọng (không chỉ nhập khoảng trắng).'
-                        );
-                        return;
-                      }
-                      setFormError('');
-                      setSubmittedNote({
-                        division: selectedDivision,
-                        submittedAt: new Date().toLocaleTimeString('vi-VN', {
-                          hour: '2-digit',
-                          minute: '2-digit',
-                        }),
-                      });
-                      setReasonText('');
-                    }}
-                    noValidate
-                    className="p-5 space-y-4 text-xs"
-                  >
-                    <div className="grid grid-cols-1 sm:grid-cols-12 items-center gap-2">
-                      <span className="sm:col-span-4 font-bold text-slate-900">
-                        Hội viên đăng ký (SSO):
-                      </span>
-                      <div className="sm:col-span-8 bg-[#F8FAFC] border border-slate-200 px-3 py-2 text-slate-800">
-                        <strong>{currentPersona.fullName}</strong> • MSSV:{' '}
-                        <span className="font-eiu-serif">
-                          {currentPersona.studentId}
-                        </span>{' '}
-                        ({currentPersona.email})
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-12 items-center gap-2">
-                      <label
-                        htmlFor="club-division"
-                        className="sm:col-span-4 font-bold text-slate-900"
-                      >
-                        Mảng / Tiểu ban ứng tuyển:
-                      </label>
-                      <div className="sm:col-span-8 relative">
-                        <select
-                          id="club-division"
-                          name="clubDivision"
-                          value={selectedDivision}
-                          onChange={(e) => setSelectedDivision(e.target.value)}
-                          className="w-full h-11 sm:h-9 pl-3 pr-8 py-0 border border-slate-300 rounded bg-white text-base sm:text-xs text-slate-900 font-medium appearance-none leading-normal cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#133F68]"
-                        >
-                          {club.managedSubteams &&
-                          club.managedSubteams.length > 0 ? (
-                            club.managedSubteams.map((st) => (
-                              <option key={st} value={st}>
-                                {st}
-                              </option>
-                            ))
-                          ) : (
-                            <>
-                              <option value="Ban Chuyên môn / Hoạt động">
-                                Ban Chuyên môn / Hoạt động
-                              </option>
-                              <option value="Ban Truyền thông – Sự kiện">
-                                Ban Truyền thông – Sự kiện
-                              </option>
-                              <option value="Ban Đối ngoại – Hậu cần">
-                                Ban Đối ngoại – Hậu cần
-                              </option>
-                            </>
-                          )}
-                        </select>
-                        <ChevronDown
-                          className="w-3.5 h-3.5 text-[#133F68] pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2"
-                          aria-hidden="true"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-12 items-start gap-2">
-                      <label
-                        htmlFor="club-reason"
-                        className="sm:col-span-4 font-bold text-slate-900 pt-2"
-                      >
-                        Kỹ năng và Nguyện vọng:
-                      </label>
-                      <div className="sm:col-span-8 space-y-1.5">
-                        <textarea
-                          id="club-reason"
-                          name="clubApplyReason"
-                          rows={3}
-                          required
-                          minLength={10}
-                          maxLength={1000}
-                          value={reasonText}
-                          onChange={(e) => {
-                            setReasonText(e.target.value);
-                            if (formError) setFormError('');
-                          }}
-                          placeholder="Nhập kỹ năng và nguyện vọng tham gia..."
-                          className="w-full p-2.5 border border-slate-300 rounded text-base sm:text-xs text-slate-900"
-                        />
-                        {formError && (
-                          <p role="alert" className="text-xs font-semibold text-[#C10230]">
-                            {formError}
-                          </p>
-                        )}
-                      </div>
-                    </div>
-
-                    {submittedNote && (
-                      <div
-                        role="status"
-                        className="p-3.5 bg-emerald-50 border border-emerald-200 text-emerald-900 font-semibold leading-relaxed"
-                      >
-                        ✓ Đã chuyển hồ sơ ứng tuyển ({submittedNote.division}) của{' '}
-                        {currentPersona.fullName} tới Ban Chủ nhiệm{' '}
-                        {club.shortName} lúc {submittedNote.submittedAt}. Thời
-                        gian phản hồi dự kiến: trong 02 ngày làm việc.
-                      </div>
-                    )}
-
-                    <div className="pt-2 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100">
-                      <Link
-                        href="/to-chuc?tab=clubs"
-                        className="min-h-[44px] sm:min-h-0 inline-flex items-center gap-1 text-slate-600 hover:text-[#133F68] font-semibold"
-                      >
-                        <ArrowLeft className="w-3.5 h-3.5" />
-                        <span>Quay lại danh bạ CLB</span>
-                      </Link>
-                      <button
-                        type="submit"
-                        className="min-h-[44px] sm:min-h-[38px] px-5 py-2 bg-[#0054A6] hover:bg-[#133F68] text-white rounded text-xs font-bold uppercase tracking-wider cursor-pointer font-eiu-display"
-                      >
-                        Gửi hồ sơ ứng tuyển
-                      </button>
-                    </div>
-                  </form>
-                ) : (
-                  <div className="p-5 space-y-3 text-[13.5px]">
-                    <div className="bg-[#FFFBF5] border border-slate-200 border-t-2 border-t-[#A68556] p-4 space-y-1.5">
-                      <div className="font-bold text-[#133F68] flex items-center gap-2 font-eiu-display text-xs uppercase">
-                        <Lock className="w-4 h-4 text-[#A68556]" />
-                        <span>
-                          Đơn vị hiện đã kết thúc đợt tuyển thành viên Học kỳ
-                          này
-                        </span>
-                      </div>
-                      <p className="text-xs text-slate-700 leading-relaxed">
-                        <strong>{club.name}</strong> tạm đóng biểu mẫu nhận đơn
-                        trực tuyến để tập trung sinh hoạt chuyên môn cho{' '}
-                        <strong>{club.memberCount} thành viên</strong> hiện hữu.
-                        Hội viên vẫn có thể đăng ký tham gia các sự kiện mở của
-                        CLB tại chuyên trang Sự kiện hoặc theo dõi lịch mở đơn
-                        đợt kế tiếp trên Fanpage.
-                      </p>
-                    </div>
-
-                    <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                      <Link
-                        href="/su-kien"
-                        className="px-4 py-2 bg-[#133F68] text-white text-xs font-bold uppercase tracking-wider font-eiu-display"
-                      >
-                        Xem Sự kiện Mở toàn trường
-                      </Link>
-                      {club.fanpageUrl && (
-                        <a
-                          href={club.fanpageUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0054A6] hover:underline"
-                        >
-                          <span>Theo dõi Fanpage {club.shortName}</span>
-                          <ExternalLink className="w-3.5 h-3.5" />
-                        </a>
-                      )}
-                    </div>
-                  </div>
-                )}
+                <div className="p-5">
+                  {recruiting ? <Link href="/portal?section=units" className="inline-flex min-h-11 items-center gap-2 font-bold text-[#0054A6] underline">Ứng tuyển trong Hồ sơ Hội viên <ChevronRight size={16} /></Link> : <p className="text-sm text-slate-600">Chưa có đợt tuyển đang mở.</p>}
+                </div>
               </div>
             </div>
 
@@ -750,97 +565,7 @@ function UnitMicrositeContent({ slug }: { slug: string }) {
               <div className="bg-[#133F68] text-white px-5 py-3 text-xs font-bold uppercase tracking-wider font-eiu-display">
                 Liên hệ BCH {b.name} và Đăng ký Hỗ trợ Hồ sơ SV5T Cấp 1
               </div>
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  const cleaned = reasonText.trim();
-                  if (cleaned.length < 10) {
-                    setFormError(
-                      'Vui lòng nhập tối thiểu 10 ký tự nội dung đề xuất hoặc rà soát (không chỉ nhập khoảng trắng).'
-                    );
-                    return;
-                  }
-                  setFormError('');
-                  setSubmittedNote({
-                    division: b.name,
-                    submittedAt: new Date().toLocaleTimeString('vi-VN', {
-                      hour: '2-digit',
-                      minute: '2-digit',
-                    }),
-                  });
-                  setReasonText('');
-                }}
-                noValidate
-                className="p-5 space-y-4 text-xs"
-              >
-                <div className="grid grid-cols-1 sm:grid-cols-12 items-center gap-2">
-                  <span className="sm:col-span-4 font-bold text-slate-900">
-                    Hội viên gửi yêu cầu:
-                  </span>
-                  <div className="sm:col-span-8 bg-[#F8FAFC] border border-slate-200 px-3 py-2 text-slate-800">
-                    <strong>{currentPersona.fullName}</strong> (
-                    {currentPersona.studentId}) — {currentPersona.email}
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-12 items-start gap-2">
-                  <label
-                    htmlFor="branch-note"
-                    className="sm:col-span-4 font-bold text-slate-900 pt-2"
-                  >
-                    Nội dung đề xuất / rà soát:
-                  </label>
-                  <div className="sm:col-span-8 space-y-1.5">
-                    <textarea
-                      id="branch-note"
-                      name="branchNote"
-                      rows={3}
-                      required
-                      minLength={10}
-                      maxLength={1000}
-                      value={reasonText}
-                      onChange={(e) => {
-                        setReasonText(e.target.value);
-                        if (formError) setFormError('');
-                      }}
-                      placeholder="Nhập nội dung đề xuất hoặc yêu cầu..."
-                      className="w-full p-2.5 border border-slate-300 rounded text-base sm:text-xs text-slate-900"
-                    />
-                    {formError && (
-                      <p role="alert" className="text-xs font-semibold text-[#C10230]">
-                        {formError}
-                      </p>
-                    )}
-                  </div>
-                </div>
-
-                {submittedNote && (
-                  <div
-                    role="status"
-                    className="p-3.5 bg-emerald-50 border border-emerald-200 text-emerald-900 font-semibold leading-relaxed"
-                  >
-                    ✓ Đã gửi thông tin tới BCH {b.name} và Cụm trưởng{' '}
-                    {b.clusterLeaderName} lúc {submittedNote.submittedAt}. Dự
-                    kiến phản hồi trong 02 ngày làm việc.
-                  </div>
-                )}
-
-                <div className="pt-2 flex items-center justify-between gap-2 border-t border-slate-100">
-                  <Link
-                    href={`/to-chuc?tab=branches&faculty=${b.facultyCode}`}
-                    className="min-h-[44px] sm:min-h-0 inline-flex items-center gap-1 text-slate-600 hover:text-[#133F68] font-semibold"
-                  >
-                    <ArrowLeft className="w-3.5 h-3.5" />
-                    <span>Danh sách Chi hội {facultyMeta.shortCode}</span>
-                  </Link>
-                  <button
-                    type="submit"
-                    className="min-h-[44px] sm:min-h-[38px] px-5 py-2 bg-[#0054A6] hover:bg-[#133F68] text-white rounded text-xs font-bold uppercase tracking-wider cursor-pointer font-eiu-display"
-                  >
-                    Gửi BCH Chi hội
-                  </button>
-                </div>
-              </form>
+              <div className="p-5"><Link href="/portal?section=applications" className="inline-flex min-h-11 items-center gap-2 font-bold text-[#0054A6] underline">Nộp hồ sơ và minh chứng <ChevronRight size={16} /></Link></div>
             </div>
           </div>
 

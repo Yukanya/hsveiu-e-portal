@@ -1,7 +1,8 @@
 'use client';
 
 import React, { Suspense, useRef, useState } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
+import Link from 'next/link';
 import { SubpageBanner } from '@/components/public/subpage-banner';
 import {
   ContestCard,
@@ -10,6 +11,10 @@ import {
   useContestAttempts,
 } from '@/components/shared/contest-system';
 import { ONLINE_CONTESTS } from '@/data/mock-data';
+import { isPublicationHidden } from '@/lib/operations/model';
+import { publicCatalog, publicContests } from '@/lib/operations/public-content';
+import { useMember, useNotificationOpened, useOperations, usePreviewEntry } from '@/lib/operations/store';
+import { PUBLIC_LINKS } from '@/lib/operations/public-links';
 import { OnlineContestItem } from '@/types';
 import {
   CheckCircle2,
@@ -71,6 +76,12 @@ function CuocThiContent({
   initialContestId: string | null;
   initialCriteria: CriteriaFilter;
 }) {
+  const router = useRouter();
+  const state = useOperations();
+  const preview = usePreviewEntry();
+  const member = useMember();
+  const currentContests = preview ? publicContests(state) : [];
+  const contests = [...currentContests, ...publicCatalog(state, ONLINE_CONTESTS, preview)];
   const gridTopRef = useRef<HTMLDivElement>(null);
   const { attempts, saveAttempt } = useContestAttempts();
 
@@ -96,15 +107,13 @@ function CuocThiContent({
     benefitFilter !== 'ALL',
   ].filter(Boolean).length;
 
-  const [selectedModalContest, setSelectedModalContest] =
-    useState<OnlineContestItem | null>(() => {
-      if (initialContestId) {
-        return (
-          ONLINE_CONTESTS.find((c) => c.id === initialContestId) || null
-        );
-      }
-      return null;
-    });
+  const [selectedContestId, setSelectedContestId] = useState(initialContestId);
+  const selectedModalContest = contests.find((contest) => contest.id === selectedContestId) || null;
+  const withdrawnContest = preview && member && selectedContestId && isPublicationHidden(state, selectedContestId)
+    ? ONLINE_CONTESTS.find((contest) => contest.id === selectedContestId)
+    : undefined;
+
+  useNotificationOpened(preview && selectedModalContest ? PUBLIC_LINKS.contest(selectedModalContest.id) : undefined);
 
   const handleCriteriaChange = (newCrit: CriteriaFilter) => {
     if (newCrit === criteriaFilter) return;
@@ -137,7 +146,11 @@ function CuocThiContent({
     Boolean(searchQuery.trim());
 
   const openContestModal = (c: OnlineContestItem) => {
-    setSelectedModalContest(c);
+    if (!member || currentContests.some((item) => item.id === c.id)) {
+      router.push(`/portal?section=activities&contest=${encodeURIComponent(c.id)}`);
+      return;
+    }
+    setSelectedContestId(c.id);
     if (typeof window !== 'undefined' && window.history) {
       const url = new URL(window.location.href);
       url.searchParams.set('contest', c.id);
@@ -146,7 +159,7 @@ function CuocThiContent({
   };
 
   const closeContestModal = () => {
-    setSelectedModalContest(null);
+    setSelectedContestId(null);
     if (typeof window !== 'undefined' && window.history) {
       const url = new URL(window.location.href);
       url.searchParams.delete('contest');
@@ -154,7 +167,7 @@ function CuocThiContent({
     }
   };
 
-  const filteredContests = ONLINE_CONTESTS.filter((c) => {
+  const filteredContests = contests.filter((c) => {
     const matchCrit =
       criteriaFilter === 'ALL' || c.sv5tCriterion === criteriaFilter;
     const matchStat = matchesContestStatus(c, statusFilter);
@@ -210,6 +223,13 @@ function CuocThiContent({
         ref={gridTopRef}
         className="max-w-[1140px] mx-auto px-4 sm:px-6 pt-9 space-y-8 scroll-mt-24"
       >
+        {selectedModalContest && (!member || currentContests.some((item) => item.id === selectedModalContest.id)) && (
+          <div className="border border-slate-200 bg-white p-4 text-[#133F68]">
+            <h2 className="font-eiu-display font-bold">{selectedModalContest.title}</h2>
+            <Link className="inline-flex min-h-11 items-center font-bold text-[#0054A6] underline" href={`/portal?section=activities&contest=${encodeURIComponent(selectedModalContest.id)}`}>Mở cuộc thi trong Hồ sơ Hội viên</Link>
+          </div>
+        )}
+
         {/* BỘ LỌC ĐA TIÊU CHÍ: PILLS TIÊU CHUẨN SV5T và BỘ LỌC 5 Ô */}
         <div className="space-y-4">
           <div className="text-center space-y-3">
@@ -226,8 +246,8 @@ function CuocThiContent({
                 const isSelected = criteriaFilter === pill.id;
                 const count =
                   pill.id === 'ALL'
-                    ? ONLINE_CONTESTS.length
-                    : ONLINE_CONTESTS.filter(
+                    ? contests.length
+                    : contests.filter(
                         (c) => c.sv5tCriterion === pill.id
                       ).length;
 
@@ -528,7 +548,7 @@ function CuocThiContent({
               onClick={handleResetFilters}
               className="px-5 py-2.5 bg-[#133F68] hover:bg-[#0054A6] text-white text-xs font-bold uppercase tracking-wider rounded-full transition-colors cursor-pointer font-eiu-display min-h-[38px]"
             >
-              Xem toàn bộ {ONLINE_CONTESTS.length} cuộc thi
+              Xem toàn bộ {contests.length} cuộc thi
             </button>
           </div>
         ) : (
@@ -608,9 +628,10 @@ function CuocThiContent({
 
         {/* MODAL PHÒNG THI TRỰC TUYẾN 2 BƯỚC + KẾT QUẢ / NHẬN GCN */}
         <ContestExamModal
-          contest={selectedModalContest}
+          contest={withdrawnContest ?? (currentContests.some((item) => item.id === selectedModalContest?.id) ? null : selectedModalContest)}
+          withdrawn={Boolean(withdrawnContest)}
           attempt={
-            selectedModalContest ? attempts[selectedModalContest.id] : undefined
+            selectedContestId ? attempts[selectedContestId] : undefined
           }
           onClose={closeContestModal}
           onSaveAttempt={saveAttempt}

@@ -1,13 +1,10 @@
 import type { Metadata } from 'next';
-import { Suspense } from 'react';
 import {
   Be_Vietnam_Pro,
   Crimson_Text,
   Montserrat,
 } from 'next/font/google';
 import './globals.css';
-import { RoleProvider } from '@/context/role-context';
-import { PersonaSwitcherBar } from '@/components/shared/persona-switcher';
 
 const montserrat = Montserrat({
   variable: '--font-montserrat',
@@ -136,14 +133,9 @@ export default function RootLayout({
           Chuyển thẳng tới nội dung chính
         </a>
 
-        <RoleProvider>
-          <Suspense fallback={<div className="h-9 bg-[#133F68]" />}>
-            <PersonaSwitcherBar />
-          </Suspense>
-          <div suppressHydrationWarning className="flex-1 flex flex-col">
-            {children}
-          </div>
-        </RoleProvider>
+        <div suppressHydrationWarning className="flex-1 flex flex-col">
+          {children}
+        </div>
       </body>
     </html>
   );

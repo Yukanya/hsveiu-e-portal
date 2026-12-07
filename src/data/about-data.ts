@@ -882,11 +882,11 @@ export const SCHOOL_ORG_DEPARTMENTS: OrgDepartmentGroup[] = [
     coordinatorTitle: 'Chủ tịch Hội Sinh viên Việt Nam Trường',
     coordinatorStaffId: 'staff-01',
     summary:
-      'Quản lý và điều phối công tác tuyên truyền, giáo dục chính trị tư tưởng, truyền thông số (Mảng Tuyên giáo) và tổ chức các phong trào Sinh viên 5 tốt, văn hóa – thể thao, tình nguyện, Đội CTV Xung kích (Mảng Phong trào).',
+      'Quản lý và điều phối công tác tuyên truyền, giáo dục chính trị tư tưởng, truyền thông số (Mảng Tuyên giáo | Ban TG-PT) và tổ chức các phong trào Sinh viên 5 tốt, văn hóa – thể thao, tình nguyện, Đội CTV Xung kích (Mảng Phong trào | Ban TG-PT).',
     badge: '19 nhân sự • 02 Mảng',
     subDivisions: [
-      'Mảng Tuyên giáo: Tiểu ban Design, Tiểu ban Video, Tiểu ban Photo',
-      'Mảng Phong trào: Tiểu ban Tài chính, Tiểu ban Nội dung, Tiểu ban MC và Đội CTV Xung kích',
+      'Mảng Tuyên giáo | Ban TG-PT: Tiểu ban Design, Tiểu ban Video, Tiểu ban Photo',
+      'Mảng Phong trào | Ban TG-PT: Tiểu ban Tài chính, Tiểu ban Nội dung, Tiểu ban MC và Đội CTV Xung kích',
     ],
     officers: [
       {

@@ -106,7 +106,7 @@ function PublicFooterInner() {
               </li>
               <li>
                 <Link
-                  href="/portal"
+                  href="/portal?section=applications"
                   className="inline-block py-1 sm:py-0.5 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FCB900] rounded-xs"
                 >
                   Sinh viên 5 tốt
@@ -175,15 +175,15 @@ function PublicFooterInner() {
                   href="/workspace"
                   className="inline-block py-1 sm:py-0.5 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FCB900] rounded-xs"
                 >
-                  e-Office
+                  E-Office
                 </Link>
               </li>
               <li>
                 <Link
-                  href="/workspace?module=meetings"
+                  href="/workspace?section=calendar"
                   className="inline-block py-1 sm:py-0.5 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FCB900] rounded-xs"
                 >
-                  Phòng họp số
+                  Lịch công tác
                 </Link>
               </li>
               <li>

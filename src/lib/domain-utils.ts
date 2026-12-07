@@ -69,8 +69,15 @@ export function formatDateDot(isoStr?: string | null): string {
 }
 
 /**
- * Định dạng khoảng giờ sự kiện an toàn: HH:MM - HH:MM, dd/mm/yyyy
+ * Định dạng khoảng giờ theo giờ Việt Nam, kể cả khi người xem ở múi giờ khác.
  */
+const eventDateFormat = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Asia/Ho_Chi_Minh', day: '2-digit', month: '2-digit', year: 'numeric',
+});
+const eventTimeFormat = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+});
+
 export function formatEventTimeRange(
   startIso?: string | null,
   endIso?: string | null
@@ -81,11 +88,11 @@ export function formatEventTimeRange(
   if (isNaN(s.getTime()) || isNaN(e.getTime())) {
     return 'Thời gian đang cập nhật';
   }
-  const pad = (n: number) => String(n).padStart(2, '0');
-  const startHours = `${pad(s.getHours())}:${pad(s.getMinutes())}`;
-  const endHours = `${pad(e.getHours())}:${pad(e.getMinutes())}`;
-  const dateStr = `${pad(s.getDate())}/${pad(s.getMonth() + 1)}/${s.getFullYear()}`;
-  return `${startHours} - ${endHours}, ${dateStr}`;
+  const start = eventTimeFormat.format(s);
+  const end = eventTimeFormat.format(e);
+  const startDate = eventDateFormat.format(s);
+  const endDate = eventDateFormat.format(e);
+  return startDate === endDate ? `${start} - ${end}, ${startDate}` : `${start}, ${startDate} – ${end}, ${endDate}`;
 }
 
 export interface EventCardMeta {

@@ -1,9 +1,14 @@
 'use client';
 
+import { UploadLink } from '@/components/shared/operation-upload';
+import { isUploadReference } from '@/lib/operations/uploads';
 import React, { Suspense, useCallback, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { SubpageBanner } from '@/components/public/subpage-banner';
 import { OFFICIAL_DOCUMENTS } from '@/data/mock-data';
+import { publicDocuments } from '@/lib/operations/public-content';
+import { useNotificationOpened, useOperations, usePreviewEntry } from '@/lib/operations/store';
+import { PUBLIC_LINKS } from '@/lib/operations/public-links';
 import { useFocusTrap } from '@/hooks/use-focus-trap';
 import { parseDdMmYyyy as parseStrictDdMmYyyy } from '@/lib/domain-utils';
 import {
@@ -166,9 +171,18 @@ function buildPrintableHtml(
 </html>`;
 }
 
+const DOCUMENT_DOWNLOAD_CLASS = "min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2.5 bg-[#0054A6] hover:bg-[#133F68] text-white font-bold uppercase tracking-wider font-eiu-display cursor-pointer";
+
 function downloadDocumentFile(doc: OfficialDocumentItem) {
   if (doc.fileUrl) {
-    window.open(doc.fileUrl, '_blank', 'noopener,noreferrer');
+    if (doc.fileUrl.startsWith('data:')) {
+      const download = document.createElement('a');
+      download.href = doc.fileUrl;
+      download.download = doc.attachmentName;
+      download.click();
+    } else {
+      window.open(doc.fileUrl, '_blank', 'noopener,noreferrer');
+    }
     return;
   }
   const html = buildPrintableHtml(doc, true);
@@ -188,10 +202,12 @@ function downloadDocumentFile(doc: OfficialDocumentItem) {
 }
 
 function VanBanContent({
+  documents,
   initialSelectedDoc,
   initialType,
   initialQuery,
 }: {
+  documents: OfficialDocumentItem[];
   initialSelectedDoc: OfficialDocumentItem | null;
   initialType: DocTypeFilter;
   initialQuery: string;
@@ -242,7 +258,7 @@ function VanBanContent({
     unitFilter !== 'ALL',
   ].filter(Boolean).length;
 
-  const filteredDocs = OFFICIAL_DOCUMENTS.filter((doc) => {
+  const filteredDocs = documents.filter((doc) => {
     const matchType = docTypeFilter === 'ALL' || doc.docType === docTypeFilter;
 
     const q = search.trim().toLowerCase();
@@ -320,7 +336,7 @@ function VanBanContent({
   };
 
   const relatedDocs = selectedDoc?.relatedDocNumbers
-    ? OFFICIAL_DOCUMENTS.filter((d) =>
+    ? documents.filter((d) =>
         selectedDoc.relatedDocNumbers?.includes(d.documentNumber)
       )
     : [];
@@ -351,8 +367,8 @@ function VanBanContent({
               const active = docTypeFilter === pill.id;
               const count =
                 pill.id === 'ALL'
-                  ? OFFICIAL_DOCUMENTS.length
-                  : OFFICIAL_DOCUMENTS.filter((d) => d.docType === pill.id)
+                  ? documents.length
+                  : documents.filter((d) => d.docType === pill.id)
                       .length;
 
               return (
@@ -661,7 +677,7 @@ function VanBanContent({
                 onClick={handleResetFilters}
                 className="min-h-[44px] sm:min-h-[38px] px-5 py-2.5 bg-[#133F68] hover:bg-[#0054A6] text-white text-xs font-bold uppercase tracking-wider rounded-full transition-colors cursor-pointer font-eiu-display"
               >
-                Xem toàn bộ {OFFICIAL_DOCUMENTS.length} văn bản
+                Xem toàn bộ {documents.length} văn bản
               </button>
             </div>
           ) : (
@@ -995,19 +1011,27 @@ function VanBanContent({
                     Tải văn bản về
                   </div>
                   <div className="sm:col-span-8 px-3.5 py-2.5">
-                    <button
-                      type="button"
-                      onClick={() => downloadDocumentFile(selectedDoc)}
-                      className="inline-flex items-center gap-1.5 text-[#0054A6] hover:text-[#C10230] font-bold underline underline-offset-2 cursor-pointer"
-                    >
-                      <Download className="w-3.5 h-3.5 shrink-0" />
-                      <span>
-                        {selectedDoc.attachmentName}
-                        {selectedDoc.attachmentSize
-                          ? ` (${selectedDoc.attachmentSize})`
-                          : ''}
-                      </span>
-                    </button>
+                    {selectedDoc.attachments?.length ? (
+                      <ul className="space-y-1">
+                        {selectedDoc.attachments.map((file, index) => <li key={`${file.name}-${index}`}>
+                          {file.url ? (
+                            <UploadLink src={file.url} fileName={file.name}
+                              className="inline-flex min-h-11 items-center gap-1.5 font-bold text-[#0054A6] underline underline-offset-2 [overflow-wrap:anywhere]">
+                              <Download className="w-3.5 h-3.5 shrink-0" aria-hidden="true" /> {file.name}
+                            </UploadLink>
+                          ) : file.name}
+                        </li>)}
+                      </ul>
+                    ) : (
+                      <button type="button" onClick={() => downloadDocumentFile(selectedDoc)}
+                        className="inline-flex min-h-11 items-center gap-1.5 text-[#0054A6] hover:text-[#C10230] font-bold underline underline-offset-2 cursor-pointer">
+                        <Download className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                        <span>
+                          {selectedDoc.attachmentName || 'Mở bản in'}
+                          {selectedDoc.attachmentSize && ` (${selectedDoc.attachmentSize})`}
+                        </span>
+                      </button>
+                    )}
                   </div>
                 </div>
 
@@ -1065,7 +1089,7 @@ function VanBanContent({
                 </div>
 
                 <div className="bg-slate-200/80 border border-slate-300 p-3 sm:p-5 max-h-[380px] overflow-y-auto">
-                  {selectedDoc.fileUrl ? (
+                  {selectedDoc.fileUrl && !isUploadReference(selectedDoc.fileUrl) && !selectedDoc.fileUrl.startsWith('data:') ? (
                     <iframe
                       src={selectedDoc.fileUrl}
                       title={`Xem trước ${selectedDoc.documentNumber}`}
@@ -1147,16 +1171,17 @@ function VanBanContent({
               </div>
 
               <div className="pt-2 flex justify-end gap-3 border-t border-slate-200">
-                <button
-                  type="button"
-                  onClick={() => downloadDocumentFile(selectedDoc)}
-                  className="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2.5 bg-[#0054A6] hover:bg-[#133F68] text-white font-bold uppercase tracking-wider font-eiu-display cursor-pointer"
-                >
-                  <Download className="w-3.5 h-3.5" />
-                  <span>
-                    {selectedDoc.fileUrl ? 'Tải văn bản về' : 'Mở bản in / Lưu PDF'}
-                  </span>
-                </button>
+                {selectedDoc.fileUrl && isUploadReference(selectedDoc.fileUrl) ? (
+                  <UploadLink src={selectedDoc.fileUrl} fileName={selectedDoc.attachmentName} className={DOCUMENT_DOWNLOAD_CLASS}>
+                    <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>{(selectedDoc.attachments?.length ?? 0) > 1 ? 'Tải tệp đầu tiên' : 'Tải văn bản về'}</span>
+                  </UploadLink>
+                ) : (
+                  <button type="button" onClick={() => downloadDocumentFile(selectedDoc)} className={DOCUMENT_DOWNLOAD_CLASS}>
+                    <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>{selectedDoc.fileUrl ? 'Tải văn bản về' : 'Mở bản in / Lưu PDF'}</span>
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={closeDocModal}
@@ -1175,15 +1200,20 @@ function VanBanContent({
 
 function VanBanSearchBridge() {
   const searchParams = useSearchParams();
-  const docParam = searchParams.get('doc');
+  const docParam = searchParams.get('document') || searchParams.get('doc');
+  const state = useOperations();
+  const preview = usePreviewEntry();
+  const documents = preview ? [...publicDocuments(state), ...OFFICIAL_DOCUMENTS] : OFFICIAL_DOCUMENTS;
   const typeParam = searchParams.get('type');
   const qParam = searchParams.get('q') || '';
 
   const matchedDoc = docParam
-    ? OFFICIAL_DOCUMENTS.find(
-        (d) => d.documentNumber.toLowerCase() === docParam.trim().toLowerCase()
+    ? documents.find(
+        (d) => d.id === docParam || d.documentNumber.toLowerCase() === docParam.trim().toLowerCase()
       ) || null
     : null;
+
+  useNotificationOpened(preview && matchedDoc ? PUBLIC_LINKS.document(matchedDoc.id) : undefined);
 
   const matchedPill = typeParam
     ? DOC_TYPE_PILLS.find(
@@ -1193,7 +1223,8 @@ function VanBanSearchBridge() {
 
   return (
     <VanBanContent
-      key={`${docParam || ''}::${typeParam || ''}::${qParam}`}
+      key={`${matchedDoc?.id || docParam || ''}::${typeParam || ''}::${qParam}::${Boolean(matchedDoc)}`}
+      documents={documents}
       initialSelectedDoc={matchedDoc}
       initialType={matchedPill}
       initialQuery={qParam}

@@ -1,11 +1,14 @@
 'use client';
 
+import { UploadNextImage } from '@/components/shared/operation-upload';
 import React, { Suspense, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useSearchParams } from 'next/navigation';
 import { SubpageBanner } from '@/components/public/subpage-banner';
 import { NEWS_POSTS } from '@/data/mock-data';
+import { publicCatalog, publicNews } from '@/lib/operations/public-content';
+import { useOperations, usePreviewEntry } from '@/lib/operations/store';
 import { formatDateDot } from '@/lib/domain-utils';
 import type { NewsPost } from '@/types';
 import {
@@ -145,7 +148,9 @@ function TinTucContent({
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
 
   // Sắp xếp toàn bộ tin tức từ mới nhất đến cũ nhất
-  const sortedAllPosts = [...NEWS_POSTS].sort((a, b) =>
+  const state = useOperations();
+  const preview = usePreviewEntry();
+  const sortedAllPosts = [...(preview ? publicNews(state) : []), ...publicCatalog(state, NEWS_POSTS, preview)].sort((a, b) =>
     b.publishedAt.localeCompare(a.publishedAt)
   );
 
@@ -248,7 +253,7 @@ function TinTucContent({
             const isSelected = featuredIndex === idx;
             if (!post.imageUrl || failedImages[post.id]) return null;
             return (
-              <Image
+              <UploadNextImage
                 key={post.id}
                 src={post.imageUrl}
                 alt={post.title}
@@ -552,7 +557,7 @@ function TinTucContent({
                     >
                       {/* Ảnh bìa sự kiện thực tế */}
                       {post.imageUrl && !failedImages[post.id] ? (
-                        <Image
+                        <UploadNextImage
                           src={post.imageUrl}
                           alt={post.title}
                           fill

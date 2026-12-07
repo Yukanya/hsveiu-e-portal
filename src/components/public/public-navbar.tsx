@@ -4,7 +4,7 @@ import React, { Suspense, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
-import { ChevronDown, ChevronRight, Menu, X } from 'lucide-react';
+import { ChevronDown, ChevronRight, LogIn, Menu, UserPlus, X } from 'lucide-react';
 
 interface NavSubItem {
   label: string;
@@ -80,6 +80,17 @@ function PublicNavbarInner() {
         }
       }}
     >
+      <div className="bg-[#02294E] text-white">
+        <nav aria-label="Tài khoản" className={`${containerClass} mx-auto flex items-center justify-end gap-3 px-4 sm:px-6`}>
+          <Link href="/dang-ky" className="inline-flex min-h-11 items-center gap-1.5 text-xs font-semibold hover:underline focus-visible:outline-2 focus-visible:outline-[#FCB900]">
+            <UserPlus size={14} aria-hidden="true" /> Chưa có tài khoản? Đăng ký
+          </Link>
+          <span className="h-4 w-px shrink-0 bg-white/50" aria-hidden="true" />
+          <Link href="/dang-nhap" className="inline-flex min-h-11 items-center gap-1.5 text-xs font-semibold hover:underline focus-visible:outline-2 focus-visible:outline-[#FCB900]">
+            <LogIn size={14} aria-hidden="true" /> Đăng nhập
+          </Link>
+        </nav>
+      </div>
       <div className={`${containerClass} mx-auto px-4 sm:px-6`}>
         <div className="flex items-center justify-between h-[78px] gap-3">
           {/* Cụm Logo EIU | HỘI SINH VIÊN chuẩn Hệ sinh thái EIU */}

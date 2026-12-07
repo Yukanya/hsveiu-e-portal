@@ -9,16 +9,9 @@ import React, {
   useSyncExternalStore,
 } from 'react';
 import Link from 'next/link';
-import { useRole } from '@/context/role-context';
+import { useMember } from '@/lib/operations/store';
+import type { Member } from '@/lib/operations/model';
 import { useFocusTrap } from '@/hooks/use-focus-trap';
-import {
-  CONTEST_ATTEMPTS_KEY,
-  getContestDraftKey,
-  LEGACY_CONTEST_ATTEMPTS_KEY,
-  readJsonStorage,
-  subscribeStorageSync,
-  writeJsonStorage,
-} from '@/lib/portal-storage';
 import type { GradedQuizFeedback, OnlineContestItem } from '@/types';
 import {
   CheckCircle2,
@@ -45,18 +38,31 @@ export interface ContestAttemptRecord {
   completedAt: string;
 }
 
+const CONTEST_ATTEMPTS_KEY = 'hsv-eiu-review-quiz-attempts';
+const CONTEST_CHANGE = 'hsv-eiu-review-quiz-change';
+const getContestDraftKey = (memberId: string, contestId: string) => `hsv-eiu-review-quiz:${memberId}:${contestId}`;
+
+function subscribeContest(callback: () => void) {
+  window.addEventListener(CONTEST_CHANGE, callback);
+  window.addEventListener('storage', callback);
+  return () => {
+    window.removeEventListener(CONTEST_CHANGE, callback);
+    window.removeEventListener('storage', callback);
+  };
+}
+
 interface ContestDraftData {
   answers: Record<string, number>;
   endsAt: number;
 }
 
 function loadContestDraft(
-  personaId: string,
+  memberId: string,
   contestId: string
 ): ContestDraftData | null {
   if (typeof window === 'undefined') return null;
   try {
-    const key = getContestDraftKey(personaId, contestId);
+    const key = getContestDraftKey(memberId, contestId);
     const raw = window.localStorage.getItem(key);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as ContestDraftData;
@@ -70,22 +76,25 @@ function loadContestDraft(
     ) {
       return parsed;
     }
-    window.localStorage.removeItem(key);
     return null;
   } catch {
     return null;
   }
 }
 
+export function hasContestDraft(memberId: string, contestId: string) {
+  return Boolean(loadContestDraft(memberId, contestId));
+}
+
 function saveContestDraft(
-  personaId: string,
+  memberId: string,
   contestId: string,
   draft: ContestDraftData
 ) {
   if (typeof window === 'undefined') return;
   try {
     window.localStorage.setItem(
-      getContestDraftKey(personaId, contestId),
+      getContestDraftKey(memberId, contestId),
       JSON.stringify(draft)
     );
   } catch {
@@ -93,10 +102,10 @@ function saveContestDraft(
   }
 }
 
-function clearContestDraft(personaId: string, contestId: string) {
+function clearContestDraft(memberId: string, contestId: string) {
   if (typeof window === 'undefined') return;
   try {
-    window.localStorage.removeItem(getContestDraftKey(personaId, contestId));
+    window.localStorage.removeItem(getContestDraftKey(memberId, contestId));
   } catch {
     // Ignore storage errors cleanly
   }
@@ -104,18 +113,7 @@ function clearContestDraft(personaId: string, contestId: string) {
 
 function getContestAttemptsSnapshot(): string {
   try {
-    const raw = window.localStorage.getItem(CONTEST_ATTEMPTS_KEY);
-    if (raw) return raw;
-    const legacy = window.localStorage.getItem(LEGACY_CONTEST_ATTEMPTS_KEY);
-    if (legacy) {
-      const parsedLegacy = JSON.parse(legacy);
-      if (parsedLegacy && typeof parsedLegacy === 'object') {
-        const migrated = JSON.stringify({ 'staff-01': parsedLegacy });
-        window.localStorage.setItem(CONTEST_ATTEMPTS_KEY, migrated);
-        return migrated;
-      }
-    }
-    return '';
+    return window.localStorage.getItem(CONTEST_ATTEMPTS_KEY) || '';
   } catch {
     return '';
   }
@@ -126,52 +124,35 @@ function getServerContestAttemptsSnapshot(): string {
 }
 
 export function useContestAttempts() {
-  const { currentPersona } = useRole();
+  const member = useMember();
   const rawMap = useSyncExternalStore(
-    subscribeStorageSync,
+    subscribeContest,
     getContestAttemptsSnapshot,
     getServerContestAttemptsSnapshot
   );
 
+  const memberId = member?.id;
   const attempts = useMemo<Record<string, ContestAttemptRecord>>(() => {
-    if (!rawMap) return {};
+    if (!rawMap || !memberId) return {};
     try {
-      const parsed = JSON.parse(rawMap) as Record<
-        string,
-        Record<string, ContestAttemptRecord>
-      >;
-      return parsed[currentPersona.id] || {};
+      return (JSON.parse(rawMap) as Record<string, Record<string, ContestAttemptRecord>>)[memberId] || {};
     } catch {
       return {};
     }
-  }, [rawMap, currentPersona.id]);
+  }, [rawMap, memberId]);
 
-  const saveAttempt = useCallback(
-    (record: ContestAttemptRecord) => {
-      const allMap = readJsonStorage<
-        Record<string, Record<string, ContestAttemptRecord>>
-      >(CONTEST_ATTEMPTS_KEY, {});
-      const prevPersonaMap = allMap[currentPersona.id] || {};
-      const existing = prevPersonaMap[record.contestId];
-      const merged: ContestAttemptRecord = existing
-        ? {
-            ...record,
-            attemptsUsed: existing.attemptsUsed + 1,
-            bestScore: Math.max(existing.bestScore, record.bestScore),
-            passed: existing.passed || record.passed,
-          }
-        : record;
-      const nextMap = {
-        ...allMap,
-        [currentPersona.id]: {
-          ...prevPersonaMap,
-          [record.contestId]: merged,
-        },
-      };
-      writeJsonStorage(CONTEST_ATTEMPTS_KEY, nextMap, true);
-    },
-    [currentPersona.id]
-  );
+  const saveAttempt = useCallback((record: ContestAttemptRecord) => {
+    if (!memberId) return;
+    const all = JSON.parse(getContestAttemptsSnapshot() || '{}') as Record<string, Record<string, ContestAttemptRecord>>;
+    const previous = all[memberId] || {};
+    const prior = previous[record.contestId];
+    const next = prior ? {
+      ...record, attemptsUsed: prior.attemptsUsed + 1,
+      bestScore: Math.max(prior.bestScore, record.bestScore), passed: prior.passed || record.passed,
+    } : record;
+    window.localStorage.setItem(CONTEST_ATTEMPTS_KEY, JSON.stringify({ ...all, [memberId]: { ...previous, [record.contestId]: next } }));
+    window.dispatchEvent(new Event(CONTEST_CHANGE));
+  }, [memberId]);
 
   return { attempts, saveAttempt };
 }
@@ -463,22 +444,26 @@ type ExamConfirmMode = 'back' | 'submit' | null;
 
 export function ContestExamModal({
   contest,
+  withdrawn = false,
   attempt,
   onClose,
   onSaveAttempt,
 }: {
   contest: OnlineContestItem | null;
+  withdrawn?: boolean;
   attempt?: ContestAttemptRecord;
   onClose: () => void;
   onSaveAttempt: (record: ContestAttemptRecord) => void;
 }) {
-  const { currentPersona } = useRole();
-  if (!contest) return null;
+  const member = useMember();
+  if (!contest || !member) return null;
 
   return (
     <ContestExamModalInner
-      key={`${currentPersona.id}:${contest.id}`}
+      key={`${member.id}:${contest.id}`}
+      member={member}
       contest={contest}
+      withdrawn={withdrawn}
       attempt={attempt}
       onClose={onClose}
       onSaveAttempt={onSaveAttempt}
@@ -487,25 +472,28 @@ export function ContestExamModal({
 }
 
 function ContestExamModalInner({
+  member,
   contest,
+  withdrawn,
   attempt,
   onClose,
   onSaveAttempt,
 }: {
+  member: Member;
   contest: OnlineContestItem;
+  withdrawn: boolean;
   attempt?: ContestAttemptRecord;
   onClose: () => void;
   onSaveAttempt: (record: ContestAttemptRecord) => void;
 }) {
-  const { currentPersona } = useRole();
   const meta = getContestCardMeta(contest);
-  const initialShowStoredResult = Boolean(attempt && !meta.isOpen);
+  const initialShowStoredResult = Boolean(attempt && (!meta.isOpen || withdrawn));
 
   const [initialDraft] = useState(() =>
-    loadContestDraft(currentPersona.id, contest.id)
+    loadContestDraft(member.id, contest.id)
   );
   const [step, setStep] = useState<ModalStep>(() =>
-    initialShowStoredResult ? 'result' : 'intro'
+    initialShowStoredResult && !initialDraft ? 'result' : 'intro'
   );
   const [answers, setAnswers] = useState<Record<string, number>>(() =>
     initialShowStoredResult && attempt
@@ -534,14 +522,14 @@ function ContestExamModalInner({
   const modalDialogRef = useRef<HTMLDivElement>(null);
   const confirmDialogRef = useRef<HTMLDivElement>(null);
 
-  // Lưu nháp tự động vào localStorage tách theo personaId mỗi khi chọn đáp án
+  // Lưu nháp tự động vào localStorage tách theo memberId mỗi khi chọn đáp án
   useEffect(() => {
     if (step !== 'exam' || !examEndsAt) return;
-    saveContestDraft(currentPersona.id, contest.id, {
+    saveContestDraft(member.id, contest.id, {
       answers,
       endsAt: examEndsAt,
     });
-  }, [contest.id, currentPersona.id, step, answers, examEndsAt]);
+  }, [contest.id, member.id, step, answers, examEndsAt]);
 
   const handleSubmitExam = useCallback(
     async (nextStep: ModalStep = 'result') => {
@@ -556,6 +544,7 @@ function ContestExamModalInner({
             answers,
           }),
         });
+        if (!res.ok) throw new Error('Không chấm được bài thi.');
         const payload = (await res.json()) as {
           success?: boolean;
           correctCount?: number;
@@ -583,7 +572,7 @@ function ContestExamModalInner({
           feedbackByQuestion: payload.feedbackByQuestion,
           completedAt: new Date().toISOString(),
         };
-        clearContestDraft(currentPersona.id, contest.id);
+        clearContestDraft(member.id, contest.id);
         setHasSavedDraft(false);
         setExamEndsAt(null);
         setLatestResult(record);
@@ -596,7 +585,7 @@ function ContestExamModalInner({
         setIsSubmitting(false);
       }
     },
-    [contest, currentPersona.id, answers, onSaveAttempt, isSubmitting]
+    [contest, member.id, answers, onSaveAttempt, isSubmitting]
   );
 
   // Countdown Timer during active exam step
@@ -629,16 +618,18 @@ function ContestExamModalInner({
     setConfirmMode(null);
   }, []);
 
-  useFocusTrap(true, modalDialogRef, handleDialogEscape);
+  const canOpen = !withdrawn || step === 'exam' || Boolean(latestResult || hasSavedDraft);
+  useFocusTrap(canOpen, modalDialogRef, handleDialogEscape);
   useFocusTrap(Boolean(confirmMode), confirmDialogRef, handleConfirmEscape);
 
   const attemptsUsed = attempt?.attemptsUsed ?? 0;
   const canRetake =
-    meta.isOpen && attemptsUsed < contest.maxAttempts;
+    !withdrawn && meta.isOpen && attemptsUsed < contest.maxAttempts;
 
   const startExam = () => {
+    const existingDraft = loadContestDraft(member.id, contest.id);
+    if (withdrawn && !existingDraft) return;
     hasAutoSubmittedRef.current = false;
-    const existingDraft = loadContestDraft(currentPersona.id, contest.id);
     if (existingDraft) {
       setAnswers(existingDraft.answers);
       setExamEndsAt(existingDraft.endsAt);
@@ -650,13 +641,15 @@ function ContestExamModalInner({
       setAnswers({});
       setExamEndsAt(nextEndsAt);
       setSecondsLeft(contest.durationMinutes * 60);
-      saveContestDraft(currentPersona.id, contest.id, {
+      saveContestDraft(member.id, contest.id, {
         answers: {},
         endsAt: nextEndsAt,
       });
     }
     setStep('exam');
   };
+
+  if (!canOpen) return null;
 
   const mins = String(Math.floor(secondsLeft / 60)).padStart(2, '0');
   const secs = String(secondsLeft % 60).padStart(2, '0');
@@ -869,19 +862,19 @@ function ContestExamModalInner({
                   <div className="flex items-baseline gap-1.5 flex-wrap">
                     <span className="text-slate-600">Họ và tên:</span>
                     <strong className="text-[#133F68] font-bold">
-                      {currentPersona.fullName}
+                      {member.name}
                     </strong>
                   </div>
                   <div className="flex items-baseline gap-1.5 flex-wrap">
                     <span className="text-slate-600">MSSV:</span>
                     <strong className="font-eiu-serif text-[16px] leading-none font-bold text-[#133F68] tabular-nums">
-                      {currentPersona.studentId}
+                      {member.studentId}
                     </strong>
                   </div>
                   <div className="sm:col-span-2 flex items-baseline gap-1.5 flex-wrap">
                     <span className="text-slate-600">Email xác thực:</span>
                     <strong className="text-[#0054A6] font-semibold">
-                      {currentPersona.email}
+                      {member.email}
                     </strong>
                   </div>
                 </div>
@@ -939,7 +932,8 @@ function ContestExamModalInner({
                             answers: attempt.answers,
                           }),
                         });
-                        const payload = (await res.json()) as {
+                        if (!res.ok) throw new Error('Không chấm được bài thi.');
+        const payload = (await res.json()) as {
                           feedbackByQuestion?: Record<string, GradedQuizFeedback>;
                         };
                         setLatestResult({
@@ -1001,7 +995,7 @@ function ContestExamModalInner({
                 >
                   Đóng
                 </button>
-                {meta.isOpen && canRetake && (
+                {(canRetake || (withdrawn && hasSavedDraft)) && (
                   <button
                     type="button"
                     onClick={startExam}
@@ -1111,11 +1105,7 @@ function ContestExamModalInner({
                   </div>
                   <p className="text-xs leading-relaxed font-sans">
                     {latestResult.passed
-                      ? `✓ Chúc mừng ${currentPersona.fullName}! Kết quả đạt chuẩn (≥ ${contest.passScore}%) đã tự động đồng bộ vào tiêu chuẩn "${contest.sv5tCriterion}" trong Sổ tay SV5T${
-                          contest.hasTrainingPoints
-                            ? ` và ghi nhận +${contest.trainingPoints ?? 1} ĐRL`
-                            : ''
-                        }.`
+                      ? `${member.name}, bạn đã hoàn thành cuộc thi với mức điểm đạt chuẩn ${contest.passScore}%.`
                       : `Bạn cần đạt tối thiểu ${contest.passScore}% để được công nhận hoàn thành cuộc thi. Hãy xem giải thích chi tiết bên dưới.`}
                   </p>
                 </div>

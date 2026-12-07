@@ -942,7 +942,7 @@ function GioiThieuContent({
                     <StaffCompactCard
                       member={bktDeputy}
                       roleHighlight="Phó Trưởng Ban Kiểm tra"
-                      subLabel="Ủy viên BCH • Trưởng Ban Tuyên giáo – Phong trào (Mảng Tuyên giáo)"
+                      subLabel="Ủy viên BCH • Trưởng Ban Tuyên giáo – Phong trào (Mảng Tuyên giáo | Ban TG-PT)"
                       featured
                       onSelect={setSelectedStaff}
                     />
@@ -1147,9 +1147,6 @@ function GioiThieuContent({
                           {pos.divisionName ? ` — ${pos.divisionName}` : ''}
                         </div>
                       </div>
-                      <span className="px-2 py-0.5 bg-[#0054A6]/10 text-[#0054A6] font-eiu-serif text-[11px] font-bold shrink-0">
-                        Cấp {pos.roleLevel}/6
-                      </span>
                     </div>
                   ))}
                 </div>

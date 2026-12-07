@@ -1,24 +1,20 @@
 'use client';
 
-import React, { Suspense, useMemo, useState, useSyncExternalStore } from 'react';
+import React, { Suspense, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { SubpageBanner } from '@/components/public/subpage-banner';
 import { CertificatePreviewPhuLuc2 } from '@/components/shared/certificate-preview';
 import {
   decodeEiuStudentId,
   OFFICIAL_DOCUMENTS,
+  ISSUED_CERTIFICATES,
 } from '@/data/mock-data';
 import {
   looksLikeDecisionQuery,
   normalizeDecisionCode,
 } from '@/lib/domain-utils';
-import {
-  getServerEmptySnapshot,
-  getStorageSnapshot,
-  ISSUED_CERTS_KEY,
-  mergeDynamicCertificatesRaw,
-  subscribeStorageSync,
-} from '@/lib/portal-storage';
+import { previewCertificates, publicDocuments } from '@/lib/operations/public-content';
+import { useOperations, usePreviewEntry } from '@/lib/operations/store';
 import type { IssuedCertificateRecord } from '@/types';
 import {
   AlertCircle,
@@ -32,16 +28,10 @@ function TraCuuGcnContent({ initialQuery }: { initialQuery: string }) {
   const [submittedQuery, setSubmittedQuery] = useState(initialQuery);
   const [previewCertId, setPreviewCertId] = useState<string | null>(null);
 
-  const dynamicCertsRaw = useSyncExternalStore(
-    subscribeStorageSync,
-    () => getStorageSnapshot(ISSUED_CERTS_KEY),
-    getServerEmptySnapshot
-  );
-
-  const allCertificates = useMemo<IssuedCertificateRecord[]>(
-    () => mergeDynamicCertificatesRaw(dynamicCertsRaw),
-    [dynamicCertsRaw]
-  );
+  const state = useOperations();
+  const preview = usePreviewEntry();
+  const allCertificates = preview ? [...previewCertificates(state), ...ISSUED_CERTIFICATES] : ISSUED_CERTIFICATES;
+  const documents = preview ? [...publicDocuments(state), ...OFFICIAL_DOCUMENTS] : OFFICIAL_DOCUMENTS;
 
   const normalized = submittedQuery.trim();
   const upper = normalized.toUpperCase();
@@ -76,14 +66,14 @@ function TraCuuGcnContent({ initialQuery }: { initialQuery: string }) {
 
   const matchedDecisionDoc = isDecisionSearch
     ? canonicalDecisionQuery
-      ? OFFICIAL_DOCUMENTS.find(
+      ? documents.find(
           (d) =>
             d.id !== 'doc-qd-28' &&
             normalizeDecisionCode(d.documentNumber) === canonicalDecisionQuery
         )
       : undefined
     : activePreviewCert
-    ? OFFICIAL_DOCUMENTS.find(
+    ? documents.find(
         (d) =>
           d.id !== 'doc-qd-28' &&
           normalizeDecisionCode(d.documentNumber) ===

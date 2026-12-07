@@ -1,0 +1,693 @@
+'use client';
+
+import type { FormEvent, ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import Image from 'next/image';
+import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
+import {
+  ChevronRight,
+  CircleHelp,
+  LogOut,
+  X,
+} from 'lucide-react';
+import { attachmentList, dayLabel, STATUS_LABELS } from '@/lib/operations/model';
+import type { Attachment, HistoryEntry, OperationsState } from '@/lib/operations/model';
+import { PREVIEW_PASSWORD } from '@/lib/operations/fixtures';
+import { changeOperations, previewEnabled, signInMember, signInOffice, useOperations } from '@/lib/operations/store';
+import { UploadLink } from '@/components/shared/operation-upload';
+import { MAX_UPLOAD_BYTES, MAX_UPLOAD_MB, storeUploads } from '@/lib/operations/uploads';
+import styles from './operations.module.css';
+
+export { styles };
+
+export const textField = (data: FormData, key: string) => String(data.get(key) || '').trim();
+
+export function useChange() {
+  const [message, setMessage] = useState('');
+  const [error, setError] = useState('');
+  function run(work: () => void | Promise<void>, success = 'Đã lưu thay đổi.') {
+    setMessage('');
+    setError('');
+    return Promise.resolve()
+      .then(work)
+      .then(() => {
+        setMessage(success);
+        return true;
+      })
+      .catch((cause: unknown) => {
+        setError(cause instanceof Error ? cause.message : 'Thao tác chưa hoàn tất. Vui lòng thử lại.');
+        return false;
+      });
+  }
+  function edit(change: (state: OperationsState) => OperationsState, success?: string) {
+    return run(() => {
+      changeOperations(change);
+    }, success);
+  }
+  const feedback = <Feedback message={message} error={error} />;
+  return { run, edit, feedback };
+}
+
+export function Feedback({ message, error }: { message?: string; error?: string }) {
+  return (
+    <>
+      {error && (
+        <p role="alert" className={styles.error}>
+          {error}
+        </p>
+      )}
+      {message && (
+        <p role="status" className={styles.success}>
+          {message}
+        </p>
+      )}
+    </>
+  );
+}
+
+export function Field({ label, children, support }: { label: string; children: ReactNode; support?: ReactNode }) {
+  const field = (
+    <label className={styles.field}>
+      <span>{label}</span>
+      {children}
+    </label>
+  );
+  return support === undefined ? field : <div className={styles.fieldDetails}>{field}{support}</div>;
+}
+
+export function Section({
+  title,
+  side,
+  children,
+  id,
+  className = '',
+}: {
+  title: string;
+  side?: ReactNode;
+  children: ReactNode;
+  id?: string;
+  className?: string;
+}) {
+  return (
+    <section id={id} className={`${styles.panel} ${className}`}>
+      <div className={styles.panelHead}>
+        <h2>{title}</h2>
+        {side}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+export function MobileEmptyGroups({ groups }: { groups: { label: string; reason: string }[] }) {
+  if (!groups.length) return null;
+  return (
+    <details className={styles.mobileEmptyGroups}>
+      <summary>Nhóm chưa có mục cần xem ({groups.length})</summary>
+      <ul>
+        {groups.map(({ label, reason }) => <li key={label}><strong>{label}</strong> · {reason}</li>)}
+      </ul>
+    </details>
+  );
+}
+
+export function WorkCard({ title, meta, note, badge, overdue, onOpen }: {
+  title: string;
+  meta: string;
+  note?: string;
+  badge?: string;
+  overdue?: boolean;
+  onOpen: () => void;
+}) {
+  return (
+    <button type="button" className={`${styles.kanbanCard} ${styles.workCard}`} onClick={onOpen} aria-haspopup="dialog">
+      <span className={styles.workCardHeading}>
+        <strong className={styles.kanbanCardTitle}>{title}</strong>
+        {badge && <span className={styles.tagChip} data-tone={overdue ? 'overdue' : undefined}>{badge}</span>}
+      </span>
+      <span className={styles.kanbanCardMeta}>{meta}</span>
+      {note && <span className={`${styles.kanbanCardMeta} ${styles.workCardNote}`}>{note}</span>}
+    </button>
+  );
+}
+
+export function dialogActionTone(action: string) {
+  if (/^(Từ chối|Hủy|Xóa)/.test(action)) return 'danger';
+  if (/^(Yêu cầu (?:bổ sung|lại)|Trả bổ sung)/.test(action)) return 'supplement';
+  if (/^(?:Phê duyệt|Duyệt|Chấp nhận|Tiếp nhận|Xác nhận|Hoàn thành|Ghi nhận|Công bố|Trình|Chuyển thẩm định|Gửi)/.test(action)) return 'primary';
+  return undefined;
+}
+
+export function orderDialogActions(actions: string[]) {
+  return [
+    ...actions.filter((action) => dialogActionTone(action) !== 'danger'),
+    ...actions.filter((action) => dialogActionTone(action) === 'danger'),
+  ];
+}
+
+export function DetailAttributes({ children }: { children: ReactNode }) {
+  return <dl className="grid grid-cols-1 gap-x-5 gap-y-3 border border-slate-200 bg-[var(--background)] p-3 text-sm sm:grid-cols-2 [&_dt]:font-semibold [&_dd]:break-words">{children}</dl>;
+}
+
+export function DetailHeader({ title, status, label }: { title: string; status: keyof typeof STATUS_LABELS; label?: string }) {
+  return (
+    <div className={styles.detailHead}>
+      <h3>{title}</h3>
+      <Status value={status} label={label} />
+    </div>
+  );
+}
+
+export function Empty({ children = 'Chưa có dữ liệu.' }: { children?: ReactNode }) {
+  return <p className={styles.empty}>{children}</p>;
+}
+
+export function Status({ value, label }: { value: keyof typeof STATUS_LABELS; label?: string }) {
+  return (
+    <span className={styles.status} data-status={value}>
+      {label ?? STATUS_LABELS[value]}
+    </span>
+  );
+}
+
+export function Go({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <Link className={styles.inlineLink} href={href}>
+      {children}
+      <ChevronRight size={16} aria-hidden="true" />
+    </Link>
+  );
+}
+
+const ATTACHMENT_TYPES = '.pdf,.docx,.png,.jpg,.jpeg,.webp';
+
+export function AttachmentField({ name = 'attachments', label = 'Tệp đính kèm', required = false }: {
+  name?: string;
+  label?: string;
+  required?: boolean;
+}) {
+  const [files, setFiles] = useState<string[]>([]);
+  return (
+    <Field label={label} support={<small className={styles.hint}>PDF, DOCX, JPG, PNG hoặc WebP. Tối đa {MAX_UPLOAD_MB} MB mỗi tệp.</small>}>
+      <span className={styles.uploadControl}>
+        <input name={name} type="file" aria-label={label} accept={ATTACHMENT_TYPES} required={required} multiple
+          onChange={(event) => setFiles(Array.from(event.currentTarget.files ?? [], (file) => file.name))} />
+        <span className={styles.uploadButton} aria-hidden="true">Chọn tệp</span>
+        <span className={styles.uploadNames} aria-hidden="true">{files.length ? files.join(', ') : 'Chưa chọn tệp'}</span>
+      </span>
+    </Field>
+  );
+}
+
+const ATTACHMENT_MIME: Record<string, string> = {
+  pdf: 'application/pdf',
+  docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  png: 'image/png',
+  webp: 'image/webp',
+};
+
+async function saveAttachments(files: File[]): Promise<{ name: string; url: string }[]> {
+  const blobs = files.map((file) => {
+    const extension = file.name.split('.').at(-1)?.toLowerCase() ?? '';
+    if (!file.size) throw new Error(`“${file.name}” trống.`);
+    if (!file.name.includes('.') || !Object.hasOwn(ATTACHMENT_MIME, extension)) {
+      throw new Error(`“${file.name}” cần ở định dạng PDF, DOCX, JPG, PNG hoặc WebP.`);
+    }
+    if (file.size > MAX_UPLOAD_BYTES) throw new Error(`“${file.name}” vượt quá ${MAX_UPLOAD_MB} MB.`);
+    return file.slice(0, file.size, ATTACHMENT_MIME[extension]);
+  });
+  try {
+    const urls = await storeUploads(blobs);
+    return files.map((file, index) => ({ name: file.name, url: urls[index] }));
+  } catch (error) {
+    if (error instanceof DOMException && error.name === 'QuotaExceededError') {
+      throw new Error('Trình duyệt đã hết dung lượng lưu tệp. Hãy chọn tệp nhỏ hơn hoặc giải phóng dung lượng.');
+    }
+    throw new Error('Trình duyệt chưa lưu được tệp. Vui lòng thử lại.');
+  }
+}
+
+export function readAttachments(data: FormData, name = 'attachments') {
+  return saveAttachments(data.getAll(name).filter((file): file is File => file instanceof File && Boolean(file.name)));
+}
+
+export async function readImageAttachment(file: File) {
+  if (!/\.(png|jpe?g|webp)$/i.test(file.name) || (file.type && !/^image\/(png|jpeg|webp)$/.test(file.type))) {
+    throw new Error('Chọn ảnh JPG, PNG hoặc WebP.');
+  }
+  const [attachment] = await saveAttachments([file]);
+  return attachment;
+}
+
+export function FileLink({ file }: { file?: Attachment }) {
+  if (!file) return null;
+  return file.url ? (
+    <p>
+      <UploadLink src={file.url} fileName={file.name} className={`${styles.inlineLink} ${styles.fileLink}`}>
+        {file.name}
+      </UploadLink>
+    </p>
+  ) : (
+    <p>
+      {file.name} <small>(tệp mẫu)</small>
+    </p>
+  );
+}
+
+export function FileLinks({ files, legacy }: { files?: Attachment[]; legacy?: Attachment }) {
+  return attachmentList(files, legacy).map((file, index) => <FileLink key={`${file.name}-${index}`} file={file} />);
+}
+
+export function History({ entries, expanded }: { entries: HistoryEntry[]; expanded?: boolean }) {
+  const state = useOperations();
+  return (
+    <details className={styles.history} open={expanded || undefined}>
+      <summary>
+        Lịch sử xử lý <span>{entries.length}</span>
+      </summary>
+      <ol>
+        {[...entries].reverse().map((entry, index) => (
+          <li key={`${entry.at}-${index}`}>
+            <strong>{entry.action}</strong>
+            <small className={styles.serifNum}>
+              {state.accounts.find((item) => item.id === entry.actor)?.name ??
+                state.members.find((item) => item.id === entry.actor)?.name ??
+                entry.actor}{' '}
+              · {dayLabel(entry.at)}{' '}
+              {new Date(entry.at).toLocaleTimeString('vi-VN', {
+                timeZone: 'Asia/Ho_Chi_Minh',
+                hour: '2-digit',
+                minute: '2-digit',
+              })}
+            </small>
+            {entry.note && <p className={styles.longNote}>{entry.note}</p>}
+            <FileLinks files={entry.attachments} />
+          </li>
+        ))}
+      </ol>
+    </details>
+  );
+}
+
+function Brand({ subtitle }: { subtitle: string }) {
+  return (
+    <Link href="/" className={styles.brand}>
+      <Image src="/images/eiu-logo-shorten-white.png" width={110} height={36} alt="EIU" />
+      <span className={styles.brandDivider} aria-hidden="true" />
+      <Image src="/images/hsv-logo.png" width={37} height={37} alt="Hội Sinh viên Việt Nam" />
+      <span className={styles.brandText}>
+        <strong>Hội Sinh viên EIU</strong>
+        <small>{subtitle}</small>
+      </span>
+    </Link>
+  );
+}
+
+const FORM_FIELDS = 'form :is(input, select, textarea)';
+type ModalField = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+
+function modalFieldValue(field: ModalField) {
+  if (field instanceof HTMLInputElement && (field.type === 'checkbox' || field.type === 'radio')) {
+    return field.checked;
+  }
+  if (field instanceof HTMLSelectElement && field.multiple) {
+    return JSON.stringify(Array.from(field.selectedOptions, (option) => option.value));
+  }
+  return field.value;
+}
+
+type ModalProps = {
+  open: boolean;
+  title: string;
+  onClose: () => void;
+  children: ReactNode;
+  wide?: boolean;
+  guardChanges?: boolean;
+};
+
+export function Modal({ open, ...props }: ModalProps) {
+  return open ? <OpenModal {...props} /> : null;
+}
+
+function OpenModal({
+  title,
+  onClose,
+  children,
+  wide = false,
+  guardChanges = true,
+}: Omit<ModalProps, 'open'>) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const initialValues = useRef(new WeakMap<Element, string | boolean>());
+  const [confirmExit, setConfirmExit] = useState(false);
+
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    const initial = initialValues.current;
+    function rememberFields() {
+      dialog?.querySelectorAll<ModalField>(FORM_FIELDS).forEach((field) => {
+        if (!initial.has(field)) initial.set(field, modalFieldValue(field));
+      });
+    }
+    rememberFields();
+    const observer = new MutationObserver(rememberFields);
+    observer.observe(dialog, { childList: true, subtree: true });
+    const opener = document.activeElement;
+    dialog.showModal();
+    return () => {
+      observer.disconnect();
+      dialog.close();
+      if (opener instanceof HTMLElement && opener.isConnected && opener !== document.body) {
+        opener.focus();
+      }
+      if (document.activeElement === document.body) {
+        document.querySelector<HTMLElement>('#main-content[tabindex]')?.focus();
+      }
+    };
+  }, []);
+
+  function requestClose() {
+    const initial = initialValues.current;
+    const fields = dialogRef.current?.querySelectorAll<ModalField>(FORM_FIELDS) ?? [];
+    if (guardChanges && Array.from(fields).some((field) => initial.has(field) && initial.get(field) !== modalFieldValue(field))) {
+      setConfirmExit(true);
+    } else {
+      onClose();
+    }
+  }
+
+  return (<>
+    <dialog
+      ref={dialogRef}
+      aria-label={title}
+      className={`${styles.modalBackdrop} portal-modal-scrim`}
+      onCancel={(event) => {
+        // A native file picker also dispatches cancel on its input.
+        if (event.target !== event.currentTarget) return;
+        event.preventDefault();
+        requestClose();
+      }}
+      onClick={(event) => {
+        if (event.target === event.currentTarget ||
+          (event.target instanceof Element && event.target.closest('[data-dismiss-dialog]'))) requestClose();
+      }}
+      onKeyDown={(event) => {
+        if (event.key !== 'Tab') return;
+        const dialog = event.currentTarget;
+        const controls = [...dialog.querySelectorAll<HTMLElement>(
+          'button, a[href], input:not([type="hidden"]), select, textarea, summary, [tabindex], [contenteditable="true"]'
+        )].filter((node) => !node.matches(':disabled, [tabindex="-1"]') &&
+          node.getClientRects().length && getComputedStyle(node).visibility === 'visible');
+        const edge = event.shiftKey ? controls[0] : controls.at(-1);
+        if (document.activeElement !== edge) return;
+        event.preventDefault();
+        (event.shiftKey ? controls.at(-1) : controls[0])?.focus();
+      }}
+    >
+      <div
+        className={`${styles.modalDialog} ${wide ? styles.modalWide : ''} portal-modal-sheet`}
+      >
+        <div className={styles.modalHead}>
+          <h2>{title}</h2>
+          <button type="button" className={styles.modalClose} data-dismiss-dialog aria-label="Đóng hộp thoại">
+            <X size={20} aria-hidden="true" />
+          </button>
+        </div>
+        <div className={styles.modalBody}>{children}</div>
+      </div>
+    </dialog>
+    <Modal open={confirmExit} title="Bạn có chắc chắn muốn thoát?" onClose={() => setConfirmExit(false)}>
+      <div className={styles.stack}>
+        <p>Nội dung chưa lưu sẽ bị mất khi thoát.</p>
+        <div className={styles.dialogActions}>
+          <button type="button" className={styles.primary} data-dismiss-dialog>Tiếp tục điền</button>
+          <button type="button" className={styles.secondary} data-tone="danger" onClick={onClose}>Thoát</button>
+        </div>
+      </div>
+    </Modal>
+  </>
+  );
+}
+
+export function AppHeader({
+  type,
+  account,
+  onLogout,
+}: {
+  type: 'office' | 'member';
+  account?: string;
+  accountCode?: string;
+  onLogout?: () => void;
+}) {
+  const office = type === 'office';
+  return (
+    <header className={`${styles.topbar} eiu-arch-pattern`}>
+      <div className={styles.topInner}>
+        <Brand subtitle={office ? 'E-Office' : 'Hồ sơ Hội viên'} />
+        <div className={styles.topActions}>
+          {account && (
+            <div className={styles.identity}>
+              <div className={styles.accountBadge} title={account}>
+                <span className={styles.accountName}>{account}</span>
+              </div>
+              <button type="button" className={styles.logoutBtn} onClick={onLogout} aria-label="Đăng xuất">
+                <LogOut size={16} aria-hidden="true" />
+                <span>Đăng xuất</span>
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+      {account && (
+        <div className={styles.mobileIdentityBar}>
+          <strong>{account}</strong>
+        </div>
+      )}
+    </header>
+  );
+}
+
+export function AppFooter() {
+  return (
+    <footer className={styles.footer}>
+      <div className={styles.footerInner}>
+        <span>
+          © 2026 - Phát triển bởi nhóm sinh viên Trương Châu Phước Lộc, Bùi Nhật Linh, Vũ Đức Tùng dưới sự
+          hướng dẫn của Thầy Nguyễn Xuân Cường
+        </span>
+      </div>
+    </footer>
+  );
+}
+
+export function AppLoading({ type }: { type: 'office' | 'member' }) {
+  return (
+    <div className={styles.app}>
+      <AppHeader type={type} />
+      <main id="main-content" className={styles.memberMain}>
+        <p role="status">Đang tải không gian làm việc…</p>
+      </main>
+      <AppFooter />
+    </div>
+  );
+}
+
+type LoginType = 'office' | 'member';
+
+function loginHref(type: LoginType, next?: string | null) {
+  const params = new URLSearchParams();
+  if (type === 'office') params.set('loai', 'e-office');
+  if (next) params.set('next', next);
+  return params.size ? `/dang-nhap?${params}` : '/dang-nhap';
+}
+
+export function LoginRedirect({ type }: { type: LoginType }) {
+  const router = useRouter();
+  useEffect(() => {
+    const { pathname, search, hash } = window.location;
+    const next = (search || hash || pathname === '/workspace/editor') ? pathname + search + hash : undefined;
+    router.replace(loginHref(type, next));
+  }, [router, type]);
+  return <AppLoading type={type} />;
+}
+
+export function AuthFrame({ type = 'member', title, children }: {
+  type?: LoginType;
+  title: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <div className={styles.app}>
+      <AppHeader type={type} />
+      <main id="main-content" className={styles.loginPage}>
+        <div className={`${styles.loginFrame} ${type === 'office' ? styles.officeLogin : ''}`}>
+          <div className={`${styles.loginBrand} eiu-arch-pattern`}>
+            <div>
+              <div className={styles.loginLogos}>
+                <Image src="/images/eiu-logo-shorten-white.png" width={114} height={38} alt="EIU" />
+                <span className={styles.brandDivider} aria-hidden="true" />
+                <Image src="/images/hsv-logo.png" width={40} height={40} alt="Hội Sinh viên Việt Nam" />
+              </div>
+              <h1 className={`${styles.loginBrandTitle} ${styles.memberLoginTitle} mt-6`}>{title}</h1>
+              <div className={styles.crimsonRule} />
+            </div>
+            <p className={styles.loginSlogan}>“Trí sáng - Đồng tâm - Vươn tầm - Cất cánh”</p>
+          </div>
+          <div className={styles.loginCard}>{children}</div>
+        </div>
+      </main>
+      <AppFooter />
+    </div>
+  );
+}
+
+export function UnifiedLogin() {
+  const query = useSearchParams();
+  const type = query.get('loai') === 'e-office' ? 'office' : 'member';
+  return <LoginForm key={type} type={type} next={query.get('next')} registered={query.get('da-dang-ky') === '1'} />;
+}
+
+function LoginForm({ type, next, registered }: { type: LoginType; next: string | null; registered: boolean }) {
+  const router = useRouter();
+  const state = useOperations();
+  const office = type === 'office';
+  const [login, setLogin] = useState('');
+  const [password, setPassword] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [googlePreviewOpen, setGooglePreviewOpen] = useState(false);
+  const { run, feedback } = useChange();
+
+  function finishLogin() {
+    setLogin('');
+    setPassword('');
+    router.replace(destination);
+  }
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setBusy(true);
+    const ok = await run(() => (office ? signInOffice(login, password) : signInMember(login, password)), '');
+    setBusy(false);
+    if (ok) finishLogin();
+  }
+
+  const demoAccounts = state.accounts.filter((row) => !row.password);
+  const leadershipAccounts = demoAccounts.filter((row) => ['ct', 'pcttt', 'pct_tbkt'].includes(row.id));
+  const areaAccounts = demoAccounts.filter((row) => Boolean(row.area));
+  const unitAccounts = demoAccounts.filter((row) => state.units.some((unit) => unit.id === row.unitId && !unit.archived));
+  const allowedDestination = office ? /^\/workspace(?:\/editor)?(?:[?#]|$)/ : /^\/portal(?:[?#]|$)/;
+  const destination = next && allowedDestination.test(next) ? next : office ? '/workspace' : '/portal';
+  const memberChoices = (select: (email: string) => void) => (
+    <div className={styles.sampleRows}>
+      {state.members.filter((row) => !row.password).map((row) => (
+        <button key={row.id} type="button" onClick={() => select(row.email)}>
+          <strong>{row.name}</strong>
+          <small>{row.email}</small>
+        </button>
+      ))}
+    </div>
+  );
+
+  return (
+    <AuthFrame type={type} title={<>Đăng nhập<br />{' '}{office ? 'E-Office' : 'Hồ sơ Hội viên EIU'}</>}>
+      <nav className={styles.loginModes} aria-label="Loại tài khoản">
+        <Link href={loginHref('member', next)} aria-current={!office ? 'page' : undefined}>Hồ sơ Hội viên</Link>
+        <Link href={loginHref('office', next)} aria-current={office ? 'page' : undefined}>E-Office</Link>
+      </nav>
+      {previewEnabled ? (
+        <>
+          {registered && !office && <Feedback message="Đã đăng ký. Đăng nhập bằng email và mật khẩu vừa tạo." />}
+          <form className={styles.form} onSubmit={submit}>
+            <Field label={office ? 'Tên đăng nhập' : 'Email EIU'}>
+              <input
+                value={login}
+                onChange={(event) => setLogin(event.target.value)}
+                type={office ? 'text' : 'email'}
+                placeholder={office ? 'Nhập tên đăng nhập được cung cấp' : 'Ví dụ: a.nguyen.bbs21@eiu.edu.vn'}
+                autoComplete={office ? 'username' : 'email'}
+                required
+              />
+            </Field>
+            <Field label={office ? 'Mật khẩu' : 'Password'}>
+              <input
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                type="password"
+                placeholder={office ? 'Nhập mật khẩu tài khoản' : 'Nhập mật khẩu'}
+                autoComplete="current-password"
+                required
+              />
+            </Field>
+            <div className={styles.actions}>
+              <button className={styles.primary} disabled={busy}>
+                {busy ? 'Đang đăng nhập…' : 'Đăng nhập'}
+              </button>
+              {!office && <button type="button" className={`${styles.secondary} ${styles.googleLogin}`} aria-haspopup="dialog" disabled={busy}
+                onClick={() => setGooglePreviewOpen(true)}>
+                <Image src="/images/google-g.png" width={18} height={18} alt="" className="shrink-0 object-contain" />
+                Tiếp tục với Google
+              </button>}
+            </div>
+            {feedback}
+          </form>
+
+          <details className={styles.samples}>
+            <summary>
+              <CircleHelp size={16} aria-hidden="true" /> Chọn nhanh tài khoản mẫu để bấm thử
+            </summary>
+            {office ? <p>
+              Bấm một tài khoản để điền sẵn biểu mẫu. Các tài khoản cơ sở mới do Ban Tổ chức và Xây dựng Hội tạo
+              được đăng nhập trực tiếp bằng tên và mật khẩu vừa cấp.
+            </p> : <p>Chọn tài khoản mẫu để điền Email EIU và mật khẩu dùng thử.</p>}
+            {office ? (
+              <div className={styles.sampleGroups}>
+                {[
+                  { label: 'Thường trực Hội', rows: leadershipAccounts },
+                  { label: 'Các ban chuyên môn', rows: areaAccounts },
+                  { label: 'Cơ sở Hội', rows: unitAccounts },
+                ].map((group) => (
+                  <div key={group.label}>
+                    <div className={styles.sampleGroupTitle}>{group.label}</div>
+                    <div className={styles.sampleRows}>
+                      {group.rows.map((row) => (
+                        <button
+                          key={row.id}
+                          type="button"
+                          onClick={() => {
+                            setLogin(row.id);
+                            setPassword(PREVIEW_PASSWORD);
+                          }}
+                        >
+                          <strong>{row.name}</strong>
+                          <small>{row.id}</small>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : memberChoices((email) => {
+              setLogin(email);
+              setPassword(PREVIEW_PASSWORD);
+            })}
+          </details>
+          {!office && <Modal open={googlePreviewOpen} title="Đăng nhập Google · Bản mẫu" onClose={() => setGooglePreviewOpen(false)}>
+            <div className={styles.stack}>
+              <p>Chọn một tài khoản EIU mẫu để thử luồng đăng nhập Google.</p>
+              {memberChoices((email) => {
+                setGooglePreviewOpen(false);
+                void run(() => signInMember(email, PREVIEW_PASSWORD), '').then((ok) => {
+                  if (ok) finishLogin();
+                });
+              })}
+            </div>
+          </Modal>}
+          <p className={styles.authFootnote}>Chưa có tài khoản? <Link href="/dang-ky">Đăng ký</Link></p>
+        </>
+      ) : <p>Bản mẫu hiện chưa được mở trên môi trường này.</p>}
+    </AuthFrame>
+  );
+}

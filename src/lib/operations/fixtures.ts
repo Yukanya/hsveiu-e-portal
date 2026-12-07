@@ -1,0 +1,297 @@
+import { BRANCH_UNITS, CLUB_UNITS } from '@/data/mock-data';
+import { AREAS, AREA_IDS, VICE_CHAIRS, VICE_IDS, localDay } from '@/lib/operations/model';
+import type {
+  Account,
+  BranchFacultyShort,
+  HistoryEntry,
+  OperationsState,
+  Unit,
+} from '@/lib/operations/model';
+
+export const PREVIEW_PASSWORD = 'eoffice-mau';
+const demoBranch = BRANCH_UNITS.find((unit) => unit.code === '25CNTT01') ?? BRANCH_UNITS[0];
+const demoClub = CLUB_UNITS.find((unit) => unit.code === 'CLB-SV5T') ?? CLUB_UNITS[0];
+const clubLabel = demoClub.name;
+const FACULTY_MAP: Record<string, BranchFacultyShort> = {
+  BBS: 'QTKD',
+  CIT: 'CNTT',
+  SET: 'KT',
+  SNS: 'KHSK',
+};
+const demoUnits: Unit[] = [
+  ...BRANCH_UNITS.map(
+    (unit): Unit => ({
+      id: unit.slug,
+      name: `Chi hội ${unit.code}`,
+      kind: 'branch',
+      code: unit.code,
+      unitSubType: 'branch',
+      cohort: unit.cohortYear,
+      facultyCode: FACULTY_MAP[unit.facultyCode] || 'CNTT',
+    })
+  ),
+  ...CLUB_UNITS.map(
+    (unit): Unit => ({
+      id: unit.slug,
+      name: unit.name,
+      kind: 'club',
+      code: unit.code,
+      unitSubType: unit.unitType === 'team' ? 'doi' : 'clb',
+      clubCategory: unit.category,
+    })
+  ),
+];
+const systemAccounts: Account[] = [
+  { id: 'ct', name: 'Chủ tịch' },
+  ...VICE_IDS.map((id) => ({ id, name: VICE_CHAIRS[id] })),
+  ...AREA_IDS.map((area) => ({ id: area, name: AREAS[area], area })),
+  { id: 'ch_25cntt01', name: `Chi hội ${demoBranch.code}`, unitId: demoBranch.slug },
+  { id: 'clb_sv5t', name: clubLabel, unitId: demoClub.slug },
+];
+
+const demoLog = (actor: string, action: string): HistoryEntry[] => [
+  { actor, action, at: `${localDay(-1)}T09:00:00+07:00` },
+];
+
+export const INITIAL_STATE: OperationsState = {
+  accounts: systemAccounts,
+  units: demoUnits,
+  members: [
+    {
+      id: 'member-an',
+      email: 'an.nguyenthanh.cit25@eiu.edu.vn',
+      name: 'Nguyễn Thanh An',
+      studentId: '2524800101',
+      contact: '',
+    },
+    {
+      id: 'member-linh',
+      email: 'linh.tran.bbs25@eiu.edu.vn',
+      name: 'Trần Khánh Linh',
+      studentId: '2533400102',
+      contact: '',
+    },
+    {
+      id: 'member-minh',
+      email: 'minh.le.cit25@eiu.edu.vn',
+      name: 'Lê Hoàng Minh',
+      studentId: '2524800103',
+      contact: '',
+    },
+  ],
+  memberships: [
+    { unitId: demoBranch.slug, memberId: 'member-an', role: 'Hội viên' },
+    { unitId: demoBranch.slug, memberId: 'member-minh', role: 'Hội viên' },
+    { unitId: demoClub.slug, memberId: 'member-an', role: 'Thành viên' },
+    { unitId: demoClub.slug, memberId: 'member-linh', role: 'Cộng tác viên' },
+  ],
+  grants: { vphsv: ['pcttt'], tg_tgpt: [], pt_tgpt: [], tcxdh: ['pct_tbkt'] },
+  content: [
+    {
+      id: 'mau-tap-huan',
+      kind: 'event',
+      title: 'Tập huấn cán bộ Hội',
+      description: 'Thực hành lập kế hoạch và điều phối hoạt động tại cơ sở Hội.',
+      visibility: 'public',
+      status: 'published',
+      date: localDay(),
+      end: localDay(),
+      location: 'Hội trường B3, EIU',
+      capacity: 50,
+      history: demoLog('pt_tgpt', 'Công bố'),
+    },
+    {
+      id: 'mau-ngay-hoi',
+      kind: 'event',
+      title: 'Ngày hội các câu lạc bộ EIU',
+      description: 'Gian hàng hoạt động và giao lưu giữa các câu lạc bộ.',
+      visibility: 'public',
+      status: 'review',
+      date: localDay(6),
+      end: localDay(6),
+      location: 'Sân trung tâm EIU',
+      capacity: 120,
+      history: demoLog('pt_tgpt', 'Trình duyệt'),
+    },
+    {
+      id: 'mau-tin-tuc',
+      kind: 'news',
+      title: 'Chuẩn bị Ngày hội các câu lạc bộ',
+      description: 'Thông tin dành cho các đơn vị đăng ký gian hàng và sinh viên quan tâm.',
+      visibility: 'public',
+      status: 'review',
+      date: localDay(2),
+      history: demoLog('tg_tgpt', 'Trình duyệt'),
+    },
+    {
+      id: 'mau-cuoc-thi',
+      kind: 'contest',
+      title: 'Tìm hiểu công tác Hội',
+      description: 'Kiểm tra kiến thức về phong trào sinh viên.',
+      visibility: 'public',
+      status: 'published',
+      date: localDay(-1),
+      end: localDay(14),
+      quiz: {
+        question: 'Danh hiệu Sinh viên 5 tốt có bao nhiêu tiêu chuẩn?',
+        options: ['4 tiêu chuẩn', '5 tiêu chuẩn', '6 tiêu chuẩn'],
+        correct: 1,
+      },
+      history: demoLog('pt_tgpt', 'Công bố'),
+    },
+    {
+      id: 'mau-van-ban',
+      kind: 'document',
+      title: 'Hướng dẫn tổng hợp báo cáo học kỳ',
+      description: 'Mẫu tổng hợp báo cáo cho các đơn vị cơ sở.',
+      visibility: 'internal',
+      status: 'internal',
+      date: localDay(-3),
+      direction: 'out',
+      number: '05/HD-HSV',
+      docType: 'HƯỚNG DẪN',
+      docField: 'Tổ chức và Xây dựng Hội',
+      effectiveDate: localDay(-3),
+      issuingBody: 'Văn phòng Hội Sinh viên trường',
+      issuingUnitCategory: 'Ban Thư ký HSV trường',
+      signerName: 'Nguyễn Mỹ Hạnh',
+      signerTitle: 'Chánh Văn phòng',
+      history: demoLog('vphsv', 'Lưu nội bộ'),
+    },
+  ],
+  dossiers: [
+    {
+      id: 'mau-sv5t',
+      kind: 'sv5t',
+      title: 'Hồ sơ Sinh viên 5 tốt của Nguyễn Thanh An',
+      description: 'Minh chứng hoạt động và kết quả rèn luyện trong học kỳ.',
+      evidence: { name: 'Minh-chung-SV5T.pdf' },
+      unitId: demoBranch.slug,
+      memberId: 'member-an',
+      status: 'base',
+      history: demoLog('member-an', 'Nộp hồ sơ'),
+    },
+    {
+      id: 'mau-khen-thuong',
+      kind: 'award',
+      title: 'Đề nghị khen thưởng tập thể',
+      description: 'Ghi nhận đóng góp trong hoạt động hỗ trợ tân sinh viên.',
+      unitId: demoClub.slug,
+      status: 'approval',
+      history: demoLog('tcxdh', 'Trình phê duyệt'),
+    },
+  ],
+  tickets: [
+    {
+      id: 'mau-muon',
+      owner: 'ch_25cntt01',
+      targetAccountId: 'vphsv',
+      targetGroup: 'vphsv',
+      kind: 'loan',
+      title: 'Mượn loa di động',
+      description: 'Phục vụ sinh hoạt Chi hội.',
+      status: 'new',
+      assetId: 'loa-01',
+      quantity: 1,
+      date: localDay(2),
+      end: localDay(3),
+      dueDate: localDay(2),
+      history: demoLog('ch_25cntt01', 'Gửi yêu cầu'),
+    },
+    {
+      id: 'mau-design',
+      owner: 'pt_tgpt',
+      targetAccountId: 'tg_tgpt',
+      targetGroup: 'tg_tgpt',
+      kind: 'creative',
+      title: 'Thiết kế poster Ngày hội CLB',
+      description: 'Tiểu ban Thiết kế chuẩn bị poster vuông dùng cho tin sự kiện.',
+      date: localDay(2),
+      dueDate: localDay(3),
+      status: 'new',
+      history: demoLog('pt_tgpt', 'Gửi yêu cầu'),
+    },
+  ],
+  assets: [
+    { id: 'loa-01', code: 'TS-001', name: 'Loa di động', quantity: 1 },
+    { id: 'bo-dam-01', code: 'TS-002', name: 'Bộ đàm sự kiện', quantity: 10 },
+    { id: 'standee-01', code: 'TS-003', name: 'Khung standee', quantity: 8 },
+  ],
+  tasks: [
+    { id: 'viec-ct', owner: 'ct', title: 'Rà soát các đề nghị trình trong tuần', due: localDay(), done: false },
+    {
+      id: 'viec-pcttt',
+      owner: 'pcttt',
+      title: 'Tổng hợp tiến độ báo cáo của các ban',
+      due: localDay(1),
+      done: false,
+    },
+    {
+      id: 'viec-bkt',
+      owner: 'pct_tbkt',
+      title: 'Đối chiếu kiến nghị sau kiểm tra',
+      due: localDay(2),
+      done: false,
+    },
+    ...AREA_IDS.map((owner, index) => ({
+      id: `viec-${owner}`,
+      owner,
+      title: [
+        'Đối chiếu sổ văn thư',
+        'Rà soát lịch biên tập',
+        'Kiểm tra kịch bản sự kiện',
+        'Rà soát danh sách cơ sở Hội',
+      ][index],
+      due: localDay(index),
+      done: false,
+    })),
+    {
+      id: 'viec-chi-hoi',
+      owner: 'ch_25cntt01',
+      title: 'Tổng hợp báo cáo học kỳ',
+      due: localDay(3),
+      done: false,
+    },
+    {
+      id: 'viec-clb',
+      owner: 'clb_sv5t',
+      title: 'Rà soát kế hoạch tuyển thành viên',
+      due: localDay(2),
+      done: false,
+    },
+  ],
+  appointments: [
+    {
+      id: 'mau-giao-ban',
+      owner: 'ct',
+      title: 'Giao ban các đơn vị',
+      date: `${localDay(1)}T09:00`,
+      location: 'Văn phòng Hội, 206.B06',
+      scope: 'all',
+    },
+    {
+      id: 'mau-van-thu',
+      owner: 'vphsv',
+      title: 'Kiểm kê thiết bị',
+      date: `${localDay(3)}T14:00`,
+      location: '206.B06',
+      scope: 'own',
+    },
+  ],
+  registrations: [{ eventId: 'mau-tap-huan', memberId: 'member-an', status: 'registered' }],
+  checkins: [],
+  recruitments: [{ unitId: demoClub.slug, title: 'Tuyển thành viên học kỳ II', end: localDay(20), open: true }],
+  applications: [],
+  reports: [
+    {
+      id: 'mau-bao-cao',
+      unitId: demoBranch.slug,
+      title: 'Tổng kết hoạt động Chi hội',
+      period: 'Học kỳ I',
+      description: 'Tổ chức sinh hoạt định kỳ và hướng dẫn hội viên chuẩn bị minh chứng.',
+    },
+  ],
+  quizResults: [],
+  broadcasts: [],
+  deletedPublicIds: [],
+};

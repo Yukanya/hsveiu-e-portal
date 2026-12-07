@@ -1,5 +1,6 @@
 'use client';
 
+import { UploadNextImage } from '@/components/shared/operation-upload';
 import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -27,6 +28,9 @@ import {
   formatEventTimeRange,
   getEventCardMeta,
 } from '@/lib/domain-utils';
+
+import { publicCatalog, publicEvents, publicNews } from '@/lib/operations/public-content';
+import { useOperations, usePreviewEntry } from '@/lib/operations/store';
 
 const HOME_NEWS_FALLBACK_IMAGES = [
   '/images/sv5t/luong-gia-han.jpg',
@@ -172,6 +176,10 @@ function getReducedMotionSnapshot() {
 }
 
 export default function HomePage() {
+  const operations = useOperations();
+  const preview = usePreviewEntry();
+  const news = [...(preview ? publicNews(operations) : []), ...publicCatalog(operations, NEWS_POSTS, preview)];
+  const events = [...(preview ? publicEvents(operations) : []), ...publicCatalog(operations, EVENT_ITEMS, preview)];
   const [eventFilter, setEventFilter] = useState<string>('ALL');
   const [isFiltering, setIsFiltering] = useState(false);
   const isMounted = useSyncExternalStore(
@@ -201,7 +209,7 @@ export default function HomePage() {
   const activePointerIdRef = useRef<number | null>(null);
   const [isDraggingState, setIsDraggingState] = useState(false);
 
-  const featuredNews = NEWS_POSTS[0] ?? {
+  const featuredNews = news[0] ?? {
     id: 'fallback-lead-01',
     title: 'Hội Sinh viên EIU đồng hành cùng sinh viên toàn diện',
     slug: 'chao-mung-hsv-eiu',
@@ -209,7 +217,7 @@ export default function HomePage() {
     publishedAt: '2026-11-01',
     categoryLabel: 'TIÊU ĐIỂM',
   };
-  const secondaryLead = NEWS_POSTS[1] ?? {
+  const secondaryLead = news[1] ?? {
     id: 'fallback-lead-02',
     title: 'Kế hoạch trọng tâm công tác Hội và phong trào sinh viên',
     slug: 'ke-hoach-cong-tac-hoi',
@@ -217,7 +225,7 @@ export default function HomePage() {
     publishedAt: '2026-11-01',
     categoryLabel: 'KẾ HOẠCH',
   };
-  const listNews = NEWS_POSTS.slice(2, 6);
+  const listNews = news.slice(2, 6);
 
   useEffect(() => {
     const handleWindowBlur = () => {
@@ -259,8 +267,8 @@ export default function HomePage() {
 
   const filteredEvents =
     eventFilter === 'ALL'
-      ? EVENT_ITEMS
-      : EVENT_ITEMS.filter((ev) => ev.sv5tCriterion === eventFilter);
+      ? events
+      : events.filter((ev) => ev.sv5tCriterion === eventFilter);
 
   const displayedEvents = [...filteredEvents]
     .sort((a, b) => {
@@ -870,7 +878,7 @@ export default function HomePage() {
 
                     <div className="w-20 sm:w-24 h-14 sm:h-16 shrink-0 bg-[#02294E] border border-slate-200 overflow-hidden relative group-hover:border-[#0054A6] transition-colors rounded-xs">
                       {(post.imageUrl || HOME_NEWS_FALLBACK_IMAGES[idx]) && !failedNewsImages[post.id] ? (
-                        <Image
+                        <UploadNextImage
                           src={(post.imageUrl || HOME_NEWS_FALLBACK_IMAGES[idx]) as string}
                           alt={post.title}
                           fill
@@ -934,8 +942,8 @@ export default function HomePage() {
                 const isSelected = eventFilter === pill.id;
                 const count =
                   pill.id === 'ALL'
-                    ? EVENT_ITEMS.length
-                    : EVENT_ITEMS.filter((ev) => ev.sv5tCriterion === pill.id).length;
+                    ? events.length
+                    : events.filter((ev) => ev.sv5tCriterion === pill.id).length;
 
                 return (
                   <button

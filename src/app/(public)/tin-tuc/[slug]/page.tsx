@@ -1,10 +1,15 @@
 'use client';
 
+import { UploadNextImage } from '@/components/shared/operation-upload';
 import React, { Suspense, use, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { SubpageBanner } from '@/components/public/subpage-banner';
+import { RichContent } from '@/components/shared/rich-content';
 import { NEWS_POSTS } from '@/data/mock-data';
+import { publicCatalog, publicNews } from '@/lib/operations/public-content';
+import { previewEnabled, useNotificationOpened, useOperations, usePreviewEntry } from '@/lib/operations/store';
+import { PUBLIC_LINKS } from '@/lib/operations/public-links';
 import { formatDateDot } from '@/lib/domain-utils';
 import {
   ArrowLeft,
@@ -22,7 +27,16 @@ function TinTucDetailInner({
   const { slug } = use(params);
   const [coverFailed, setCoverFailed] = useState(false);
   const [failedThumbIds, setFailedThumbIds] = useState<Record<string, boolean>>({});
-  const article = NEWS_POSTS.find((p) => p.slug === slug);
+  const state = useOperations();
+  const preview = usePreviewEntry();
+  const published = preview ? publicNews(state) : [];
+  const publishedArticle = published.find((post) => post.slug === slug);
+  const catalog = publicCatalog(state, NEWS_POSTS, preview);
+  const article = publishedArticle ?? catalog.find((post) => post.slug === slug);
+
+  useNotificationOpened(preview && article ? PUBLIC_LINKS.news(article.slug) : undefined);
+
+  if (previewEnabled && !preview) return <div className="min-h-48" aria-busy="true" />;
 
   if (!article) {
     return (
@@ -53,7 +67,7 @@ function TinTucDetailInner({
       ? 'CO_SO_HOI'
       : 'CAP_TRUONG';
 
-  const relatedPosts = NEWS_POSTS.filter((p) => p.id !== article.id).slice(0, 4);
+  const relatedPosts = [...published, ...catalog].filter((p) => p.id !== article.id).slice(0, 4);
 
   return (
     <div className="bg-[#F5F5F5] min-h-screen pb-16">
@@ -76,7 +90,7 @@ function TinTucDetailInner({
             {/* Ảnh bìa bài viết (nếu có) dùng object-top bảo toàn chân dung */}
             {article.imageUrl && !coverFailed && (
               <div className="relative w-full h-56 sm:h-72 bg-[#02294E] border border-slate-200 overflow-hidden">
-                <Image
+                <UploadNextImage
                   src={article.imageUrl}
                   alt={article.title}
                   fill
@@ -131,7 +145,7 @@ function TinTucDetailInner({
 
             {/* Nội dung chi tiết chia theo các đề mục rõ ràng */}
             <div className="space-y-6 text-[14.5px] text-slate-800 leading-[1.75]">
-              {(article.sections || []).map((sec) => (
+              {publishedArticle?.body ? <RichContent {...publishedArticle.body} /> : (article.sections || []).map((sec) => (
                 <section key={sec.heading} className="space-y-3">
                   <h2 className="text-lg font-bold text-[#133F68] font-eiu-display pt-1">
                     {sec.heading}
@@ -188,7 +202,7 @@ function TinTucDetailInner({
                     >
                       <div className="relative w-full h-28 bg-[#02294E] overflow-hidden border border-slate-200/80">
                         {thumbAvailable ? (
-                          <Image
+                          <UploadNextImage
                             src={rp.imageUrl as string}
                             alt={rp.title}
                             fill

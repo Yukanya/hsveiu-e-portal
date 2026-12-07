@@ -1,11 +1,3 @@
-export type SystemRole =
-  | 'student'
-  | 'collaborator'
-  | 'unit_leader'
-  | 'department_officer'
-  | 'executive_board'
-  | 'standing_committee';
-
 export type FacultyCode = 'CIT' | 'BBS' | 'SET' | 'SNS' | 'OTHER';
 
 export type UnitType =
@@ -27,8 +19,6 @@ export interface PositionAssignment {
   unitType: UnitType;
   positionTitle: string;
   divisionName?: string;
-  roleInUnit: SystemRole;
-  roleLevel: 1 | 2 | 3 | 4 | 5 | 6;
   isPrimary?: boolean;
 }
 
@@ -233,6 +223,7 @@ export interface OfficialDocumentItem {
   issuingUnitCategory: DocIssuingUnitCategory;
   summary: string;
   keyPoints?: string[];
+  attachments?: { name: string; url?: string }[];
   attachmentName: string;
   attachmentSize?: string;
   fileUrl?: string;
@@ -312,48 +303,4 @@ export interface OnlineContestItem {
   maxParticipants: number;
   decisionNumber?: string;
   questions: OnlineQuizQuestion[];
-}
-
-export interface OfficeAssetItem {
-  id: string;
-  assetCode: string;
-  name: string;
-  category: 'Âm thanh và Bộ đàm' | 'Ấn phẩm và Cờ Hội' | 'Thiết bị Sự kiện';
-  totalQty: number;
-  availableQty: number;
-  borrowerUnit?: string;
-  borrowerName?: string;
-  dueDate?: string;
-  status: 'available' | 'borrowed' | 'maintenance';
-}
-
-export interface PlanSubmissionItem {
-  id: string;
-  planCode: string;
-  title: string;
-  submittingUnit: string;
-  clusterName: string;
-  eventDate: string;
-  hasVolunteerDays: boolean;
-  stage:
-    | 'unit_submitted'
-    | 'cluster_reviewed'
-    | 'office_format_checked'
-    | 'btk_approved';
-}
-
-export type AwardProgramCategory = 'DANH_HIEU' | 'KHEN_THUONG' | 'HOC_BONG';
-
-export interface AwardProgramItem {
-  id: string;
-  title: string;
-  category: AwardProgramCategory;
-  categoryLabel: string;
-  academicYear: string;
-  deadline: string;
-  status: 'OPEN' | 'UPCOMING' | 'CLOSED';
-  issuingBody: string;
-  summary: string;
-  requirements: string[];
-  benefits: string[];
 }
