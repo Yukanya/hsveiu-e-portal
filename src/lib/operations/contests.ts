@@ -1,5 +1,5 @@
 import { isPublicationHidden } from '@/lib/operations/model';
-import type { Account, Content, ContestAnswer, ContestAttempt, Member, OperationsState } from '@/lib/operations/model';
+import type { Account, Content, ContestAnswer, ContestAttempt, ContestQuestionDraft, Member, OperationsState } from '@/lib/operations/model';
 
 export function contestQuestions(contest: Content) {
   if (contest.contestQuestions?.length) return contest.contestQuestions;
@@ -27,21 +27,28 @@ export function contestConfigError(contest: Content, requireQuestions = true) {
   const questions = contestQuestions(contest);
   if (!questions.length) return 'Thêm ít nhất một câu hỏi.';
   if (new Set(questions.map((question) => question.id)).size !== questions.length) return 'Mỗi câu hỏi cần có mã riêng.';
+  return contestQuestionIssues(questions)[0]?.message;
+}
+
+export function contestQuestionIssues(questions: ContestQuestionDraft[]) {
+  const issues: { index: number; field: 'prompt' | 'options' | 'correct'; message: string }[] = [];
   for (const [index, question] of questions.entries()) {
     const label = `Câu ${index + 1}`;
-    if (!question.prompt.trim()) return `${label} cần nội dung.`;
+    if (!question.prompt.trim()) issues.push({ index, field: 'prompt', message: `${label} cần nội dung.` });
     if (question.type === 'essay') continue;
     const options = question.options.map((option) => option.trim());
-    if (question.type === 'boolean' && options.length !== 2) return `${label} đúng/sai cần đúng hai phương án.`;
-    const indexes = new Set(question.correctIndexes);
-    if (options.length < 2 || options.some((option) => !option) || new Set(options).size !== options.length) {
-      return `${label} cần ít nhất hai phương án khác nhau và điền đủ các phương án.`;
+    if (question.type === 'boolean' && options.length !== 2) {
+      issues.push({ index, field: 'options', message: `${label} đúng/sai cần đúng hai phương án.` });
+    } else if (options.length < 2 || options.some((option) => !option) || new Set(options).size !== options.length) {
+      issues.push({ index, field: 'options', message: `${label} cần ít nhất hai phương án khác nhau và điền đủ các phương án.` });
     }
+    const indexes = new Set(question.correctIndexes);
     if (!indexes.size || (question.type !== 'multiple' && indexes.size !== 1)
       || [...indexes].some((value) => !Number.isInteger(value) || value < 0 || value >= options.length)) {
-      return `Chọn đáp án hợp lệ cho ${label.toLowerCase()}.`;
+      issues.push({ index, field: 'correct', message: `Chọn đáp án hợp lệ cho ${label.toLowerCase()}.` });
     }
   }
+  return issues;
 }
 
 export function contestWindow(contest: Content) {

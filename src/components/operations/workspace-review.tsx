@@ -38,7 +38,7 @@ import {
   transitionContent,
   transitionDossier,
 } from '@/lib/operations/workflows';
-import {
+import { OfficeForm, ResponseFields,
   AttachmentField,
   DetailHeader,
   Empty,
@@ -109,7 +109,7 @@ export function ReviewActions({
         ))}
       </div>
       {validPending && (
-        <form
+        <OfficeForm
           className={styles.form}
           key={validPending}
           onSubmit={(event) => {
@@ -118,17 +118,15 @@ export function ReviewActions({
             void submit(validPending, textField(data, 'note'), textField(data, 'council'));
           }}
         >
-          <Field label={validPending === 'Ghi nhận ban hành' ? 'Số quyết định đã ký' : 'Nội dung phản hồi'}>
-            {validPending === 'Ghi nhận ban hành' ? (
-              <input name="note" placeholder="Ví dụ 42/QĐ-HSV" required />
-            ) : (
-              <textarea name="note" required />
-            )}
-          </Field>
-          {validPending === 'Ghi nhận ban hành' && needsCouncil && (
-            <Field label="Kết quả Hội đồng xét duyệt">
-              <textarea name="council" required />
-            </Field>
+          {validPending === 'Ghi nhận ban hành' ? (
+            <div className={needsCouncil ? styles.formGrid : undefined}>
+              <Field label="Số quyết định đã ký">
+                <input name="note" placeholder="Ví dụ 42/QĐ-HSV" required />
+              </Field>
+              {needsCouncil && <Field label="Kết quả Hội đồng xét duyệt"><textarea name="council" required /></Field>}
+            </div>
+          ) : (
+            <Field label="Nội dung phản hồi"><textarea name="note" required /></Field>
           )}
           <div className={styles.dialogActions}>
             <button className={styles.primary} data-tone={dialogActionTone(validPending)} disabled={saving}>
@@ -138,7 +136,7 @@ export function ReviewActions({
               Hủy
             </button>
           </div>
-        </form>
+        </OfficeForm>
       )}
     </div>
   );
@@ -251,14 +249,13 @@ export function ContentDetail({
           edit((current) => transitionContent(current, account, item.id, action, note), 'Đã cập nhật nội dung.')
         )}
       />
-      {workActions && addingInformation && <form className={styles.form} onSubmit={addInformation}>
-        <Field label="Nội dung bổ sung"><textarea name="note" rows={5} /></Field>
-        <AttachmentField />
+      {workActions && addingInformation && <OfficeForm className={styles.form} onSubmit={addInformation}>
+        <ResponseFields />
         <div className={styles.dialogActions}>
           <button className={styles.primary} disabled={savingInformation}>Gửi thông tin</button>
           <button type="button" className={styles.secondary} data-tone="danger" onClick={() => setAddingInformation(false)}>Hủy</button>
         </div>
-      </form>}
+      </OfficeForm>}
       {feedback}
       {item.status === 'published' && !isPublicationHidden(state, item.id) && (
         <Link className={styles.inlineLink} href={PUBLIC_LINKS[item.kind](item.id)}>
@@ -564,7 +561,7 @@ export function DossiersPanel({
         {feedback}
         {showForm ? (
           <div className={styles.padded}>
-            <form className={styles.form} onSubmit={create}>
+            <OfficeForm className={styles.form} onSubmit={create}>
               <Field label="Loại hồ sơ">
                 <select name="kind">
                   <option value="award">Khen thưởng tập thể</option>
@@ -579,7 +576,7 @@ export function DossiersPanel({
               </Field>
               <AttachmentField label="Tệp minh chứng" />
               <button className={styles.primary}>Trình Ban Tổ chức</button>
-            </form>
+            </OfficeForm>
           </div>
         ) : selected ? (
           <DossierDetail

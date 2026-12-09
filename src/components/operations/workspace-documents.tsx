@@ -16,7 +16,7 @@ import {
   transitionContent,
 } from '@/lib/operations/workflows';
 import type { DocFieldCategory, DocIssuingUnitCategory, DocTypeCategory } from '@/types';
-import {
+import { OfficeForm,
   DetailAttributes,
   DetailHeader,
   Empty,
@@ -115,7 +115,7 @@ export function DocumentsPanel({
       id: item.id,
       documentNumber: item.number || 'Chưa cấp số',
       signedDate: dayLabel(item.date),
-      effectiveDate: dayLabel(item.effectiveDate || item.date),
+      effectiveDate: item.effectiveDate ? dayLabel(item.effectiveDate) : 'Chưa xác định',
       title: item.title,
       docType: item.docType || 'KHÁC',
       field: item.docField || 'Khác',
@@ -190,7 +190,7 @@ export function DocumentsPanel({
         docType: (data.get('docType') as DocTypeCategory) || 'KHÁC',
         docField: (data.get('docField') as DocFieldCategory) || 'Khác',
         date: textField(data, 'date') || localDay(),
-        effectiveDate: textField(data, 'effectiveDate') || textField(data, 'date') || localDay(),
+        effectiveDate: textField(data, 'effectiveDate') || undefined,
         issuingBody,
         issuingUnitCategory: category,
         advisingBody: textField(data, 'advisingBody') || undefined,
@@ -357,7 +357,7 @@ export function DocumentsPanel({
         title="Tạo mới văn bản"
         onClose={() => setCreateOpen(false)}
       >
-        <form className={styles.form} onSubmit={createDocument}>
+        <OfficeForm className={styles.form} onSubmit={createDocument}>
           <div className={styles.formGrid}>
             <Field label="Số ký hiệu">
               <input name="number" placeholder="Ví dụ: 18/KH-HSV" required />
@@ -397,7 +397,7 @@ export function DocumentsPanel({
               <input type="date" name="date" defaultValue={localDay()} required />
             </Field>
             <Field label="Ngày hiệu lực">
-              <input type="date" name="effectiveDate" defaultValue={localDay()} required />
+              <input type="date" name="effectiveDate" />
             </Field>
           </div>
           {direction === 'in' && (
@@ -460,7 +460,7 @@ export function DocumentsPanel({
               Hủy
             </button>
           </div>
-        </form>
+        </OfficeForm>
       </Modal>
 
       {/* Modal xem văn bản & tác nghiệp */}

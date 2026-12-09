@@ -5,7 +5,7 @@ import { isUploadReference, MAX_UPLOAD_MB } from '@/lib/operations/uploads';
 import { useEffect, useRef, useState, type SetStateAction } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { contestConfigError } from '@/lib/operations/contests';
+import { contestConfigError, contestQuestionIssues } from '@/lib/operations/contests';
 import { RichContent } from '@/components/shared/rich-content';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ArrowLeft, Calendar, Clock, Eye, MapPin, Plus, Send, Save, Trash2 } from 'lucide-react';
@@ -45,6 +45,7 @@ import {
   Field,
   LoginRedirect,
   Modal,
+  RequiredMark,
   Section,
   readImageAttachment,
   styles,
@@ -57,6 +58,7 @@ import {
   htmlToBlocks,
 } from './wysiwyg-editor';
 import { officeHref } from './workspace-review';
+import { validateRequiredText } from './form-validation';
 
 const QUESTION_TYPE_LABELS: Record<ContestQuestionType, string> = {
   single: 'Trắc nghiệm chọn một',
@@ -93,7 +95,7 @@ function editorDefaults(existing?: Content) {
   }];
   return {
     title: existing?.title || '',
-    date: existing?.date || localDay(2),
+    date: existing?.date ?? localDay(2),
     end: existing?.end || localDay(7),
     imageUrl: existing?.imageUrl || '',
     newsCategory: existing?.newsCategory ?? 'TIN_HOAT_DONG' as const,
@@ -105,7 +107,7 @@ function editorDefaults(existing?: Content) {
     timeSlot: existing?.timeSlot ?? 'MORNING' as const,
     capacity: existing?.capacity || 80,
     sv5tCriterion: existing?.sv5tCriterion ?? 'Hội nhập tốt' as const,
-    volunteerDays: existing?.volunteerDays ?? 0,
+    volunteerDays: (existing?.volunteerDays ?? 0) as number | '',
     volunteerApproval: existing?.volunteerApproval || '',
     hasTrainingPoints: Boolean(existing?.hasTrainingPoints),
     topic: existing?.topic ?? 'Lý luận và Quy chế Hội' as const,
@@ -121,7 +123,6 @@ function editorDefaults(existing?: Content) {
 }
 
 type EditorFields = ReturnType<typeof editorDefaults>;
-type EditorField = 'title' | 'location' | 'end' | 'volunteerApproval';
 type LocalDraft = { revision: string; fields: EditorFields };
 
 function getLocalDraft(key: string): LocalDraft | null {
@@ -159,8 +160,7 @@ function EditorInner({
   const [coverError, setCoverError] = useState('');
   const [coverUploading, setCoverUploading] = useState(false);
   const [bodyUploading, setBodyUploading] = useState(false);
-  const [fieldErrors, setFieldErrors] = useState<Partial<Record<EditorField, string>>>({});
-  const [questionError, setQuestionError] = useState<{ index: number; message: string } | null>(null);
+  const [checkQuestions, setCheckQuestions] = useState(false);
   const [saving, setSaving] = useState(false);
   const canPersist = useRef(true);
   const snapshot = JSON.stringify({ revision: originalHistory, fields: {
@@ -205,8 +205,7 @@ function EditorInner({
     setFields(defaults);
     setStored(null);
     setCoverError('');
-    setFieldErrors({});
-    setQuestionError(null);
+    setCheckQuestions(false);
     setDraftProblem('');
     setFormVersion((value) => value + 1);
     setDiscardOpen(false);
@@ -217,26 +216,14 @@ function EditorInner({
       ...current,
       [name]: typeof update === 'function' ? (update as (value: EditorFields[K]) => EditorFields[K])(current[name]) : update,
     }));
-    const related = name === 'date' ? 'end' : name === 'volunteerDays' ? 'volunteerApproval' : name;
-    if (related === 'title' || related === 'location' || related === 'end' || related === 'volunteerApproval') {
-      setFieldErrors((errors) => ({ ...errors, [related]: undefined }));
-    }
-    if (name === 'questions') setQuestionError(null);
   }
-
-  function inputError(name: EditorField) {
-    return { name, 'aria-invalid': Boolean(fieldErrors[name]) || undefined, 'aria-describedby': fieldErrors[name] ? `editor-error-${name}` : undefined };
-  }
-
-  const fieldError = (name: EditorField) => fieldErrors[name]
-    ? <small id={`editor-error-${name}`} role="alert" className={styles.fieldError}>{fieldErrors[name]}</small>
-    : null;
 
   const {
     title, date, end, imageUrl, newsCategory, newsLevel, summary, leadQuote, location, locationArea,
     timeSlot, capacity, sv5tCriterion, volunteerDays, volunteerApproval, hasTrainingPoints, topic,
     durationMinutes, passScore, maxAttempts, shuffleQuestions, questions, blocks, html, editorMode,
   } = fields;
+  const questionIssues = checkQuestions ? contestQuestionIssues(questions) : [];
   const hasUploadedCover = isUploadReference(imageUrl) || imageUrl.startsWith('data:');
 
   function addQuestion(type: ContestQuestionType) {
@@ -257,26 +244,24 @@ function EditorInner({
     if (uploading) return;
     const form = formRef.current;
     if (!form) return;
-    const volunteerReference = form.elements.namedItem('volunteerApproval');
-    if (volunteerReference instanceof HTMLInputElement) {
-      volunteerReference.required = submitForReview;
+    const errors: Record<string, string> = {};
+    if (submitForReview && kind === 'news' && !date) {
+      errors.date = 'Chọn ngày dự kiến đăng trước khi gửi duyệt.';
     }
-    const errors: Partial<Record<EditorField, string>> = {};
-    if (!title.trim()) errors.title = 'Nhập tiêu đề trước khi lưu.';
-    if (kind === 'event' && !location.trim()) errors.location = 'Nhập địa điểm tổ chức.';
-    if (submitForReview && kind === 'event' && volunteerDays > 0 && !volunteerApproval.trim()) {
+    if (submitForReview && kind === 'event' && Number(volunteerDays) > 0 && !volunteerApproval.trim()) {
       errors.volunteerApproval = 'Nhập số hoặc mã căn cứ xác nhận ngày tình nguyện.';
     }
-    if ((kind === 'event' || kind === 'contest') && end && end < date) {
-      errors.end = 'Ngày kết thúc phải từ ngày bắt đầu trở đi.';
+    if (end && date && end < date && kind !== 'news') {
+      errors.end = kind === 'contest' ? 'Ngày đóng thi phải từ ngày mở thi trở đi.' : 'Ngày kết thúc phải từ ngày bắt đầu trở đi.';
     }
-    setFieldErrors(errors);
-    const invalidField = Object.keys(errors)[0];
-    if (invalidField) {
-      (form.elements.namedItem(invalidField) as HTMLInputElement | null)?.focus();
+    const validateQuestions = kind === 'contest' && submitForReview;
+    setCheckQuestions(validateQuestions);
+    const issues = validateQuestions ? contestQuestionIssues(questions) : [];
+    if (!validateRequiredText(form, errors)) return;
+    if (validateQuestions && (!questions.length || issues.length)) {
+      requestAnimationFrame(() => document.getElementById('editor-question-issues')?.focus());
       return;
     }
-    if (!form.reportValidity()) return;
     setSaving(true);
     const id = existing?.id || `${kind}-${crypto.randomUUID().slice(0, 8)}`;
     const ok = await run(() => {
@@ -314,7 +299,7 @@ function EditorInner({
         leadQuote: kind === 'news' ? leadQuote.trim() || undefined : undefined,
         sv5tCriterion: kind === 'event' || kind === 'contest' ? sv5tCriterion : undefined,
         volunteerDays: kind === 'event' || kind === 'contest' ? Number(volunteerDays) : undefined,
-        volunteerApproval: kind === 'event' && volunteerDays > 0 ? volunteerApproval.trim() || undefined : undefined,
+        volunteerApproval: kind === 'event' && Number(volunteerDays) > 0 ? volunteerApproval.trim() || undefined : undefined,
         hasTrainingPoints: kind === 'event' ? hasTrainingPoints : undefined,
         topic: kind === 'contest' ? topic : undefined,
         durationMinutes: kind === 'contest' ? Number(durationMinutes) : undefined,
@@ -332,15 +317,7 @@ function EditorInner({
 
       if (kind === 'contest') {
         const error = contestConfigError(content, submitForReview);
-        if (error) {
-          const match = /^Câu (\d+)/.exec(error);
-          if (match) {
-            const index = Number(match[1]) - 1;
-            setQuestionError({ index, message: error });
-            document.getElementById(`editor-question-${index}`)?.focus();
-          }
-          throw new Error(error);
-        }
+        if (error) throw new Error(error);
       }
       changeOperations((current) => {
         const actor = current.accounts.find((entry) => entry.id === account.id);
@@ -420,14 +397,14 @@ function EditorInner({
         </div>
       </Modal>
 
-      <form key={formVersion} ref={formRef} className={styles.editorColumns} onSubmit={(event) => event.preventDefault()}>
+      <form data-office-form key={formVersion} ref={formRef} className={styles.editorColumns} onSubmit={(event) => event.preventDefault()}>
         {/* CỘT TRÁI: TRÌNH BIÊN SOẠN */}
         <div className={styles.stack}>
           <Section title="Thông tin cơ bản">
             <div className={`${styles.padded} ${styles.form}`}>
-              <Field label={`Tiêu đề ${CONTENT_LABELS[kind].toLowerCase()}`} support={fieldError('title')}>
+              <Field label={`Tiêu đề ${CONTENT_LABELS[kind].toLowerCase()}`}>
                 <input
-                  {...inputError('title')}
+                  name="title"
                   value={title}
                   onChange={(e) => updateField('title', e.target.value)}
                   placeholder="Nhập tiêu đề"
@@ -460,8 +437,8 @@ function EditorInner({
                     </Field>
                   </div>
                   <div className={styles.formGrid}>
-                    <Field label="Ngày dự kiến đăng">
-                      <input type="date" required value={date} onChange={(e) => updateField('date', e.target.value)} />
+                    <Field label="Ngày dự kiến đăng" required support={<small className={styles.hint}>Bắt buộc khi gửi duyệt</small>}>
+                      <input type="date" name="date" value={date} onChange={(e) => updateField('date', e.target.value)} />
                     </Field>
                     <Field label="Đường dẫn ảnh bìa">
                       <input
@@ -534,13 +511,13 @@ function EditorInner({
                     <Field label="Ngày bắt đầu">
                       <input type="date" required value={date} onChange={(e) => updateField('date', e.target.value)} />
                     </Field>
-                    <Field label="Ngày kết thúc" support={fieldError('end')}>
-                      <input type="date" required min={date || undefined} value={end} {...inputError('end')} onChange={(e) => updateField('end', e.target.value)} />
+                    <Field label="Ngày kết thúc">
+                      <input type="date" required min={date || undefined} value={end} name="end" onChange={(e) => updateField('end', e.target.value)} />
                     </Field>
                   </div>
                   <div className={styles.formGrid}>
-                    <Field label="Địa điểm tổ chức" support={fieldError('location')}>
-                      <input required {...inputError('location')} value={location} onChange={(e) => updateField('location', e.target.value)} />
+                    <Field label="Địa điểm tổ chức">
+                      <input required name="location" value={location} onChange={(e) => updateField('location', e.target.value)} />
                     </Field>
                     <Field label="Khu vực">
                       <select
@@ -597,12 +574,12 @@ function EditorInner({
                         max={10}
                         required
                         value={volunteerDays}
-                        onChange={(e) => updateField('volunteerDays', Number(e.target.value))}
+                        onChange={(e) => updateField('volunteerDays', e.target.value === '' ? '' : Number(e.target.value))}
                       />
                     </Field>
-                    {volunteerDays > 0 && (
-                      <Field label="Số hoặc mã căn cứ xác nhận ngày tình nguyện" support={fieldError('volunteerApproval')}>
-                        <input {...inputError('volunteerApproval')} value={volunteerApproval} onChange={(e) => updateField('volunteerApproval', e.target.value)} />
+                    {Number(volunteerDays) > 0 && (
+                      <Field label="Số hoặc mã căn cứ xác nhận ngày tình nguyện" required support={<small className={styles.hint}>Bắt buộc khi gửi duyệt</small>}>
+                        <input name="volunteerApproval" value={volunteerApproval} onChange={(e) => updateField('volunteerApproval', e.target.value)} />
                       </Field>
                     )}
                   </div>
@@ -645,8 +622,8 @@ function EditorInner({
                     <Field label="Ngày mở thi">
                       <input type="date" required value={date} onChange={(e) => updateField('date', e.target.value)} />
                     </Field>
-                    <Field label="Ngày đóng thi" support={fieldError('end')}>
-                      <input type="date" required min={date || undefined} value={end} {...inputError('end')} onChange={(e) => updateField('end', e.target.value)} />
+                    <Field label="Ngày đóng thi">
+                      <input type="date" required min={date || undefined} value={end} name="end" onChange={(e) => updateField('end', e.target.value)} />
                     </Field>
                   </div>
                   <div className="grid grid-cols-3 gap-3">
@@ -735,8 +712,23 @@ function EditorInner({
                   )}
                 </div>
 
-                {questions.map((q, qIdx) => (
-                  <div key={q.id} className={styles.wysiwygBlockCard}>
+                {checkQuestions && (!questions.length || questionIssues.length > 0) && (
+                <div id="editor-question-issues" tabIndex={-1} className={styles.stack}>
+                  <p className={styles.fieldError} role="alert">{questions.length ? 'Kiểm tra các câu hỏi sau trước khi gửi duyệt.' : 'Thêm ít nhất một câu hỏi có nội dung.'}</p>
+                  {questionIssues.length > 0 && <ul className="list-disc ps-5">
+                    {questionIssues.map(({ index, field, message }) => {
+                      const target = `editor-question-${index}-${field}`;
+                      return <li key={target}><a className={styles.inlineLink} href={`#${target}`}
+                        onClick={(event) => { event.preventDefault(); document.getElementById(target)?.focus(); }}>{message}</a></li>;
+                    })}
+                  </ul>}
+                </div>)}
+                {questions.map((q, qIdx) => {
+                  const issue = (field: 'prompt' | 'options' | 'correct') => questionIssues.find((row) => row.index === qIdx && row.field === field)?.message;
+                  const promptError = issue('prompt');
+                  const optionError = issue('options');
+                  const correctError = issue('correct');
+                  return <div key={q.id} className={styles.wysiwygBlockCard}>
                     <div className={styles.wysiwygBlockHead}>
                       <span className={styles.wysiwygBlockLabel}>
                         Câu {qIdx + 1} · {QUESTION_TYPE_LABELS[q.type]}
@@ -751,10 +743,12 @@ function EditorInner({
                         <Trash2 size={13} aria-hidden="true" />
                       </button>
                     </div>
+                    <Field label={`Nội dung câu hỏi ${qIdx + 1}`} required
+                      support={promptError && <p id={`editor-question-${qIdx}-prompt-error`} className={styles.fieldError}>{promptError}</p>}>
                     <input
-                      id={`editor-question-${qIdx}`}
-                      aria-label={`Nội dung câu hỏi ${qIdx + 1}`}
-                      aria-describedby={questionError?.index === qIdx ? `editor-question-error-${qIdx}` : undefined}
+                      id={`editor-question-${qIdx}-prompt`}
+                      aria-invalid={Boolean(promptError) || undefined}
+                      aria-describedby={promptError ? `editor-question-${qIdx}-prompt-error` : undefined}
                       value={q.prompt}
                       onChange={(e) =>
                         updateField('questions', (prev) =>
@@ -764,7 +758,7 @@ function EditorInner({
                       placeholder="Nhập nội dung câu hỏi…"
                       className="w-full border border-slate-300 rounded px-3 py-2 text-sm font-semibold"
                     />
-                    {questionError?.index === qIdx && <p id={`editor-question-error-${qIdx}`} role="alert" className={styles.fieldError}>{questionError.message}</p>}
+                    </Field>
                     {q.type === 'essay' ? (
                       <textarea
                         rows={2}
@@ -780,7 +774,8 @@ function EditorInner({
                         className="w-full border border-slate-300 rounded px-3 py-2 text-xs"
                       />
                     ) : (
-                      <div className="grid gap-2">
+                      <fieldset className={`${styles.stack} ${correctError ? styles.fieldGroupError : ''}`}>
+                        <legend>Phương án và đáp án đúng<RequiredMark /></legend>
                         {q.options.map((opt, optIdx) => {
                           const checked = q.correctIndexes.includes(optIdx);
                           return (
@@ -789,6 +784,9 @@ function EditorInner({
                                 type={q.type === 'multiple' ? 'checkbox' : 'radio'}
                                 name={`correct-${q.id}`}
                                 checked={checked}
+                                id={optIdx === 0 ? `editor-question-${qIdx}-correct` : undefined}
+                                aria-invalid={Boolean(correctError) || undefined}
+                                aria-describedby={correctError ? `editor-question-${qIdx}-correct-error` : undefined}
                                 aria-label={`Đáp án đúng câu ${qIdx + 1} phương án ${optIdx + 1}`}
                                 onChange={() =>
                                   updateField('questions', (prev) =>
@@ -809,6 +807,10 @@ function EditorInner({
                                 }
                               />
                               <input
+                                id={optIdx === 0 ? `editor-question-${qIdx}-options` : undefined}
+                                aria-label={`Phương án ${optIdx + 1} câu ${qIdx + 1}`}
+                                aria-invalid={Boolean(optionError) || undefined}
+                                aria-describedby={optionError ? `editor-question-${qIdx}-options-error` : undefined}
                                 value={opt}
                                 readOnly={q.type === 'boolean'}
                                 onChange={(e) =>
@@ -846,10 +848,12 @@ function EditorInner({
                             + Thêm phương án
                           </button>
                         )}
-                      </div>
+                        {optionError && <p id={`editor-question-${qIdx}-options-error`} className={styles.fieldError}>{optionError}</p>}
+                        {correctError && <p id={`editor-question-${qIdx}-correct-error`} className={styles.fieldError}>{correctError}</p>}
+                      </fieldset>
                     )}
-                  </div>
-                ))}
+                  </div>;
+                })}
               </div>
             </Section>
           )}
@@ -908,7 +912,7 @@ function EditorInner({
                     <span className="inline-flex items-center gap-1.5">
                       <Calendar size={14} className="text-[var(--eiu-gold-contrast)]" aria-hidden="true" />
                       Chỉ tiêu: <strong className={styles.serifNum}>{capacity}</strong>
-                      {volunteerDays > 0 && <strong className={styles.serifNum}>· +{volunteerDays} ngày TN</strong>}
+                      {Number(volunteerDays) > 0 && <strong className={styles.serifNum}>· +{volunteerDays} ngày TN</strong>}
                       {hasTrainingPoints ? ' · +1 ĐRL' : ''}
                     </span>
                   </div>

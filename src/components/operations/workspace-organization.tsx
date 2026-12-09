@@ -1,5 +1,7 @@
 'use client';
 
+import { FieldErrors } from '@/lib/operations/field-errors';
+
 import { useState, type FormEvent } from 'react';
 import { BellRing, Building2, Pencil, Plus, Search, Trash2, UserPlus } from 'lucide-react';
 import type {
@@ -23,7 +25,7 @@ import {
 import { provisionUnitAccount, retireUnit, saveRosterMembership, unitDisposition } from '@/lib/operations/organization';
 import type { BroadcastAudienceMode } from '@/lib/operations/workflows';
 import type { ClubCategory } from '@/types';
-import { Empty, Field, Modal, Section, styles, textField, useChange } from './ui';
+import { OfficeForm, RequiredMark, Empty, Field, Modal, Section, styles, textField, useChange } from './ui';
 import { WysiwygModuleEditor, blocksToHtml, blocksToPlainText } from './wysiwyg-editor';
 
 const FACULTIES: Array<{ code: BranchFacultyShort; label: string }> = [
@@ -113,6 +115,8 @@ export function OrganizationPanel({
   const [bcCustomIds, setBcCustomIds] = useState<string[]>([]);
   const [bcPriority, setBcPriority] = useState<NotificationPriority>('important');
   const [bcTitle, setBcTitle] = useState('');
+  const [broadcastChecked, setBroadcastChecked] = useState(false);
+  const [identityConflict, setIdentityConflict] = useState(false);
   const [bcUploading, setBcUploading] = useState(false);
   const [bcBlocks, setBcBlocks] = useState<EditorBlock[]>([
     { id: crypto.randomUUID(), type: 'paragraph', text: '' },
@@ -140,6 +144,7 @@ export function OrganizationPanel({
   const coreRoster = roster.filter((m) => !boardRoster.includes(m));
 
   function openRosterMember(member?: Membership) {
+    setIdentityConflict(false);
     setEditingMemberId(member?.memberId ?? null);
     setMemberGroup(member && boardRoster.includes(member) ? 'board' : 'core');
     setMemberModalOpen(true);
@@ -192,10 +197,10 @@ export function OrganizationPanel({
 
     const ok = await run(async () => {
       if (unitModalMode === 'create' && unitPassword.trim().length < 8) {
-        throw new Error('Mật khẩu ban đầu cần ít nhất 8 ký tự.');
+        throw new FieldErrors({ password: 'Mật khẩu ban đầu cần ít nhất 8 ký tự.' });
       }
       if (unitModalMode === 'edit' && unitPassword.trim() && unitPassword.trim().length < 8) {
-        throw new Error('Mật khẩu mới cần ít nhất 8 ký tự.');
+        throw new FieldErrors({ password: 'Mật khẩu mới cần ít nhất 8 ký tự.' });
       }
       const hashed = unitPassword.trim() ? await previewPassword(unitPassword.trim()) : undefined;
 
@@ -213,10 +218,10 @@ export function OrganizationPanel({
             : `${formType}_${normalizeSlugCode(clubCode)}`;
 
           if (!/^[a-z][a-z0-9_]{2,31}$/.test(resolvedUsername)) {
-            throw new Error('Tên đăng nhập tự sinh phải dài 3–32 ký tự chữ thường/số/gạch dưới.');
+            throw new FieldErrors({ clubCode: 'Kiểm tra mã viết tắt. Tên đăng nhập tự sinh cần dài 3–32 ký tự.' });
           }
           if (current.accounts.some((a) => a.id === resolvedUsername)) {
-            throw new Error(`Tên đăng nhập ${resolvedUsername} đã tồn tại.`);
+            throw new FieldErrors({ [isBranch ? 'faculty' : 'clubCode']: `Tên đăng nhập ${resolvedUsername} đã tồn tại.` });
           }
 
           const newUnit: Unit = isBranch
@@ -277,7 +282,7 @@ export function OrganizationPanel({
           ),
         };
       });
-    }, unitModalMode === 'create' ? `Đã tạo ${resolvedUnitName} (${resolvedUsername}).` : 'Đã cập nhật thông tin đơn vị.');
+    }, unitModalMode === 'create' ? 'Đã tạo cơ sở Hội và tài khoản.' : 'Đã cập nhật thông tin đơn vị.', event.currentTarget);
 
     setBusy(false);
     if (ok) {
@@ -301,10 +306,10 @@ export function OrganizationPanel({
     const password = String(data.get('password') || '');
     setBusy(true);
     const saved = await run(async () => {
-      if (password.trim().length < 8) throw new Error('Mật khẩu khởi tạo cần ít nhất 8 ký tự.');
+      if (password.trim().length < 8) throw new FieldErrors({ password: 'Mật khẩu khởi tạo cần ít nhất 8 ký tự.' });
       const hashed = await previewPassword(password);
       changeOperations((current) => provisionUnitAccount(current, provisionUnit.id, username, hashed));
-    }, `Đã cấp tài khoản ${username} cho ${provisionUnit.name}.`);
+    }, `Đã cấp tài khoản ${username} cho ${provisionUnit.name}.`, event.currentTarget);
     setBusy(false);
     if (saved) setProvisionUnit(null);
   }
@@ -335,7 +340,7 @@ export function OrganizationPanel({
 
     void edit(
       (current) => saveRosterMembership(current, selectedUnit.id, { name: fullName, studentId, email, contact }, { role, group }, editingMemberId),
-      'Đã cập nhật danh sách nhân sự và liên kết tài khoản Hội viên.'
+      'Đã cập nhật danh sách nhân sự và liên kết tài khoản Hội viên.', event.currentTarget
     ).then((ok) => {
       if (ok) {
         setMemberModalOpen(false);
@@ -352,7 +357,12 @@ export function OrganizationPanel({
     customUnitIds: bcCustomIds,
   });
 
+  const broadcastText = bcEditorMode === 'advanced' ? bcHtml.replace(/<[^>]+>/g, ' ').trim() : blocksToPlainText(bcBlocks);
+  const invalidBroadcastContent = broadcastChecked && !broadcastText;
+  const invalidBroadcastTargets = broadcastChecked && !broadcastTargets.length;
+
   function closeBroadcast() {
+    setBroadcastChecked(false);
     setBroadcastOpen(false);
     setBcTitle('');
     setBcBlocks([{ id: crypto.randomUUID(), type: 'paragraph', text: '' }]);
@@ -363,10 +373,9 @@ export function OrganizationPanel({
     event.preventDefault();
     if (bcUploading) return;
     const contentHtml = sanitizeRichHtml(bcEditorMode === 'advanced' ? bcHtml : blocksToHtml(bcBlocks));
-    const plain = bcEditorMode === 'advanced' ? bcHtml.replace(/<[^>]+>/g, ' ').trim() : blocksToPlainText(bcBlocks);
     void edit((current) => {
       if (!bcTitle.trim()) throw new Error('Nhập tiêu đề thông báo.');
-      if (!plain) throw new Error('Nhập nội dung thông báo.');
+      if (!broadcastText) throw new Error('Nhập nội dung thông báo.');
       if (!broadcastTargets.length) throw new Error('Chưa có cơ sở Hội nào khớp nhóm nhận thông báo.');
       return {
         ...current,
@@ -375,7 +384,7 @@ export function OrganizationPanel({
             id: `bc-${crypto.randomUUID().slice(0, 8)}`,
             senderId: account.id,
             title: bcTitle.trim(),
-            body: plain,
+            body: broadcastText,
             contentHtml,
             priority: bcPriority,
             targetUnitIds: broadcastTargets,
@@ -731,13 +740,15 @@ export function OrganizationPanel({
       </div>
 
       <Modal open={Boolean(provisionUnit)} title="Cấp tài khoản cơ sở Hội" onClose={() => setProvisionUnit(null)}>
-        {provisionUnit && <form className={styles.form} onSubmit={saveExistingAccount}>
+        {provisionUnit && <OfficeForm className={styles.form} onSubmit={saveExistingAccount}>
           <p>{provisionUnit.name}</p>
           <Field label="Tên đăng nhập"><input name="username" required maxLength={32} autoComplete="off" /></Field>
-          <Field label="Mật khẩu ban đầu"><input name="password" type="password" autoComplete="new-password" required minLength={8} /></Field>
+          <Field label="Mật khẩu ban đầu" instruction={<small id="initial-password-hint" className={styles.hint} aria-hidden="true">Tối thiểu 8 ký tự.</small>}>
+            <input aria-describedby="initial-password-hint" name="password" type="password" autoComplete="new-password" required minLength={8} />
+          </Field>
           <button className={styles.primary} disabled={busy}>Cấp tài khoản</button>
           {feedback}
-        </form>}
+        </OfficeForm>}
       </Modal>
       <Modal open={Boolean(retirement)} title={retirement?.mode === 'archive' ? 'Lưu trữ cơ sở Hội' : 'Xác nhận xóa cơ sở Hội'} onClose={() => setRetirement(null)}>
         {retirement && <div className={styles.stack}>
@@ -757,11 +768,11 @@ export function OrganizationPanel({
         title={unitModalMode === 'edit' ? 'Cập nhật Cơ sở Hội' : 'Tạo Cơ sở Hội và tài khoản'}
         onClose={() => setUnitModalMode(null)}
       >
-        <form className={styles.form} onSubmit={saveUnit}>
+        <OfficeForm className={styles.form} onSubmit={saveUnit}>
           {unitModalMode === 'create' && (
             <Field label="Loại cơ sở Hội">
               <select
-                value={formType}
+                name="unitType" required value={formType}
                 onChange={(e) => setFormType(e.target.value as 'branch' | 'clb' | 'doi' | 'nhom')}
               >
                 <option value="branch">Chi hội</option>
@@ -775,7 +786,7 @@ export function OrganizationPanel({
           {formType === 'branch' ? (
             <div className={styles.formGrid}>
               <Field label="Khóa Chi hội (2 chữ số)">
-                <select value={cohort} onChange={(e) => setCohort(Number(e.target.value))}>
+                <select name="cohort" required value={cohort} onChange={(e) => setCohort(Number(e.target.value))}>
                   {COHORT_OPTIONS.map((c) => (
                     <option key={c} value={c}>
                       Khóa {c}
@@ -785,7 +796,7 @@ export function OrganizationPanel({
               </Field>
               <Field label="Khoa">
                 <select
-                  value={facultyCode}
+                  name="faculty" required value={facultyCode}
                   onChange={(e) => setFacultyCode(e.target.value as BranchFacultyShort)}
                 >
                   {FACULTIES.map((f) => (
@@ -800,7 +811,7 @@ export function OrganizationPanel({
             <>
               <Field label="Tên CLB / Đội / Nhóm">
                 <input
-                  value={clubName}
+                  name="clubName" value={clubName}
                   onChange={(e) => setClubName(e.target.value)}
                   placeholder="Ví dụ: Câu lạc bộ Truyền thông EIU"
                   required
@@ -809,7 +820,7 @@ export function OrganizationPanel({
               <div className={styles.formGrid}>
                 <Field label="Mã viết tắt">
                   <input
-                    value={clubCode}
+                    name="clubCode" value={clubCode}
                     onChange={(e) => setClubCode(e.target.value)}
                     placeholder="Ví dụ: MEDIA"
                     required
@@ -838,18 +849,20 @@ export function OrganizationPanel({
                 {formType === 'branch' ? `Chi hội ${generatedBranch.code}` : clubName || '—'}
               </div>
               <div>
-                <strong>Tên đăng nhập tự động:</strong>{' '}
-                <code className={styles.codeText}>{previewUsername}</code>
+                <strong>Mã cơ sở tự sinh:</strong>{' '}
+                <code className={styles.codeText}>{formType === 'branch' ? generatedBranch.code : clubCode || '—'}</code>
+              </div>
+              <div><strong>Tên đăng nhập tự động:</strong>{' '}<code className={styles.codeText}>{previewUsername}</code>
               </div>
             </div>
           )}
 
           <Field label={unitModalMode === 'create' ? 'Mật khẩu khởi tạo (tối thiểu 8 ký tự)' : 'Đặt mật khẩu mới (để trống nếu giữ nguyên)'}>
             <input
-              type="password"
+              type="password" name="password"
               value={unitPassword}
               onChange={(e) => setUnitPassword(e.target.value)}
-              minLength={unitModalMode === 'create' ? 8 : undefined}
+              minLength={8}
               required={unitModalMode === 'create'}
               placeholder="••••••••"
             />
@@ -876,7 +889,7 @@ export function OrganizationPanel({
               Đóng
             </button>
           </div>
-        </form>
+        </OfficeForm>
       </Modal>
 
       {/* Modal Thêm / Sửa nhân sự (link thẳng Member) */}
@@ -888,20 +901,32 @@ export function OrganizationPanel({
           setEditingMemberId(null);
         }}
       >
-        <form className={styles.form} onSubmit={saveRosterMember} key={editingMemberId || 'new'}>
+        <OfficeForm className={styles.form} onSubmit={saveRosterMember} key={editingMemberId || 'new'}
+          check={() => !identityConflict}
+          onChange={(event) => {
+            const fields = new FormData(event.currentTarget);
+            const email = textField(fields, 'email').toLowerCase();
+            const studentId = textField(fields, 'studentId');
+            const byEmail = email && state.members.find((member) => member.email.toLowerCase() === email);
+            const byStudent = studentId && state.members.find((member) => member.studentId === studentId);
+            setIdentityConflict(Boolean(byEmail && byStudent && byEmail.id !== byStudent.id));
+          }}>
+
           <div className={styles.formGrid}>
             <Field label="Họ và tên">
               <input name="name" defaultValue={editingMember?.name} required />
             </Field>
-            <Field label="MSSV">
-              <input name="studentId" defaultValue={editingMember?.studentId} required />
+            <Field label="MSSV" support={identityConflict && <small className={styles.fieldError} id="roster-student-error" role="alert">MSSV và email thuộc hai hồ sơ khác nhau.</small>}>
+              <input name="studentId" aria-invalid={identityConflict || undefined} aria-describedby={identityConflict ? 'roster-student-error' : undefined} defaultValue={editingMember?.studentId} required />
             </Field>
           </div>
           <div className={styles.formGrid}>
-            <Field label="Email EIU (@eiu.edu.vn)">
+            <Field label="Email EIU (@eiu.edu.vn)" support={identityConflict && <small className={styles.fieldError} id="roster-email-error">Email và MSSV thuộc hai hồ sơ khác nhau.</small>}>
               <input
                 name="email"
                 type="email"
+                aria-invalid={identityConflict || undefined}
+                aria-describedby={identityConflict ? 'roster-email-error' : undefined}
                 defaultValue={editingMember?.email}
                 placeholder="ten.sinhvien@eiu.edu.vn"
                 required
@@ -945,7 +970,7 @@ export function OrganizationPanel({
               Hủy
             </button>
           </div>
-        </form>
+        </OfficeForm>
       </Modal>
 
       {/* Modal Gửi thông báo Broadcast WYSIWYG */}
@@ -955,11 +980,14 @@ export function OrganizationPanel({
         title="Gửi thông báo tới Cơ sở Hội"
         onClose={closeBroadcast}
       >
-        <form className={styles.form} onSubmit={sendBroadcast}>
+        <OfficeForm className={styles.form} onSubmit={sendBroadcast} check={() => {
+          setBroadcastChecked(true);
+          return Boolean(broadcastText && broadcastTargets.length);
+        }}>
           <input type="hidden" value={bcEditorMode === 'advanced' ? bcHtml : blocksToHtml(bcBlocks)} />
-          <Field label="Phạm vi đơn vị nhận">
+          <Field label="Phạm vi đơn vị nhận" support={invalidBroadcastTargets && <small className={styles.fieldError} role="alert" id="broadcast-target-error">Điều chỉnh phạm vi để có ít nhất một cơ sở Hội nhận thông báo.</small>}>
             <select
-              value={bcMode}
+              required aria-invalid={invalidBroadcastTargets || undefined} aria-describedby={invalidBroadcastTargets ? 'broadcast-target-error' : undefined} value={bcMode}
               onChange={(e) => setBcMode(e.target.value as BroadcastAudienceMode)}
             >
               <option value="all_branches">Tất cả Chi hội</option>
@@ -1073,8 +1101,9 @@ export function OrganizationPanel({
             </Field>
           </div>
 
-          <div className={styles.field}>
-            <span>Nội dung thông báo</span>
+          <div className={`${styles.field} ${invalidBroadcastContent ? styles.fieldGroupError : ''}`} role="group"
+            aria-labelledby="broadcast-content-label" aria-describedby={invalidBroadcastContent ? 'broadcast-content-error' : undefined}>
+            <span id="broadcast-content-label">Nội dung thông báo<RequiredMark /></span>
             <WysiwygModuleEditor
               blocks={bcBlocks}
               onBlocksChange={setBcBlocks}
@@ -1084,6 +1113,7 @@ export function OrganizationPanel({
               onModeChange={setBcEditorMode}
               onUploadingChange={setBcUploading}
             />
+            {invalidBroadcastContent && <small className={styles.fieldError} role="alert" id="broadcast-content-error">Nhập nội dung thông báo.</small>}
           </div>
 
           <div className={styles.dialogActions}>
@@ -1094,7 +1124,7 @@ export function OrganizationPanel({
               Hủy
             </button>
           </div>
-        </form>
+        </OfficeForm>
       </Modal>
     </div>
   );

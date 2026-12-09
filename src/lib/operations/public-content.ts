@@ -147,7 +147,7 @@ export function publicDocuments(state: OperationsState): OfficialDocumentItem[] 
           documentNumber: item.number || 'Văn bản mẫu',
           docType: item.docType || 'KHÁC',
           signedDate: dayLabel(item.date),
-          effectiveDate: dayLabel(item.effectiveDate || item.date),
+          effectiveDate: item.effectiveDate ? dayLabel(item.effectiveDate) : 'Chưa xác định',
           field: item.docField || 'Khác',
           status: 'Còn hiệu lực',
           signerName: item.signerName || '',

@@ -21,8 +21,8 @@ Tệp chọn từ máy lưu dưới dạng Blob trong IndexedDB của bản mẫ
 | Hồ sơ | Khen thưởng, SV5T cá nhân hoặc tập thể, đề nghị GCN. Liên kết hội viên, cơ sở hoặc sự kiện tương ứng. Ghi bước hiện tại, minh chứng, quyết định và lịch sử. |
 | GCN đã cấp | Bản ghi tại thời điểm ban hành. Lưu định danh hội viên, mã GCN, số thứ tự, tên, MSSV, quyết định và số ngày tình nguyện đã công nhận. GCN mẫu đã cấp được bổ sung bản ghi theo mã đang tra cứu. |
 | Yêu cầu | Tài khoản gửi, loại nghiệp vụ, phạm vi nhận, trạng thái, nội dung và lịch sử. Phiếu mượn kèm mã tài sản hoặc tên tài sản ngoài danh mục và khoảng ngày. Phiếu phòng lưu mã phòng, ngày giờ bắt đầu, kết thúc và số người dự kiến. Phiếu cũ có thể lưu ngày và buổi. Phiếu xin ý kiến lưu mảng, danh sách người có quyền lúc trình, người xử lý và trạng thái chờ Chủ tịch. Đề nghị hội viên kèm người và đơn vị. |
-| Tài sản | Mã duy nhất, tên và số lượng. Trạng thái đang mượn được tính từ các phiếu bàn giao và trả. |
-| Lịch và việc | Tài khoản phụ trách, ngày hoặc giờ, hạn và trạng thái. Tổng quan kết hợp lịch và việc theo tài khoản. Đầu việc và mỗi lượt phản hồi lưu ghi chú cùng danh sách tệp. |
+| Tài sản | Mã duy nhất, tên và số lượng nguyên không âm. Trạng thái đang mượn được tính từ các phiếu bàn giao và trả. |
+| Lịch và việc | Tài khoản phụ trách, ngày hoặc giờ, hạn và trạng thái. Tổng quan kết hợp lịch và việc theo tài khoản. Đầu việc cá nhân có thể chưa có hạn. Đầu việc và mỗi lượt phản hồi lưu ghi chú cùng danh sách tệp. |
 | Tham gia và điểm danh | Quan hệ hội viên với sự kiện có trạng thái đã đăng ký, chờ hoặc có mặt. Phiên QR gắn sự kiện và thời điểm hết hạn. |
 | Đợt tuyển, đơn ứng tuyển và báo cáo | Mỗi bản ghi thuộc một cơ sở. Hồ sơ ứng tuyển có thể chuyển thành yêu cầu thêm thành viên. |
 | Lượt thi | Định danh hội viên và cuộc thi, thứ tự câu hỏi, câu trả lời, thời điểm bắt đầu, hạn nộp và thời điểm nộp. Lưu điểm tự luận theo câu và kết quả cuối sau khi chấm. |

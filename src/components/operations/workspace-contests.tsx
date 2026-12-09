@@ -10,7 +10,7 @@ import { contentStatusLabel, dayLabel } from '@/lib/operations/model';
 import type { Account, OperationsState } from '@/lib/operations/model';
 import { publicCatalog, publicContests } from '@/lib/operations/public-content';
 import { transitionContent } from '@/lib/operations/workflows';
-import { Empty, Field, Modal, Section, Status, styles, useChange } from './ui';
+import { OfficeForm, Empty, Field, Modal, Section, Status, styles, useChange } from './ui';
 import { ContentDetail } from './workspace-review';
 import { PublicationControls, PublicationHistory } from './workspace-publication';
 
@@ -77,7 +77,7 @@ export function ContestsManagerPanel({
               <summary className="cursor-pointer font-semibold">
                 {contest.title} · {state.members.find((row) => row.id === attempt.memberId)?.name || 'Hội viên'}
               </summary>
-              <form className={styles.form} onSubmit={(event) => {
+              <OfficeForm className={styles.form} onSubmit={(event) => {
                 event.preventDefault();
                 const formData = new FormData(event.currentTarget);
                 const scores = Object.fromEntries(questions.map(({ id }) => [id, Number(formData.get(id))]));
@@ -92,7 +92,7 @@ export function ContestsManagerPanel({
                   </div>
                 ))}
                 <button className={styles.primary}>Lưu điểm tự luận</button>
-              </form>
+              </OfficeForm>
             </details>
           ))}
         </Section>

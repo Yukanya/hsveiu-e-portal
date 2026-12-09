@@ -14,7 +14,7 @@ import {
 import type { Account, OperationsState, Task } from '@/lib/operations/model';
 import { changeOperations } from '@/lib/operations/store';
 import { canApprove, createHistory, handlesTicket } from '@/lib/operations/workflows';
-import {
+import { OfficeForm, ResponseFields,
   AttachmentField,
   DetailHeader,
   Empty,
@@ -40,7 +40,7 @@ export function TasksPanel({ account, state, initialId }: { account: Account; st
 
   const tickets = state.tickets.filter((item) => !item.confirmedAt && item.kind !== 'consultation'
     && !isFacilityTicket(item.kind) && handlesTicket(account, item));
-  const ownTasks = state.tasks.filter((task) => task.owner === account.id).sort((a, b) => a.due.localeCompare(b.due));
+  const ownTasks = state.tasks.filter((task) => task.owner === account.id).sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999'));
   const incomingContent = state.content.filter(
     (item) => item.status === 'review' && canApprove(account, CONTENT_AREA[item.kind], state)
   );
@@ -79,10 +79,10 @@ export function TasksPanel({ account, state, initialId }: { account: Account; st
   }
 
   for (const task of ownTasks) {
-    const overdue = !task.done && task.due < today;
+    const overdue = Boolean(!task.done && task.due && task.due < today);
     columns[task.done ? 2 : 1].cards.push(
       <WorkCard key={task.id} title={task.title} onOpen={() => setDetailId(task.id)}
-        meta={`Việc cá nhân · Hạn ${dayLabel(task.due)}`} note={task.description}
+        meta={task.due ? `Việc cá nhân · Hạn ${dayLabel(task.due)}` : 'Việc cá nhân · Chưa đặt hạn'} note={task.description}
         badge={overdue ? 'Quá hạn' : undefined} overdue={overdue} />
     );
   }
@@ -93,8 +93,8 @@ export function TasksPanel({ account, state, initialId }: { account: Account; st
     setSaving(true);
     const ok = await run(async () => {
       const title = textField(data, 'title');
-      const due = textField(data, 'due');
-      if (!title || !due) throw new Error('Nhập tên và hạn xử lý.');
+      const due = textField(data, 'due') || undefined;
+      if (!title) throw new Error('Nhập tên đầu việc.');
       const attachments = await readAttachments(data);
       const next: Task = {
         id: crypto.randomUUID(),
@@ -135,17 +135,17 @@ export function TasksPanel({ account, state, initialId }: { account: Account; st
       </div>
 
       <Modal open={formOpen} title="Thêm đầu việc cho bản thân" onClose={() => setFormOpen(false)}>
-        <form className={styles.form} onSubmit={submitSelfTask}>
+        <OfficeForm className={styles.form} onSubmit={submitSelfTask}>
           <Field label="Tên đầu việc"><input name="title" required maxLength={160} /></Field>
           <Field label="Mô tả chi tiết"><textarea name="description" rows={5} /></Field>
-          <Field label="Hạn xử lý"><input name="due" type="date" defaultValue={today} required /></Field>
+          <Field label="Hạn xử lý"><input name="due" type="date" /></Field>
           <AttachmentField />
           <div className={styles.dialogActions}>
             <button className={styles.primary} disabled={saving}>Lưu đầu việc</button>
             <button type="button" className={styles.secondary} data-tone="danger" data-dismiss-dialog>Hủy</button>
           </div>
           {feedback}
-        </form>
+        </OfficeForm>
       </Modal>
 
       <Modal open={Boolean(detailTask || detailTicket || detailContent)} wide
@@ -193,7 +193,7 @@ function PersonalTaskDetail({ account, task, close }: { account: Account; task: 
     <div className={`${styles.detail} ${styles.stack}`}>
       <DetailHeader title={task.title} status={task.done ? 'done' : 'working'} />
       {task.description && <p className={styles.longNote}>{task.description}</p>}
-      <p className={styles.hint}>Hạn xử lý · {dayLabel(task.due)}</p>
+      <p className={styles.hint}>Hạn xử lý · {task.due ? dayLabel(task.due) : 'Chưa đặt hạn'}</p>
       <FileLinks files={task.attachments} />
       <div className={styles.dialogActions}>
         <button type="button" className={styles.primary} onClick={() => {
@@ -206,14 +206,13 @@ function PersonalTaskDetail({ account, task, close }: { account: Account; task: 
         </button>
         {task.done && <button type="button" className={styles.secondary} data-tone="danger" onClick={() => setConfirmDelete(true)}>Xóa</button>}
       </div>
-      {adding && <form className={styles.form} onSubmit={addInformation}>
-        <Field label="Nội dung bổ sung"><textarea name="note" rows={5} /></Field>
-        <AttachmentField />
+      {adding && <OfficeForm className={styles.form} onSubmit={addInformation}>
+        <ResponseFields />
         <div className={styles.dialogActions}>
           <button className={styles.primary} disabled={saving}>Lưu thông tin</button>
           <button className={styles.secondary} data-tone="danger" type="button" onClick={() => setAdding(false)}>Hủy</button>
         </div>
-      </form>}
+      </OfficeForm>}
       {confirmDelete && <div className={styles.form}>
         <p>Xóa đầu việc “{task.title}” cùng nội dung và tệp bổ sung?</p>
         <div className={styles.dialogActions}>

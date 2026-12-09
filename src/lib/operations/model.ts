@@ -313,7 +313,7 @@ export interface Task {
   description?: string;
   attachments?: Attachment[];
   history?: HistoryEntry[];
-  due: string;
+  due?: string;
   done: boolean;
   status?: 'incoming' | 'working' | 'done';
   confirmedAt?: string;

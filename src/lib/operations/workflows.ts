@@ -1,3 +1,4 @@
+import { FieldErrors } from '@/lib/operations/field-errors';
 import { contestConfigError } from '@/lib/operations/contests';
 import { certificateSnapshot, confirmedVolunteerDays } from '@/lib/operations/certificates';
 import {
@@ -115,6 +116,7 @@ export function transitionContent(
     throw new Error('Trạng thái đã thay đổi hoặc tài khoản chưa có quyền xử lý.');
   }
   const advancing = ['Trình duyệt', 'Phê duyệt', 'Công bố'].includes(action);
+  if (advancing && item.kind === 'news' && !item.date) throw new Error('Chọn ngày dự kiến đăng trước khi gửi duyệt.');
   if (advancing && item.kind === 'contest') {
     const error = contestConfigError(item);
     if (error) throw new Error(error);
@@ -368,47 +370,56 @@ export function roomBookingsOverlap(first: Ticket, second: Ticket) {
 
 export function validateFacilityTicket(state: OperationsState, ticket: Ticket, creating = true) {
   if (ticket.kind === 'room') {
-    if (!ticket.room || !Object.hasOwn(MEETING_ROOMS, ticket.room)) throw new Error('Chọn phòng sử dụng.');
+    if (!ticket.room || !Object.hasOwn(MEETING_ROOMS, ticket.room)) throw new FieldErrors({ room: 'Chọn phòng sử dụng.' });
     if (creating || ticket.roomStart || ticket.roomEnd) {
       const { roomStart, roomEnd } = ticket;
       if (!isRoomTime(roomStart) || !isRoomTime(roomEnd) || roomEnd <= roomStart) {
-        throw new Error('Chọn ngày giờ kết thúc sau ngày giờ bắt đầu.');
+        throw new FieldErrors({ roomEnd: 'Chọn ngày giờ kết thúc sau ngày giờ bắt đầu.' });
       }
-      if (creating && Date.parse(`${roomStart}:00+07:00`) < Math.floor(Date.now() / 60_000) * 60_000) throw new Error('Chọn thời gian bắt đầu từ hiện tại trở đi.');
+      if (creating && Date.parse(`${roomStart}:00+07:00`) < Math.floor(Date.now() / 60_000) * 60_000) throw new FieldErrors({ roomStart: 'Chọn thời gian bắt đầu từ hiện tại trở đi.' });
     } else if (!isCalendarDate(ticket.date) || !ticket.roomSession || !ROOM_SESSIONS.includes(ticket.roomSession)) {
       throw new Error('Kiểm tra ngày sử dụng và buổi ghi trên phiếu.');
     }
     if (ticket.attendees !== undefined && (!Number.isInteger(ticket.attendees) || ticket.attendees < 1)) {
-      throw new Error('Nhập số người dự kiến hợp lệ.');
+      throw new FieldErrors({ attendees: 'Nhập số người dự kiến hợp lệ.' });
     }
     return;
   }
 
   const requestedQuantity = ticket.quantity ?? (creating ? 0 : 1);
   if (!isCalendarDate(ticket.date) || !isCalendarDate(ticket.end) || ticket.end < ticket.date || (creating && ticket.date < localDay())) {
-    throw new Error('Chọn ngày mượn và ngày trả hợp lệ.');
+    throw new FieldErrors({ end: 'Chọn ngày mượn và ngày trả hợp lệ.' });
   }
-  if (!Number.isInteger(requestedQuantity) || requestedQuantity < 1) throw new Error('Nhập số lượng mượn hợp lệ.');
+  if (!Number.isInteger(requestedQuantity) || requestedQuantity < 1) throw new FieldErrors({ quantity: 'Nhập số lượng mượn hợp lệ.' });
   if (!ticket.assetId && ticket.otherAssetName?.trim()) {
     const name = ticket.otherAssetName.trim().toLocaleLowerCase('vi');
     if (state.assets.some((asset) => [asset.code, asset.name].some((value) => value.trim().toLocaleLowerCase('vi') === name))) {
-      throw new Error('Tài sản này có trong danh mục. Hãy chọn tài sản theo tên hoặc mã.');
+      throw new FieldErrors({ otherAssetName: 'Tài sản này có trong danh mục. Hãy chọn tài sản theo tên hoặc mã.' });
     }
     return;
   }
+  const available = availableLoanQuantity(state, ticket);
+  if (available === undefined) throw new FieldErrors({ asset: 'Chọn tài sản trong danh mục hoặc nhập tên tài sản khác.' });
+  if (requestedQuantity > available) throw new FieldErrors({
+    quantity: 'Tài sản đã được đặt hết hoặc không đủ số lượng trong khoảng thời gian này.',
+  });
+}
+
+export function availableLoanQuantity(state: OperationsState, ticket: Pick<Ticket, 'assetId' | 'date' | 'end'> & { id?: string }) {
   const asset = state.assets.find((item) => item.id === ticket.assetId);
-  if (!asset) throw new Error('Chọn tài sản trong danh mục hoặc nhập tên tài sản khác.');
+  const { date, end } = ticket;
+  if (!asset || !isCalendarDate(date) || !isCalendarDate(end) || end < date) return;
   const changes = new Map<number, number>();
   const day = (value: string) => Date.parse(`${value}T00:00:00Z`);
   const bump = (date: number, delta: number) => changes.set(date, (changes.get(date) ?? 0) + delta);
   for (const other of state.tickets) {
     if (other.id === ticket.id || other.kind !== 'loan' || other.assetId !== asset.id ||
       !['approved', 'borrowed'].includes(other.status) || !other.date || !other.end ||
-      other.date > ticket.end || other.end < ticket.date) continue;
-    const start = other.date > ticket.date ? other.date : ticket.date;
-    const end = other.end < ticket.end ? other.end : ticket.end;
+      other.date > end || other.end < date) continue;
+    const start = other.date > date ? other.date : date;
+    const last = other.end < end ? other.end : end;
     bump(day(start), other.quantity ?? 1);
-    bump(day(end) + 86_400_000, -(other.quantity ?? 1));
+    bump(day(last) + 86_400_000, -(other.quantity ?? 1));
   }
   let concurrent = 0;
   let peak = 0;
@@ -416,8 +427,7 @@ export function validateFacilityTicket(state: OperationsState, ticket: Ticket, c
     concurrent += changes.get(date) ?? 0;
     peak = Math.max(peak, concurrent);
   }
-  if (peak + requestedQuantity > (asset.quantity ?? 1))
-    throw new Error('Tài sản đã được đặt hết hoặc không đủ số lượng trong khoảng thời gian này.');
+  return Math.max(0, (asset.quantity ?? 1) - peak);
 }
 
 export function canAddTicketInformation(account: Account, ticket: Ticket) {
@@ -750,7 +760,7 @@ export function notificationsForAccount(state: OperationsState, account: Account
   }
 
   for (const task of state.tasks) {
-    if (task.owner === account.id && !task.done && task.due < today) {
+    if (task.owner === account.id && !task.done && task.due && task.due < today) {
       push({
         id: `critical:task:${task.id}:${task.due}`,
         category: 'queue',
@@ -1003,7 +1013,7 @@ export function chairProgressItems(
     const isDone = task.done || Boolean(task.confirmedAt);
     const statusTag: ChairProgressItem['statusTag'] = isDone
       ? 'Hoàn tất'
-      : task.due < today
+      : task.due && task.due < today
         ? 'Quá hạn'
         : 'Đang xử lý';
     items.push({

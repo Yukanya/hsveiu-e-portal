@@ -285,10 +285,10 @@ function Overview({
   const [filter, setFilter] = useState<QueueFilter>('all');
   const today = localDay();
   const approvals = approvalItems(account, state);
-  const openTasks = state.tasks
-    .filter((task) => task.owner === account.id && !task.done)
+  const due = state.tasks
+    .flatMap((task) => task.owner === account.id && !task.done && task.due && task.due <= localDay(3)
+      ? [{ ...task, due: task.due }] : [])
     .sort((a, b) => a.due.localeCompare(b.due));
-  const due = openTasks.filter((task) => task.due <= localDay(3));
   const tickets = state.tickets.filter(
     (item) =>
       !item.confirmedAt && item.kind !== 'consultation' &&

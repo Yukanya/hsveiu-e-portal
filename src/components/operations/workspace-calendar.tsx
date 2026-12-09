@@ -1,11 +1,13 @@
 'use client';
 
+import { FieldErrors } from '@/lib/operations/field-errors';
+
 import { useState, type FormEvent } from 'react';
 import { CalendarPlus, ChevronLeft, ChevronRight, Trash2 } from 'lucide-react';
 import { dayLabel, localDay } from '@/lib/operations/model';
 import type { Account, OperationsState } from '@/lib/operations/model';
 import { handlesTicket } from '@/lib/operations/workflows';
-import { Empty, Field, Modal, styles, textField, useChange } from './ui';
+import { OfficeForm, Empty, Field, Modal, styles, textField, useChange } from './ui';
 
 export type CalendarCategory = 'event' | 'meeting' | 'deadline' | 'personal';
 
@@ -79,8 +81,7 @@ export function buildCalendarItems(account: Account, state: OperationsState): Ca
     }));
 
   const taskDeadlines: CalendarItem[] = state.tasks
-    .filter((task) => task.owner === account.id && !task.done)
-    .map((task) => ({
+    .flatMap((task) => task.due && task.owner === account.id && !task.done ? [{
       id: `task-${task.id}`,
       title: task.title,
       date: task.due,
@@ -88,7 +89,7 @@ export function buildCalendarItems(account: Account, state: OperationsState): Ca
       category: 'deadline',
       location: 'Việc của tôi',
       notes: task.description,
-    }));
+    }] : []);
 
   const ticketDeadlines: CalendarItem[] = state.tickets
     .filter(
@@ -186,7 +187,7 @@ export function WorkCalendar({ account, state }: { account: Account; state: Oper
     void edit((current) => {
       if (!title) throw new Error('Nhập tên sự kiện.');
       if (!startRaw) throw new Error('Chọn thời gian bắt đầu.');
-      if (endRaw && endRaw < startRaw) throw new Error('Thời gian kết thúc phải từ thời gian bắt đầu trở đi.');
+      if (endRaw && endRaw <= startRaw) throw new FieldErrors({ endDate: 'Thời gian kết thúc phải sau thời gian bắt đầu.' });
       return {
         ...current,
         appointments: [
@@ -205,7 +206,7 @@ export function WorkCalendar({ account, state }: { account: Account; state: Oper
           },
         ],
       };
-    }, 'Đã thêm vào lịch công tác.').then((saved) => {
+    }, 'Đã thêm vào lịch công tác.', form).then((saved) => {
       if (saved) setDraftSlot(null);
     });
   }
@@ -493,7 +494,7 @@ export function WorkCalendar({ account, state }: { account: Account; state: Oper
         onClose={() => setDraftSlot(null)}
       >
         {draftSlot && (
-          <form className={styles.form} onSubmit={saveEvent} key={`${draftSlot.date}-${draftSlot.time || 'all'}`}>
+          <OfficeForm className={styles.form} onSubmit={saveEvent} key={`${draftSlot.date}-${draftSlot.time || 'all'}`}>
             <Field label="Tên sự kiện">
               <input name="title" placeholder="Ví dụ: Họp chuẩn bị chương trình" required />
             </Field>
@@ -531,13 +532,11 @@ export function WorkCalendar({ account, state }: { account: Account; state: Oper
                   name="endDate"
                   type={allDayDraft ? 'date' : 'datetime-local'}
                   defaultValue={
-                    allDayDraft
-                      ? draftSlot.date
-                      : `${draftSlot.date}T${
-                          draftSlot.time
-                            ? `${String(Math.min(22, Number(draftSlot.time.slice(0, 2)) + 1)).padStart(2, '0')}:${draftSlot.time.slice(3, 5)}`
-                            : '10:30'
-                        }`
+                    allDayDraft || Number(draftSlot.time?.slice(0, 2)) === 23
+                      ? ''
+                      : `${draftSlot.date}T${draftSlot.time
+                        ? `${String(Number(draftSlot.time.slice(0, 2)) + 1).padStart(2, '0')}:${draftSlot.time.slice(3, 5)}`
+                        : '10:30'}`
                   }
                 />
               </Field>
@@ -562,7 +561,7 @@ export function WorkCalendar({ account, state }: { account: Account; state: Oper
                 Hủy
               </button>
             </div>
-          </form>
+          </OfficeForm>
         )}
       </Modal>
 

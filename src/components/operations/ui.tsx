@@ -1,7 +1,7 @@
 'use client';
 
-import type { FormEvent, ReactNode } from 'react';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import type { ComponentProps, FormEvent, ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -14,9 +14,19 @@ import {
 import { attachmentList, dayLabel, STATUS_LABELS } from '@/lib/operations/model';
 import type { Attachment, HistoryEntry, OperationsState } from '@/lib/operations/model';
 import { PREVIEW_PASSWORD } from '@/lib/operations/fixtures';
-import { changeOperations, previewEnabled, signInMember, signInOffice, useOperations } from '@/lib/operations/store';
+import {
+  changeOperations,
+  previewEnabled,
+  requestMemberPasswordReset,
+  resetMemberPassword,
+  signInMember,
+  signInOffice,
+  useOperations,
+} from '@/lib/operations/store';
 import { UploadLink } from '@/components/shared/operation-upload';
 import { MAX_UPLOAD_BYTES, MAX_UPLOAD_MB, storeUploads } from '@/lib/operations/uploads';
+import { FieldErrors } from '@/lib/operations/field-errors';
+import { isFormControl, reportFieldErrors, RESPONSE_REQUIRED_MESSAGE, validateRequiredText, validationMessage } from './form-validation';
 import styles from './operations.module.css';
 
 export { styles };
@@ -26,7 +36,7 @@ export const textField = (data: FormData, key: string) => String(data.get(key) |
 export function useChange() {
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
-  function run(work: () => void | Promise<void>, success = 'Đã lưu thay đổi.') {
+  function run(work: () => void | Promise<void>, success = 'Đã lưu thay đổi.', form?: HTMLFormElement) {
     setMessage('');
     setError('');
     return Promise.resolve()
@@ -36,14 +46,15 @@ export function useChange() {
         return true;
       })
       .catch((cause: unknown) => {
+        if (form && cause instanceof FieldErrors && reportFieldErrors(form, cause.fields)) return false;
         setError(cause instanceof Error ? cause.message : 'Thao tác chưa hoàn tất. Vui lòng thử lại.');
         return false;
       });
   }
-  function edit(change: (state: OperationsState) => OperationsState, success?: string) {
+  function edit(change: (state: OperationsState) => OperationsState, success?: string, form?: HTMLFormElement) {
     return run(() => {
       changeOperations(change);
-    }, success);
+    }, success, form);
   }
   const feedback = <Feedback message={message} error={error} />;
   return { run, edit, feedback };
@@ -66,14 +77,93 @@ export function Feedback({ message, error }: { message?: string; error?: string 
   );
 }
 
-export function Field({ label, children, support }: { label: string; children: ReactNode; support?: ReactNode }) {
-  const field = (
-    <label className={styles.field}>
-      <span>{label}</span>
-      {children}
-    </label>
+export function OfficeForm({ onSubmit, check, ...props }: ComponentProps<'form'> & { check?: () => boolean }) {
+  return <form {...props} noValidate data-office-form onSubmit={(event) => {
+    const groupsValid = check?.() ?? true;
+    const fieldsValid = validateRequiredText(event.currentTarget);
+    if (!groupsValid || !fieldsValid) event.preventDefault();
+    else onSubmit?.(event);
+  }} />;
+}
+
+export function RequiredMark() {
+  return <span aria-hidden="true" className={styles.requiredMark} />;
+}
+
+export function ResponseFields() {
+  const errorId = useId();
+  const [invalid, setInvalid] = useState(false);
+  return (
+    <fieldset data-response-required className={`${styles.field} ${invalid ? styles.fieldGroupError : ''}`}
+      aria-describedby={errorId}
+      onChange={() => setInvalid(false)}
+      onInvalid={(event) => {
+        if (!(event.target instanceof HTMLTextAreaElement) || event.target.validationMessage !== RESPONSE_REQUIRED_MESSAGE) return;
+        event.preventDefault();
+        setInvalid(true);
+        if (!event.target.form?.querySelector('input:invalid, select:invalid')) event.target.focus();
+      }}>
+      <legend>Nội dung bổ sung hoặc tệp đính kèm<RequiredMark /></legend>
+      {!invalid && <p id={errorId} className={styles.hint}>{RESPONSE_REQUIRED_MESSAGE}</p>}
+      <Field label="Nội dung bổ sung"><textarea name="note" rows={5} data-response-note aria-invalid={invalid || undefined} aria-describedby={errorId} /></Field>
+      <AttachmentField />
+      {invalid && <p id={errorId} className={styles.fieldError} role="alert">{RESPONSE_REQUIRED_MESSAGE}</p>}
+    </fieldset>
   );
-  return support === undefined ? field : <div className={styles.fieldDetails}>{field}{support}</div>;
+}
+
+export function Field({ label, children, support, instruction, required = false }: {
+  label: string;
+  children: ReactNode;
+  support?: ReactNode;
+  instruction?: ReactNode;
+  required?: boolean;
+}) {
+  const errorId = useId();
+  const [error, setError] = useState('');
+  const invalidControl = useRef<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>(null);
+
+  function clearError() {
+    const input = invalidControl.current;
+    if (input) {
+      const remaining = (input.getAttribute('aria-describedby') ?? '').split(/\s+/).filter((id) => id && id !== errorId);
+      if (remaining.length) input.setAttribute('aria-describedby', remaining.join(' '));
+      else input.removeAttribute('aria-describedby');
+      if (input.dataset.officeInvalid === 'true') input.removeAttribute('aria-invalid');
+      delete input.dataset.officeInvalid;
+      invalidControl.current = null;
+      setError('');
+    }
+  }
+
+  return (
+    <div className={styles.fieldDetails}>
+      <label className={styles.field} data-required={required || undefined}
+        onInvalid={(event) => {
+          const field = event.target;
+          if (!isFormControl(field) || !field.form?.hasAttribute('data-office-form')) return;
+          if (field.hasAttribute('data-response-note') && field.validationMessage === RESPONSE_REQUIRED_MESSAGE) return;
+          event.preventDefault();
+          invalidControl.current = field;
+          const refs = new Set((field.getAttribute('aria-describedby') ?? '').split(/\s+/).filter(Boolean));
+          refs.add(errorId);
+          field.setAttribute('aria-describedby', [...refs].join(' '));
+          if (!field.hasAttribute('aria-invalid')) field.dataset.officeInvalid = 'true';
+          field.setAttribute('aria-invalid', 'true');
+          setError(validationMessage(field));
+          if (Array.from(field.form.elements).find((control) => isFormControl(control) && control.willValidate && !control.validity.valid) === field) {
+            field.focus();
+          }
+        }}
+        onChange={clearError}>
+        <span>{label}<span className={styles.fieldRequired}><RequiredMark /></span></span>
+        {instruction}
+        {children}
+      </label>
+      {error && <small id={errorId} className={styles.fieldError} role="alert">{error}</small>}
+      {support}
+    </div>
+  );
 }
 
 export function Section({
@@ -192,7 +282,13 @@ export function AttachmentField({ name = 'attachments', label = 'Tệp đính k�
     <Field label={label} support={<small className={styles.hint}>PDF, DOCX, JPG, PNG hoặc WebP. Tối đa {MAX_UPLOAD_MB} MB mỗi tệp.</small>}>
       <span className={styles.uploadControl}>
         <input name={name} type="file" aria-label={label} accept={ATTACHMENT_TYPES} required={required} multiple
-          onChange={(event) => setFiles(Array.from(event.currentTarget.files ?? [], (file) => file.name))} />
+          onChange={(event) => {
+            const selected = Array.from(event.currentTarget.files ?? []);
+            setFiles(selected.map((file) => file.name));
+            if (event.currentTarget.form?.hasAttribute('data-office-form')) {
+              event.currentTarget.setCustomValidity(selected.map(attachmentError).find(Boolean) ?? '');
+            }
+          }} />
         <span className={styles.uploadButton} aria-hidden="true">Chọn tệp</span>
         <span className={styles.uploadNames} aria-hidden="true">{files.length ? files.join(', ') : 'Chưa chọn tệp'}</span>
       </span>
@@ -209,14 +305,18 @@ const ATTACHMENT_MIME: Record<string, string> = {
   webp: 'image/webp',
 };
 
+function attachmentError(file: File) {
+  const extension = file.name.split('.').at(-1)?.toLowerCase() ?? '';
+  if (!file.size) return `“${file.name}” trống.`;
+  if (!file.name.includes('.') || !Object.hasOwn(ATTACHMENT_MIME, extension)) return `“${file.name}” cần ở định dạng PDF, DOCX, JPG, PNG hoặc WebP.`;
+  if (file.size > MAX_UPLOAD_BYTES) return `“${file.name}” vượt quá ${MAX_UPLOAD_MB} MB.`;
+}
+
 async function saveAttachments(files: File[]): Promise<{ name: string; url: string }[]> {
   const blobs = files.map((file) => {
     const extension = file.name.split('.').at(-1)?.toLowerCase() ?? '';
-    if (!file.size) throw new Error(`“${file.name}” trống.`);
-    if (!file.name.includes('.') || !Object.hasOwn(ATTACHMENT_MIME, extension)) {
-      throw new Error(`“${file.name}” cần ở định dạng PDF, DOCX, JPG, PNG hoặc WebP.`);
-    }
-    if (file.size > MAX_UPLOAD_BYTES) throw new Error(`“${file.name}” vượt quá ${MAX_UPLOAD_MB} MB.`);
+    const error = attachmentError(file);
+    if (error) throw new Error(error);
     return file.slice(0, file.size, ATTACHMENT_MIME[extension]);
   });
   try {
@@ -558,6 +658,7 @@ function LoginForm({ type, next, registered }: { type: LoginType; next: string |
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [googlePreviewOpen, setGooglePreviewOpen] = useState(false);
+  const [forgotOpen, setForgotOpen] = useState(false);
   const { run, feedback } = useChange();
 
   function finishLogin() {
@@ -569,7 +670,11 @@ function LoginForm({ type, next, registered }: { type: LoginType; next: string |
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusy(true);
-    const ok = await run(() => (office ? signInOffice(login, password) : signInMember(login, password)), '');
+    const form = event.currentTarget;
+    const ok = await run(async () => {
+      if (!office) return signInMember(login, password);
+      await signInOffice(login, password);
+    }, '', form);
     setBusy(false);
     if (ok) finishLogin();
   }
@@ -600,27 +705,33 @@ function LoginForm({ type, next, registered }: { type: LoginType; next: string |
       {previewEnabled ? (
         <>
           {registered && !office && <Feedback message="Đã đăng ký. Đăng nhập bằng email và mật khẩu vừa tạo." />}
-          <form className={styles.form} onSubmit={submit}>
+          <form data-office-form={office || undefined} className={styles.form} onSubmit={submit}>
             <Field label={office ? 'Tên đăng nhập' : 'Email EIU'}>
               <input
+                name="username"
                 value={login}
                 onChange={(event) => setLogin(event.target.value)}
                 type={office ? 'text' : 'email'}
                 placeholder={office ? 'Nhập tên đăng nhập được cung cấp' : 'Ví dụ: a.nguyen.bbs21@eiu.edu.vn'}
                 autoComplete={office ? 'username' : 'email'}
-                required
+                required={!office}
               />
             </Field>
             <Field label={office ? 'Mật khẩu' : 'Password'}>
               <input
+                name="password"
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
                 type="password"
                 placeholder={office ? 'Nhập mật khẩu tài khoản' : 'Nhập mật khẩu'}
                 autoComplete="current-password"
-                required
+                required={!office}
               />
             </Field>
+            {!office && (
+              <button type="button" className={`${styles.inlineLink} min-h-11 justify-self-start`} aria-haspopup="dialog" disabled={busy}
+                onClick={() => setForgotOpen(true)}>Quên mật khẩu?</button>
+            )}
             <div className={styles.actions}>
               <button className={styles.primary} disabled={busy}>
                 {busy ? 'Đang đăng nhập…' : 'Đăng nhập'}
@@ -685,9 +796,111 @@ function LoginForm({ type, next, registered }: { type: LoginType; next: string |
               })}
             </div>
           </Modal>}
-          <p className={styles.authFootnote}>Chưa có tài khoản? <Link href="/dang-ky">Đăng ký</Link></p>
+          {!office && forgotOpen && (
+            <ForgotMemberPassword email={login} onClose={() => setForgotOpen(false)} onReset={(email) => {
+              setLogin(email);
+              setPassword('');
+            }} />
+          )}
         </>
       ) : <p>Bản mẫu hiện chưa được mở trên môi trường này.</p>}
+      {(office || previewEnabled) && <p className={styles.authFootnote}>
+        {office
+          ? 'Chưa có tài khoản hoặc quên mật khẩu? Liên hệ Cụm trưởng hoặc Ban Tổ chức và Xây dựng Hội để giải quyết.'
+          : <>Chưa có tài khoản? <Link href="/dang-ky">Đăng ký</Link></>}
+      </p>}
     </AuthFrame>
+  );
+}
+
+function ForgotMemberPassword({ email, onClose, onReset }: {
+  email: string;
+  onClose: () => void;
+  onReset: (email: string) => void;
+}) {
+  const [step, setStep] = useState<'request' | 'mail' | 'reset' | 'done'>('request');
+  const [mail, setMail] = useState<ReturnType<typeof requestMemberPasswordReset>>();
+  const [saving, setSaving] = useState(false);
+  const stepHeading = useRef<HTMLHeadingElement>(null);
+  const { run, feedback } = useChange();
+
+  useEffect(() => {
+    if (step !== 'request') stepHeading.current?.focus();
+  }, [step]);
+
+  async function request(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const address = textField(new FormData(event.currentTarget), 'email');
+    const ok = await run(() => setMail(requestMemberPasswordReset(address)), '');
+    if (ok) setStep('mail');
+  }
+
+  async function reset(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!mail) return;
+    const data = new FormData(event.currentTarget);
+    setSaving(true);
+    const ok = await run(() => resetMemberPassword(
+      mail.token, String(data.get('password') ?? ''), String(data.get('confirmation') ?? ''),
+    ), '');
+    setSaving(false);
+    if (ok) {
+      onReset(mail.email);
+      setStep('done');
+    }
+  }
+
+  return (
+    <Modal open title="Quên mật khẩu Hội viên" onClose={onClose}>
+      <div className={styles.stack}>
+        {step !== 'done' && <p className={styles.hint}>Bản mẫu hiển thị email trên màn hình. Không gửi thư thật.</p>}
+        {step === 'request' && (
+          <form className={styles.form} onSubmit={request}>
+            <Field label="Email EIU">
+              <input name="email" type="email" autoComplete="email" defaultValue={mail?.email ?? email} required />
+            </Field>
+            {feedback}
+            <button className={styles.primary}>Gửi yêu cầu đặt lại</button>
+          </form>
+        )}
+        {step === 'mail' && (
+          <>
+            <h3 ref={stepHeading} tabIndex={-1}>Email đặt lại mật khẩu mẫu</h3>
+            <DetailAttributes>
+              <div><dt>Người nhận</dt><dd>{mail?.email}</dd></div>
+              <div><dt>Hiệu lực</dt><dd>{mail?.validMinutes} phút</dd></div>
+            </DetailAttributes>
+            <p>Liên kết dùng một lần cho email đã có hồ sơ Hội viên.</p>
+            <button type="button" className={styles.primary} onClick={() => setStep('reset')}>Mở liên kết đặt lại mật khẩu</button>
+          </>
+        )}
+        {step === 'reset' && (
+          <>
+            <h3 ref={stepHeading} tabIndex={-1}>Đặt mật khẩu mới</h3>
+            <form className={styles.form} onSubmit={reset}>
+              <Field label="Mật khẩu mới" support={<small className={styles.hint}>Tối thiểu 8 ký tự.</small>}>
+                <input name="password" type="password" autoComplete="new-password" minLength={8} required />
+              </Field>
+              <Field label="Nhập lại mật khẩu mới">
+                <input name="confirmation" type="password" autoComplete="new-password" minLength={8} required />
+              </Field>
+              {feedback}
+              <div className={styles.actions}>
+                <button className={styles.primary} disabled={saving}>{saving ? 'Đang lưu…' : 'Lưu mật khẩu mới'}</button>
+                <button type="button" className={styles.secondary} disabled={saving}
+                  onClick={() => void run(() => setStep('request'), '')}>Yêu cầu lại</button>
+              </div>
+            </form>
+          </>
+        )}
+        {step === 'done' && (
+          <>
+            <h3 ref={stepHeading} tabIndex={-1}>Đã đổi mật khẩu</h3>
+            <p>Đăng nhập bằng email EIU và mật khẩu mới.</p>
+            <button type="button" className={styles.primary} data-dismiss-dialog>Về đăng nhập</button>
+          </>
+        )}
+      </div>
+    </Modal>
   );
 }

@@ -1,6 +1,7 @@
 'use client';
 
 import { preserveIssuedCertificates } from '@/lib/operations/certificates';
+import { FieldErrors } from '@/lib/operations/field-errors';
 import { useEffect, useMemo, useSyncExternalStore } from 'react';
 import { INITIAL_STATE, PREVIEW_PASSWORD } from './fixtures';
 import { AREAS, MEMBER_COHORTS, MEMBER_FACULTIES } from './model';
@@ -9,9 +10,11 @@ import type { Account, Member, OperationsState } from './model';
 const DATA_KEY = 'hsv-eiu-review-data-v1';
 const OFFICE_SESSION = 'hsv-eiu-review-office';
 const MEMBER_SESSION = 'hsv-eiu-review-member';
+const MEMBER_RESET = 'hsv-eiu-review-member-reset';
 const READ_NOTIFS_KEY = 'hsv-eiu-review-read-notifs';
 const CHANGE = 'hsv-eiu-review-change';
 const EIU_EMAIL = /^[^@\s]+@eiu\.edu\.vn$/;
+const MEMBER_RESET_MINUTES = 15;
 export const previewEnabled =
   process.env.NODE_ENV === 'development' || process.env.NEXT_PUBLIC_EIU_REVIEW === '1';
 
@@ -126,13 +129,18 @@ export async function previewPassword(password: string, salt = crypto.randomUUID
 }
 
 export async function signInOffice(username: string, password: string) {
+  const error = 'Email hoặc Password không đúng';
+  if (!username.trim() || !password) throw new FieldErrors({
+    ...(!username.trim() && { username: error }),
+    ...(!password && { password: error }),
+  });
   const state = parseState(dataSnapshot());
   const account = state.accounts.find((entry) => entry.id === username.trim().toLowerCase()
     && (!entry.unitId || state.units.some((unit) => unit.id === entry.unitId && !unit.archived)));
   const valid = account?.password
     ? (await previewPassword(password, account.password.salt)).digest === account.password.digest
     : password === PREVIEW_PASSWORD;
-  if (!account || !valid) throw new Error('Tên đăng nhập hoặc mật khẩu mẫu chưa đúng.');
+  if (!account || !valid) throw new FieldErrors({ username: error, password: error });
   setSession(OFFICE_SESSION, account.id);
 }
 
@@ -157,6 +165,11 @@ type MemberRegistration = {
   confirmation: string;
 };
 
+function validateMemberPassword(password: string, confirmation: string) {
+  if (password.length < 8) throw new Error('Mật khẩu phải có ít nhất 8 ký tự.');
+  if (password !== confirmation) throw new Error('Mật khẩu nhập lại chưa khớp.');
+}
+
 export async function registerMember(input: MemberRegistration) {
   if (!previewEnabled) throw new Error('Bản mẫu đang tắt.');
   const email = input.email.trim().toLowerCase();
@@ -166,8 +179,7 @@ export async function registerMember(input: MemberRegistration) {
   if (!name.trim() || !contact.trim()) throw new Error('Nhập họ và tên và số điện thoại.');
   if (!/^\d{10}$/.test(studentId)) throw new Error('MSSV phải gồm 10 chữ số.');
   if (!MEMBER_COHORTS.includes(cohort) || !faculty) throw new Error('Chọn khóa và khoa.');
-  if (input.password.length < 8) throw new Error('Mật khẩu phải có ít nhất 8 ký tự.');
-  if (input.password !== input.confirmation) throw new Error('Mật khẩu nhập lại chưa khớp.');
+  validateMemberPassword(input.password, input.confirmation);
   const password = await memberPassword(input.password);
   changeOperations((state) => {
     if (state.members.some((member) => member.email.toLowerCase() === email)) {
@@ -179,6 +191,46 @@ export async function registerMember(input: MemberRegistration) {
     const member: Member = { id: crypto.randomUUID(), name: name.trim(), studentId, email, contact: contact.trim(), faculty, cohort, password };
     return { ...state, members: [...state.members, member] };
   });
+}
+
+type MemberReset = { token: string; email: string; memberId: string | null; expiresAt: number };
+
+export function requestMemberPasswordReset(address: string) {
+  if (!previewEnabled) throw new Error('Bản mẫu đang tắt.');
+  const email = address.trim().toLowerCase();
+  if (!EIU_EMAIL.test(email)) throw new Error('Sử dụng địa chỉ email @eiu.edu.vn.');
+  const member = parseState(dataSnapshot()).members.find((entry) => entry.email === email);
+  const reset: MemberReset = {
+    token: crypto.randomUUID(),
+    email,
+    memberId: member?.id ?? null,
+    expiresAt: Date.now() + MEMBER_RESET_MINUTES * 60_000,
+  };
+  window.sessionStorage.setItem(MEMBER_RESET, JSON.stringify(reset));
+  return { token: reset.token, email, validMinutes: MEMBER_RESET_MINUTES };
+}
+
+export async function resetMemberPassword(token: string, password: string, confirmation: string) {
+  if (!previewEnabled) throw new Error('Bản mẫu đang tắt.');
+  validateMemberPassword(password, confirmation);
+  const invalid = 'Liên kết đặt lại mật khẩu không còn hiệu lực. Hãy yêu cầu lại bằng email EIU đã đăng ký.';
+  function activeReset(): MemberReset {
+    const reset = JSON.parse(window.sessionStorage.getItem(MEMBER_RESET) ?? 'null') as MemberReset | null;
+    if (!reset || reset.token !== token || !reset.memberId || Date.now() >= reset.expiresAt) throw new Error(invalid);
+    return reset;
+  }
+  activeReset();
+  const credentials = await memberPassword(password);
+  changeOperations((state) => {
+    const reset = activeReset();
+    const member = state.members.find((entry) => entry.id === reset.memberId && entry.email === reset.email);
+    if (!member) throw new Error(invalid);
+    return {
+      ...state,
+      members: state.members.map((entry) => entry.id === member.id ? { ...entry, password: credentials } : entry),
+    };
+  });
+  window.sessionStorage.removeItem(MEMBER_RESET);
 }
 
 export async function signInMember(email: string, password: string) {

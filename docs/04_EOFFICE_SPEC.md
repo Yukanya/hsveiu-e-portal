@@ -2,7 +2,15 @@
 
 ## 1. Bản mẫu nghiệm thu
 
-Cổng công khai giữ các trang hiện có. /portal thay Hồ sơ Hội viên và /workspace thay E-Office bằng hai phiên đăng nhập độc lập. Chế độ phát triển tự bật bản mẫu. Bản build có thể bật bằng NEXT_PUBLIC_EIU_REVIEW=1 trong môi trường duyệt. Dữ liệu giả lập được lưu theo trình duyệt. Mỗi phiên tài khoản được giữ theo thẻ trình duyệt. Luồng đăng nhập EIU, cấp quyền và ban hành quyết định được mô phỏng để nghiệm thu. Trang /dang-nhap cho chọn Hồ sơ Hội viên hoặc E-Office. Hội viên dùng email và mật khẩu hoặc chọn tài khoản mẫu qua nút Tiếp tục với Google. Trang /dang-ky thu email @eiu.edu.vn, họ tên, MSSV, khóa, khoa, số điện thoại và mật khẩu tối thiểu 8 ký tự có nhập lại. Bản mẫu chặn trùng email hoặc MSSV và lưu tài khoản mới theo trình duyệt. Đăng ký chỉ tạo hồ sơ cá nhân, không tự kết nạp vào một cơ sở Hội.
+Cổng công khai giữ các trang hiện có. /portal thay Hồ sơ Hội viên và /workspace thay E-Office bằng hai phiên đăng nhập độc lập. Chế độ phát triển tự bật bản mẫu. Bản build có thể bật bằng NEXT_PUBLIC_EIU_REVIEW=1 trong môi trường duyệt. Dữ liệu giả lập được lưu theo trình duyệt. Mỗi phiên tài khoản được giữ theo thẻ trình duyệt. Luồng đăng nhập EIU, cấp quyền và ban hành quyết định được mô phỏng để nghiệm thu. Trang /dang-nhap cho chọn Hồ sơ Hội viên hoặc E-Office. Hội viên dùng email và mật khẩu hoặc chọn tài khoản mẫu qua nút Tiếp tục với Google. Trang /dang-ky thu email @eiu.edu.vn, họ tên, MSSV, khóa, khoa, số điện thoại và mật khẩu tối thiểu 8 ký tự có nhập lại. Bản mẫu chặn trùng email hoặc MSSV và lưu tài khoản mới theo trình duyệt. Đăng ký chỉ tạo hồ sơ cá nhân, không tự kết nạp vào một cơ sở Hội. Hội viên có thể thử quên mật khẩu qua email mô phỏng ngay trên giao diện. Liên kết dùng một lần, hết hạn sau 15 phút và chỉ đổi mật khẩu cho hồ sơ đã tồn tại. Tài khoản E-Office liên hệ Cụm trưởng hoặc Ban Tổ chức và Xây dựng Hội để được cấp tài khoản hoặc hỗ trợ mật khẩu.
+
+### Quy tắc kiểm tra biểu mẫu
+
+- Đăng nhập E-Office dùng thông báo “Email hoặc Password không đúng” cho thông tin trống hoặc sai. Đầu việc cá nhân có thể chưa đặt hạn. Lịch công tác cho phép bỏ trống giờ kết thúc. Nếu có kết thúc, phải sau khi bắt đầu.
+- Với yêu cầu kết nạp và chuyển sinh hoạt, hiển thị thông tin hệ thống đã xác định để người gửi kiểm tra. Phản hồi theo từng bước quy định nội dung bắt buộc. Gửi bổ sung cần nội dung hoặc ít nhất một tệp.
+- Phiếu mượn hiển thị số lượng tối đa sau khi chọn tài sản và đủ hai ngày, rồi kiểm tra lại lúc gửi và duyệt. Văn phòng kiểm tra thủ công tài sản ngoài danh mục. Số lượng trong danh mục là số nguyên không âm và mã tài sản duy nhất. Văn bản chỉ điền ngày hiệu lực khi biết ngày từ văn bản.
+- Thêm, sửa nhân sự báo lỗi cạnh cả MSSV và email nếu hai trường trỏ tới hai hồ sơ khác nhau. Thông báo cơ sở Hội phải có ít nhất một đơn vị nhận. Khi mở hoặc mở lại đợt tuyển, hạn đăng ký phải sau ngày hiện tại. Có thể giữ hạn cũ khi sửa đợt đã đóng.
+- Tin tức chỉ cần ngày dự kiến đăng khi gửi duyệt. Sự kiện có ngày tình nguyện phải bổ sung căn cứ trước khi gửi duyệt và có thể lưu bản thảo khi chưa có. Khi gửi duyệt cuộc thi, báo lỗi cạnh từng câu và liên kết danh sách lỗi tới mục cần sửa.
 
 ## 2. Tài khoản
 

@@ -1,3 +1,4 @@
+import { FieldErrors } from '@/lib/operations/field-errors';
 import type { Account, Member, Membership, OperationsState } from '@/lib/operations/model';
 
 function activeUnit(state: OperationsState, id: string) {
@@ -16,10 +17,10 @@ export function saveRosterMembership(
   activeUnit(state, unitId);
   const { name, studentId, email } = profile;
   if (!name || !studentId || !email || !membership.role) throw new Error('Nhập đầy đủ họ tên, MSSV, email và chức vụ.');
-  if (!/^[^@\s]+@eiu\.edu\.vn$/.test(email)) throw new Error('Email hội viên phải có đuôi @eiu.edu.vn.');
+  if (!/^[^@\s]+@eiu\.edu\.vn$/.test(email)) throw new FieldErrors({ email: 'Email hội viên phải có đuôi @eiu.edu.vn.' });
 
   const matching = state.members.filter((member) => member.email.toLowerCase() === email || member.studentId === studentId);
-  if (matching.length > 1) throw new Error('Email và MSSV đang thuộc các hồ sơ khác nhau.');
+  if (matching.length > 1) throw new FieldErrors({ email: 'Email và MSSV đang thuộc các hồ sơ khác nhau.', studentId: 'Email và MSSV đang thuộc các hồ sơ khác nhau.' });
 
   const editing = editingMemberId ? state.members.find((member) => member.id === editingMemberId) : undefined;
   if (editingMemberId && (!editing || !state.memberships.some((row) => row.memberId === editingMemberId && row.unitId === unitId))) {
@@ -28,7 +29,7 @@ export function saveRosterMembership(
   const match = matching[0];
   if ((editing && match && editing.id !== match.id) ||
     (!editing && match && (match.email.toLowerCase() !== email || match.studentId !== studentId))) {
-    throw new Error('Email hoặc MSSV không khớp hồ sơ đã có. Kiểm tra lại trước khi lưu.');
+    throw new FieldErrors({ email: 'Email hoặc MSSV không khớp hồ sơ đã có.', studentId: 'Email hoặc MSSV không khớp hồ sơ đã có.' });
   }
 
   const id = editing?.id || match?.id || crypto.randomUUID();
@@ -71,8 +72,8 @@ export function retireUnit(state: OperationsState, id: string, expected: 'archiv
 
 export function provisionUnitAccount(state: OperationsState, unitId: string, id: string, password: NonNullable<Account['password']>) {
   const unit = activeUnit(state, unitId);
-  if (!/^[a-z][a-z0-9_]{2,31}$/.test(id)) throw new Error('Tên đăng nhập gồm 3–32 ký tự chữ thường, số hoặc dấu gạch dưới.');
-  if (state.accounts.some((row) => row.id === id)) throw new Error('Tên đăng nhập đã được sử dụng.');
+  if (!/^[a-z][a-z0-9_]{2,31}$/.test(id)) throw new FieldErrors({ username: 'Tên đăng nhập gồm 3–32 ký tự chữ thường, số hoặc dấu gạch dưới.' });
+  if (state.accounts.some((row) => row.id === id)) throw new FieldErrors({ username: 'Tên đăng nhập đã được sử dụng.' });
   if (state.accounts.some((row) => row.unitId === unitId)) throw new Error('Cơ sở Hội đã có tài khoản.');
   return { ...state, accounts: [...state.accounts, { id, name: unit.name, unitId, password }] };
 }

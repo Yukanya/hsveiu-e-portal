@@ -4,7 +4,8 @@ import { formatEventTimeRange } from '@/lib/domain-utils';
 import { documentAuthorities } from '@/lib/operations/document-authorities';
 import { INITIAL_STATE } from '@/lib/operations/fixtures';
 import { preserveIssuedCertificates } from '@/lib/operations/certificates';
-import { gradeContestEssays, saveContestAnswer, startContest, submitContest } from '@/lib/operations/contests';
+import { contestQuestionIssues, gradeContestEssays, saveContestAnswer, startContest, submitContest } from '@/lib/operations/contests';
+import { FieldErrors } from '@/lib/operations/field-errors';
 import { provisionUnitAccount, retireUnit, saveRosterMembership, unitDisposition } from '@/lib/operations/organization';
 import {
   previewCertificates,
@@ -19,6 +20,7 @@ import { setPublicationVisibility } from '@/lib/operations/publication';
 import { localDay } from '@/lib/operations/model';
 import {
   addContentWorkInformation,
+  availableLoanQuantity,
   canSeeDossier,
   cancelRegistration,
   chairProgressItems,
@@ -628,4 +630,30 @@ test('Cuộc thi chấm từng loại câu, trả điểm sau tự luận và gi
   const graded = gradeContestEssays(submitted, actor('pt_tgpt'), attempt.id, { essay: 80 });
   assert.equal(graded.contestAttempts![0].score, 95);
   assert.equal(graded.contestAttempts![0].passed, true);
+});
+
+test('Số lượng hiện khi mượn khớp mức Văn phòng kiểm tra lúc duyệt', () => {
+  const state = copy();
+  const loan = { ...state.tickets.find((row) => row.kind === 'loan')!, quantity: 1, date: localDay(2), end: localDay(3) };
+  state.assets = [{ id: loan.assetId!, code: 'LOA', name: 'Loa', quantity: 2 }];
+  state.tickets = [{ ...loan, id: 'already-approved', status: 'approved', quantity: 1 }, loan];
+
+  assert.equal(availableLoanQuantity(state, { assetId: loan.assetId, date: loan.date }), undefined);
+  assert.equal(availableLoanQuantity(state, loan), 1);
+  assert.doesNotThrow(() => validateFacilityTicket(state, loan));
+  assert.throws(() => transitionTicket({
+    ...state, assets: state.assets.map((asset) => ({ ...asset, quantity: 0 })),
+  }, actor('vphsv'), loan.id, 'Duyệt mượn'), (error: unknown) =>
+    error instanceof FieldErrors && Boolean(error.fields.quantity));
+});
+
+test('Cuộc thi có lỗi cho từng câu và từng nhóm cần sửa', () => {
+  const issues = contestQuestionIssues([
+    { id: 'single', type: 'single', prompt: '', options: ['A', 'A'], correctIndexes: [] },
+    { id: 'essay', type: 'essay', prompt: '   ', options: [], correctIndexes: [] },
+    { id: 'valid', type: 'multiple', prompt: 'Chọn A và B', options: ['A', 'B'], correctIndexes: [0, 1] },
+  ]);
+  assert.deepEqual(issues.map(({ index, field }) => [index, field]), [
+    [0, 'prompt'], [0, 'options'], [0, 'correct'], [1, 'prompt'],
+  ]);
 });

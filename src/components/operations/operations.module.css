@@ -1049,6 +1049,7 @@ button.notifRow:hover {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.8rem;
+  align-items: start;
 }
 
 .registrationForm .formGrid {
@@ -1069,6 +1070,35 @@ button.notifRow:hover {
   font-family: var(--font-montserrat), sans-serif;
   font-size: 0.76rem;
   font-weight: 700;
+}
+
+.requiredMark {
+  color: var(--crimson);
+  margin-inline-start: 0.2rem;
+}
+
+.requiredMark::after {
+  content: '*';
+}
+
+.fieldRequired {
+  display: none;
+}
+
+[data-office-form] .field:is([data-required], :has(:required)) .fieldRequired {
+  display: inline;
+}
+
+[data-office-form] .fieldGroupError,
+[data-office-form] .field:has(input[type='file'][aria-invalid='true']) .uploadControl,
+[data-office-form] :is(input, select, textarea)[aria-invalid='true'],
+[data-office-form] :is(input, select, textarea)[aria-invalid='true']:focus {
+  border-color: var(--crimson);
+}
+
+.fieldGroupError {
+  border: 1px solid;
+  padding: 0.55rem;
 }
 
 .field :where(input, select, textarea) {

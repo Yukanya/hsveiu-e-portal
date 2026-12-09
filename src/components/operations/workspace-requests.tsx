@@ -1,6 +1,8 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { FieldErrors } from '@/lib/operations/field-errors';
+
+import { useId, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { ChevronRight, Plus, Settings } from 'lucide-react';
 import {
@@ -29,10 +31,11 @@ import {
   ticketActions,
   transitionTicket,
   updateGrant,
+  availableLoanQuantity,
   validateFacilityTicket,
   validateTicketRecipient,
 } from '@/lib/operations/workflows';
-import {
+import { OfficeForm, RequiredMark, ResponseFields,
   AttachmentField,
   DetailAttributes,
   DetailHeader,
@@ -96,6 +99,9 @@ export function TicketForm({
   const desiredTarget = preferred === 'creative' || preferred === 'event' || preferred === 'membership' || preferred === 'transfer' || preferred === 'organization'
     ? TICKET_DESTINATION[preferred] : 'vphsv';
   const [target, setTarget] = useState<TargetSelection | null>(desiredTarget === account.id ? null : desiredTarget);
+  const [targetError, setTargetError] = useState(false);
+  const targetErrorId = useId();
+  const assignedUnit = orgKind === 'membership' ? state.units.find((unit) => unit.id === account.unitId && !unit.archived) : undefined;
   const [saving, setSaving] = useState(false);
   const { run, feedback } = useChange();
   const targetGroups: Array<{ label: string; choices: { id: TargetSelection; label: string }[] }> = [
@@ -110,7 +116,8 @@ export function TicketForm({
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const data = new FormData(event.currentTarget);
+    const form = event.currentTarget;
+    const data = new FormData(form);
     const id = crypto.randomUUID();
     setSaving(true);
     const ok = await run(async () => {
@@ -122,15 +129,15 @@ export function TicketForm({
       const kind = target === 'tg_tgpt' ? 'creative' : target === 'pt_tgpt' ? 'event' : target === 'tcxdh' ? orgKind : 'office';
       const attachments = await readAttachments(data);
       const membership = kind === 'membership' || kind === 'transfer';
-      const unitId = kind === 'membership' && account.unitId ? account.unitId : textField(data, 'unit');
+      const unitId = kind === 'membership' && assignedUnit ? assignedUnit.id : textField(data, 'unit');
       const memberId = textField(data, 'member');
       changeOperations((current) => {
         validateTicketRecipient(current, account, kind, targetAccountId);
         if (target === 'unit' && !current.accounts.some((row) => row.id === targetAccountId && row.unitId)) {
-          throw new Error('Chọn Cơ sở Hội tiếp nhận.');
+          throw new FieldErrors({ targetUnitAccount: 'Chọn Cơ sở Hội tiếp nhận.' });
         }
         if (membership && current.memberships.some((row) => row.unitId === unitId && row.memberId === memberId)) {
-          throw new Error('Hội viên đã thuộc đơn vị này.');
+          throw new FieldErrors({ member: 'Hội viên đã thuộc đơn vị này.' });
         }
         if (membership && (!current.members.some((row) => row.id === memberId)
           || !current.units.some((row) => row.id === unitId && !row.archived && (kind !== 'transfer' || row.kind === 'branch')))) {
@@ -147,17 +154,20 @@ export function TicketForm({
         };
         return { ...current, tickets: [item, ...current.tickets] };
       });
-    }, 'Đã gửi yêu cầu tới đơn vị tiếp nhận.');
+    }, 'Đã gửi yêu cầu tới đơn vị tiếp nhận.', form);
     setSaving(false);
     if (ok) onDone(id);
   }
 
   return (
-    <form className={styles.form} onSubmit={submit}>
+    <OfficeForm className={styles.form} onSubmit={submit} check={() => {
+      setTargetError(!target);
+      return Boolean(target);
+    }}>
       <input type="hidden" name="recipient" value={target ?? ''} />
       <Field label="Tiêu đề yêu cầu"><input name="title" required maxLength={160} /></Field>
-      <fieldset className={styles.field}>
-        <legend>Đơn vị tiếp nhận</legend>
+      <fieldset className={`${styles.field} ${targetError ? styles.fieldGroupError : ''}`} aria-describedby={targetError ? targetErrorId : undefined}>
+        <legend>Đơn vị tiếp nhận<RequiredMark /></legend>
         {targetGroups.map(({ label, choices }) => {
           const available = choices.filter((choice) => choice.id !== account.id);
           return available.length > 0 && (
@@ -166,7 +176,7 @@ export function TicketForm({
               <div className={styles.unitPickerGrid}>
                 {available.map((choice) => (
                   <button key={choice.id} type="button" className={styles.unitPickBtn}
-                    aria-pressed={target === choice.id} onClick={() => setTarget(choice.id)}>
+                    aria-pressed={target === choice.id} onClick={() => { setTarget(choice.id); setTargetError(false); }}>
                     {choice.label}
                   </button>
                 ))}
@@ -174,6 +184,7 @@ export function TicketForm({
             </div>
           );
         })}
+        {targetError && <p id={targetErrorId} className={styles.fieldError} role="alert">Chọn đơn vị tiếp nhận.</p>}
       </fieldset>
 
       {target === 'unit' && (
@@ -193,7 +204,9 @@ export function TicketForm({
               {state.members.map((row) => <option key={row.id} value={row.id}>{row.name} · {row.studentId}</option>)}
             </select>
           </Field>
-          {(orgKind === 'transfer' || !account.unitId) && (
+          {assignedUnit ? (
+            <div><strong>Đơn vị tiếp nhận hồ sơ</strong><p>{assignedUnit.name}</p></div>
+          ) : (
             <Field label="Đơn vị tiếp nhận hồ sơ">
               <select name="unit" required>
                 <option value="">Chọn đơn vị</option>
@@ -212,7 +225,7 @@ export function TicketForm({
       </div>
       <button className={styles.primary} disabled={saving}>{saving ? 'Đang gửi…' : 'Gửi yêu cầu'}</button>
       {feedback}
-    </form>
+    </OfficeForm>
   );
 }
 
@@ -327,22 +340,24 @@ export function TicketDetail({ account, state, item, view = 'sender', onDone, on
         </div>
       )}
       {validPending && (
-        <form key={validPending} className={styles.form} onSubmit={(event) => {
+        <OfficeForm key={validPending} className={styles.form} onSubmit={(event) => {
           event.preventDefault();
           void respond(validPending, new FormData(event.currentTarget));
         }}>
           {validPending === 'Chuyển quyền phê duyệt cho Chủ tịch' && (
             <p className={styles.hint}>Chủ tịch sẽ tiếp nhận quyền xử lý riêng phiếu này.</p>
           )}
-          <Field label={NOTE_REQUIRED.includes(validPending) ? 'Nội dung phản hồi' : 'Nội dung bổ sung'}>
-            <textarea name="note" rows={5} required={NOTE_REQUIRED.includes(validPending)} />
-          </Field>
-          <AttachmentField />
+          {['Gửi bổ sung', 'Gửi thêm thông tin'].includes(validPending) ? <ResponseFields /> : <>
+            <Field label={NOTE_REQUIRED.includes(validPending) ? 'Nội dung phản hồi' : 'Nội dung bổ sung'}>
+              <textarea name="note" rows={5} required={NOTE_REQUIRED.includes(validPending)} />
+            </Field>
+            <AttachmentField />
+          </>}
           <div className={styles.dialogActions}>
             <button className={styles.primary} data-tone={dialogActionTone(validPending)} disabled={saving}>{validPending === 'Gửi thêm thông tin' ? 'Gửi thông tin' : 'Xác nhận'}</button>
             <button type="button" className={styles.secondary} data-tone="danger" onClick={() => setPending('')}>Hủy</button>
           </div>
-        </form>
+        </OfficeForm>
       )}
       {repeatLoan && <FacilityForm account={account} state={state} kind="loan" previous={item} onDone={(id) => {
         setRepeatLoan(false);
@@ -511,12 +526,14 @@ function FacilityForm({ account, state, kind, previous, onDone }: {
   const { run, feedback } = useChange();
   const [saving, setSaving] = useState(false);
   const [selectedAsset, setSelectedAsset] = useState(previous?.otherAssetName ? 'other' : previous?.assetId ?? '');
-  const stock = state.assets.find((asset) => asset.id === selectedAsset)?.quantity
-    ?? (state.assets.some((asset) => asset.id === selectedAsset) ? 1 : undefined);
+  const [date, setDate] = useState('');
+  const [end, setEnd] = useState('');
+  const maximum = availableLoanQuantity(state, { assetId: selectedAsset, date, end });
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const data = new FormData(event.currentTarget);
+    const form = event.currentTarget;
+    const data = new FormData(form);
     const id = crypto.randomUUID();
     setSaving(true);
     const ok = await run(async () => {
@@ -550,13 +567,13 @@ function FacilityForm({ account, state, kind, previous, onDone }: {
       });
       if (navigator.locks) await navigator.locks.request('hsv-eiu-facilities', commit);
       else commit();
-    }, 'Đã gửi phiếu đến Văn phòng.');
+    }, 'Đã gửi phiếu đến Văn phòng.', form);
     setSaving(false);
     if (ok) onDone(id);
   }
 
   return (
-    <form className={styles.form} onSubmit={submit}>
+    <OfficeForm className={styles.form} onSubmit={submit}>
       <p className={styles.hint}>Đơn vị tiếp nhận · {AREAS.vphsv}</p>
       <Field label="Tiêu đề phiếu"><input name="title" defaultValue={previous?.title} required maxLength={160} /></Field>
       {kind === 'loan' ? <>
@@ -568,14 +585,15 @@ function FacilityForm({ account, state, kind, previous, onDone }: {
               <option value="other">Khác</option>
             </select>
           </Field>
-          <Field label="Số lượng mượn"><input name="quantity" type="number" min={1} max={stock} defaultValue={previous?.quantity ?? 1} required /></Field>
+          <Field label="Số lượng mượn" support={maximum !== undefined && <small className={styles.hint}>Có thể mượn tối đa {maximum}.</small>}><input name="quantity" type="number" min={1} max={maximum} defaultValue={previous?.quantity ?? 1} required /></Field>
         </div>
         {selectedAsset === 'other' && <Field label="Tên tài sản khác">
           <input name="otherAssetName" required maxLength={160} defaultValue={previous?.otherAssetName} />
         </Field>}
+        {selectedAsset === 'other' && <p className={styles.hint}>Văn phòng kiểm tra số lượng thủ công.</p>}
         <div className={styles.formGrid}>
-          <Field label="Ngày mượn"><input name="date" type="date" min={localDay()} required /></Field>
-          <Field label="Ngày trả"><input name="end" type="date" min={localDay()} required /></Field>
+          <Field label="Ngày mượn"><input name="date" type="date" min={localDay()} value={date} onChange={(event) => setDate(event.target.value)} required /></Field>
+          <Field label="Ngày trả"><input name="end" type="date" min={localDay()} value={end} onChange={(event) => setEnd(event.target.value)} required /></Field>
         </div>
       </> : <>
         <Field label="Phòng">
@@ -587,8 +605,8 @@ function FacilityForm({ account, state, kind, previous, onDone }: {
           </select>
         </Field>
         <div className={styles.formGrid}>
-          <Field label="Bắt đầu"><input name="roomStart" type="datetime-local" min={`${localDay()}T00:00`} required /></Field>
-          <Field label="Kết thúc"><input name="roomEnd" type="datetime-local" min={`${localDay()}T00:00`} required /></Field>
+          <Field label="Ngày giờ bắt đầu"><input name="roomStart" type="datetime-local" min={`${localDay()}T00:00`} required /></Field>
+          <Field label="Ngày giờ kết thúc"><input name="roomEnd" type="datetime-local" min={`${localDay()}T00:00`} required /></Field>
         </div>
         <Field label="Số người dự kiến (tùy chọn)"><input name="attendees" type="number" min={1} /></Field>
       </>}
@@ -596,7 +614,7 @@ function FacilityForm({ account, state, kind, previous, onDone }: {
       <AttachmentField />
       <button className={styles.primary} disabled={saving}>{saving ? 'Đang gửi…' : 'Gửi phiếu đến Văn phòng'}</button>
       {feedback}
-    </form>
+    </OfficeForm>
   );
 }
 
@@ -705,14 +723,14 @@ export function ConsultationPanel({ account, state, id }: { account: Account; st
         </div>
       </Section>
       <Modal open={creating} title="Trình xin ý kiến Thường trực" wide onClose={() => setCreating(false)}>
-        <form className={styles.form} onSubmit={create}>
+        <OfficeForm className={styles.form} onSubmit={create}>
           <p className={styles.hint}>Người tiếp nhận · {assigned.length ? assigned.join(', ') : LEADERSHIP_ACCOUNTS.ct}</p>
           <Field label="Tiêu đề"><input name="title" required maxLength={160} /></Field>
           <Field label="Nội dung cần xin ý kiến"><textarea name="description" rows={6} required /></Field>
           <AttachmentField />
           <button className={styles.primary} disabled={saving}>{saving ? 'Đang gửi…' : 'Trình xin ý kiến'}</button>
           {feedback}
-        </form>
+        </OfficeForm>
       </Modal>
       <Modal open={Boolean(selected)} title="Chi tiết phiếu xin ý kiến" wide onClose={() => setActiveId(undefined)}>
         {selected && <TicketDetail key={selected.id} account={account} state={state} item={selected} />}
@@ -728,14 +746,16 @@ export function Assets({ state }: { state: OperationsState }) {
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const data = new FormData(event.currentTarget);
+    const form = event.currentTarget;
+    const data = new FormData(form);
     const code = textField(data, 'code');
     const name = textField(data, 'name');
-    const quantity = Math.max(1, Number(data.get('quantity') || 1));
+    const quantity = Number(data.get('quantity'));
     const saved = await edit((current) => {
       if (!code || !name) throw new Error('Điền đủ thông tin tài sản.');
-      if (current.assets.some((row) => row.code === code && row.id !== asset?.id))
-        throw new Error('Mã tài sản đã được sử dụng.');
+      if (!Number.isInteger(quantity) || quantity < 0) throw new FieldErrors({ quantity: 'Nhập số nguyên từ 0 trở lên.' });
+      if (current.assets.some((row) => row.code.trim().toLowerCase() === code.toLowerCase() && row.id !== asset?.id))
+        throw new FieldErrors({ code: 'Mã tài sản đã được sử dụng.' });
       const replacement = { id: asset?.id || crypto.randomUUID(), code, name, quantity };
       return {
         ...current,
@@ -743,7 +763,7 @@ export function Assets({ state }: { state: OperationsState }) {
           ? current.assets.map((row) => (row.id === asset.id ? replacement : row))
           : [...current.assets, replacement],
       };
-    }, 'Đã lưu thông tin tài sản.');
+    }, 'Đã lưu thông tin tài sản.', form);
     if (saved) setEditing(null);
   }
 
@@ -795,7 +815,7 @@ export function Assets({ state }: { state: OperationsState }) {
                           <span className={styles.serifNum}>{borrowedCount}</span> đang mượn
                         </span>
                       ) : (
-                        <span className={styles.status}>Nhàn rỗi</span>
+                        <span className={styles.status}>{item.quantity === 0 ? 'Hết số lượng' : 'Nhàn rỗi'}</span>
                       )}
                     </td>
                     <td className="text-center">
@@ -817,7 +837,7 @@ export function Assets({ state }: { state: OperationsState }) {
         </div>
         {editing && (
           <div className={styles.padded}>
-            <form className={styles.form} key={editing} onSubmit={save}>
+            <OfficeForm className={styles.form} key={editing} onSubmit={save}>
               <div className={styles.formGrid}>
                 <Field label="Mã tài sản">
                   <input name="code" defaultValue={asset?.code} required />
@@ -828,7 +848,7 @@ export function Assets({ state }: { state: OperationsState }) {
               </div>
               <div className={styles.formGrid}>
                 <Field label="Số lượng">
-                  <input name="quantity" type="number" min={1} max={999} defaultValue={asset?.quantity ?? 1} required />
+                  <input name="quantity" type="number" min={0} defaultValue={asset?.quantity ?? 1} required />
                 </Field>
               </div>
               <div className={styles.dialogActions}>
@@ -837,7 +857,7 @@ export function Assets({ state }: { state: OperationsState }) {
                   Hủy
                 </button>
               </div>
-            </form>
+            </OfficeForm>
           </div>
         )}
         {feedback && <div className={styles.padded}>{feedback}</div>}
@@ -960,7 +980,7 @@ export function UnitManagement({
         </Section>
         <Section title={unit.kind === 'branch' ? 'Báo cáo học kỳ' : 'Hoạt động của đơn vị'}>
           <div className={styles.padded}>
-            <form
+            <OfficeForm
               className={styles.form}
               onSubmit={(event) => {
                 event.preventDefault();
@@ -990,14 +1010,14 @@ export function UnitManagement({
               <Field label={unit.kind === 'branch' ? 'Tên báo cáo' : 'Tên hoạt động'}>
                 <input name="title" required />
               </Field>
-              <Field label="Thời gian hoặc học kỳ">
+              <Field label={unit.kind === 'branch' ? 'Học kỳ' : 'Thời gian thực hiện'}>
                 <input name="period" required />
               </Field>
               <Field label="Kết quả hoạt động">
                 <textarea name="description" required />
               </Field>
               <button className={styles.primary}>Lưu {unit.kind === 'branch' ? 'báo cáo' : 'hoạt động'}</button>
-            </form>
+            </OfficeForm>
           </div>
           <ul className={styles.list}>
             {state.reports
@@ -1017,23 +1037,30 @@ export function UnitManagement({
         <div className={styles.columns}>
           <Section title="Đợt tuyển thành viên">
             <div className={styles.padded}>
-              <form
+              <OfficeForm
                 className={styles.form}
                 key={recruitment?.title}
                 onSubmit={(event) => {
                   event.preventDefault();
-                  const data = new FormData(event.currentTarget);
+                  const form = event.currentTarget;
+                  const data = new FormData(form);
                   const title = textField(data, 'title');
+                  const end = textField(data, 'end');
+                  const open = data.get('open') === 'on';
                   void edit((current) => {
                     if (!title) throw new Error('Nhập tên đợt tuyển.');
+                    const existing = current.recruitments.find((row) => row.unitId === unitId);
+                    if (open && (!enrollmentOpen(current, unitId) || end !== existing?.end) && end <= localDay()) {
+                      throw new FieldErrors({ end: 'Chọn hạn đăng ký sau ngày hiện tại khi mở đợt tuyển.' });
+                    }
                     return {
                       ...current,
                       recruitments: [
-                        { unitId, title, end: textField(data, 'end'), open: data.get('open') === 'on' },
+                        { unitId, title, end, open },
                         ...current.recruitments.filter((row) => row.unitId !== unitId),
                       ],
                     };
-                  }, 'Đã cập nhật đợt tuyển.');
+                  }, 'Đã cập nhật đợt tuyển.', form);
                 }}
               >
                 <Field label="Tên đợt tuyển">
@@ -1047,7 +1074,7 @@ export function UnitManagement({
                   ký
                 </label>
                 <button className={styles.primary}>Lưu đợt tuyển</button>
-              </form>
+              </OfficeForm>
             </div>
           </Section>
           <Section title="Đơn ứng tuyển">
