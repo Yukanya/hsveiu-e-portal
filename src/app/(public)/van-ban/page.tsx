@@ -10,6 +10,7 @@ import { publicDocuments } from '@/lib/operations/public-content';
 import { useNotificationOpened, useOperations, usePreviewEntry } from '@/lib/operations/store';
 import { PUBLIC_LINKS } from '@/lib/operations/public-links';
 import { useFocusTrap } from '@/hooks/use-focus-trap';
+import { usePublicDialogMotion } from '@/hooks/use-public-dialog-motion';
 import { parseDdMmYyyy as parseStrictDdMmYyyy } from '@/lib/domain-utils';
 import {
   DocFieldCategory,
@@ -231,7 +232,13 @@ function VanBanContent({
   const docModalRef = useRef<HTMLDivElement>(null);
   const closeDocModal = useCallback(() => setSelectedDoc(null), []);
 
-  useFocusTrap(Boolean(selectedDoc), docModalRef, closeDocModal);
+  const dialog = usePublicDialogMotion(Boolean(selectedDoc), closeDocModal);
+  useFocusTrap(Boolean(selectedDoc), docModalRef, dialog.closeImmediately);
+
+  function openDoc(doc: OfficialDocumentItem, pointer: boolean) {
+    dialog.openFromPointer(pointer);
+    setSelectedDoc(doc);
+  }
 
   const fromTimestamp = parseDdMmYyyy(fromDateStr);
   const toTimestamp = parseDdMmYyyy(toDateStr);
@@ -698,7 +705,7 @@ function VanBanContent({
                           </span>
                           <button
                             type="button"
-                            onClick={() => setSelectedDoc(doc)}
+                            onClick={(event) => openDoc(doc, event.detail > 0)}
                             className="font-eiu-serif font-bold text-sm text-[#133F68] hover:text-[#C10230] underline underline-offset-2 text-left cursor-pointer"
                           >
                             {doc.documentNumber}
@@ -715,7 +722,7 @@ function VanBanContent({
                       <h3 className="text-sm font-bold leading-snug font-eiu-display">
                         <button
                           type="button"
-                          onClick={() => setSelectedDoc(doc)}
+                          onClick={(event) => openDoc(doc, event.detail > 0)}
                           className="text-left text-[#133F68] hover:text-[#C10230] cursor-pointer"
                         >
                           {doc.title}
@@ -731,7 +738,7 @@ function VanBanContent({
                       <div className="pt-2 border-t border-slate-100">
                         <button
                           type="button"
-                          onClick={() => setSelectedDoc(doc)}
+                          onClick={(event) => openDoc(doc, event.detail > 0)}
                           className="w-full min-h-[44px] px-3 py-2 bg-[#133F68] hover:bg-[#0054A6] text-white text-xs font-bold uppercase tracking-wider font-eiu-display inline-flex items-center justify-center gap-1.5 cursor-pointer"
                         >
                           <FileText className="w-3.5 h-3.5 shrink-0" />
@@ -771,7 +778,7 @@ function VanBanContent({
                           <td>
                             <button
                               type="button"
-                              onClick={() => setSelectedDoc(doc)}
+                              onClick={(event) => openDoc(doc, event.detail > 0)}
                               className="font-eiu-serif font-bold text-sm text-[#133F68] hover:text-[#C10230] hover:underline underline-offset-2 text-left cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#0054A6]"
                             >
                               {doc.documentNumber}
@@ -790,7 +797,7 @@ function VanBanContent({
                           <td className="space-y-1.5">
                             <button
                               type="button"
-                              onClick={() => setSelectedDoc(doc)}
+                              onClick={(event) => openDoc(doc, event.detail > 0)}
                               className="text-left font-bold text-[#133F68] hover:text-[#C10230] hover:underline underline-offset-2 leading-snug cursor-pointer font-eiu-display focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#0054A6]"
                             >
                               {doc.title}
@@ -803,7 +810,7 @@ function VanBanContent({
                           <td className="text-center whitespace-nowrap">
                             <button
                               type="button"
-                              onClick={() => setSelectedDoc(doc)}
+                              onClick={(event) => openDoc(doc, event.detail > 0)}
                               className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#133F68] hover:bg-[#0054A6] text-white text-[11px] font-bold uppercase tracking-wider cursor-pointer font-eiu-display transition-colors"
                             >
                               <FileText className="w-3.5 h-3.5 shrink-0" />
@@ -880,10 +887,8 @@ function VanBanContent({
          ===================================================================== */}
       {selectedDoc && (
         <div
-          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 sm:p-6 overflow-y-auto"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) closeDocModal();
-          }}
+          {...dialog.overlayProps}
+          className="hsv-public-overlay fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 sm:p-6 overflow-y-auto"
         >
           <div
             ref={docModalRef}
@@ -891,7 +896,7 @@ function VanBanContent({
             aria-modal="true"
             aria-labelledby="modal-doc-title"
             tabIndex={-1}
-            className="bg-white max-w-3xl w-full border-2 border-[#133F68] shadow-2xl overflow-hidden my-auto focus:outline-none"
+            className="hsv-public-dialog bg-white max-w-3xl w-full border-2 border-[#133F68] shadow-2xl overflow-hidden my-auto focus:outline-none"
           >
             {/* Header Popup */}
             <div className="bg-[#133F68] text-white px-5 sm:px-6 py-4 flex items-center justify-between gap-3 border-b-3 border-[#A68556]">
@@ -903,7 +908,7 @@ function VanBanContent({
               </div>
               <button
                 type="button"
-                onClick={closeDocModal}
+                onClick={dialog.requestClose}
                 aria-label="Đóng cửa sổ chi tiết văn bản"
                 className="w-11 h-11 -mr-2 rounded-full hover:bg-white/10 flex items-center justify-center text-white/80 hover:text-white transition-colors cursor-pointer shrink-0"
               >
@@ -1184,7 +1189,7 @@ function VanBanContent({
                 )}
                 <button
                   type="button"
-                  onClick={closeDocModal}
+                  onClick={dialog.requestClose}
                   className="min-h-[44px] px-5 py-2.5 bg-[#133F68] hover:bg-[#02294E] text-white font-bold uppercase font-eiu-display cursor-pointer"
                 >
                   Đóng

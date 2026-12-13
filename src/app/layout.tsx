@@ -1,3 +1,4 @@
+import { StorageGuard } from '@/components/operations/storage-guard';
 import type { Metadata } from 'next';
 import {
   Be_Vietnam_Pro,
@@ -134,7 +135,7 @@ export default function RootLayout({
         </a>
 
         <div suppressHydrationWarning className="flex-1 flex flex-col">
-          {children}
+          <StorageGuard>{children}</StorageGuard>
         </div>
       </body>
     </html>

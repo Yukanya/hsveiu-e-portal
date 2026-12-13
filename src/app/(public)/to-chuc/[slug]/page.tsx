@@ -119,6 +119,8 @@ function UnitMicrositeContent({ slug }: { slug: string }) {
      ======================================================================== */
   if (club) {
     const sv5tBenefit = getClubSv5tBenefit(club);
+    const receivesRequests = preview && state.accounts.some(a => a.unitId === club.slug)
+      && state.units.some(u => u.id === club.slug && !u.archived);
     const recruiting = preview ? enrollmentOpen(state, club.slug) : club.recruitmentOpen;
     const directoryProfile = EIU_CLUBS_DIRECTORY.find((c) => c.slug === club.slug);
     const siblingClubs = CLUB_UNITS.filter(
@@ -308,7 +310,7 @@ function UnitMicrositeContent({ slug }: { slug: string }) {
                 </div>
 
                 <div className="p-5">
-                  {recruiting ? <Link href="/portal?section=units" className="inline-flex min-h-11 items-center gap-2 font-bold text-[#0054A6] underline">Ứng tuyển trong Hồ sơ Hội viên <ChevronRight size={16} /></Link> : <p className="text-sm text-slate-600">Chưa có đợt tuyển đang mở.</p>}
+                  {(preview ? receivesRequests : recruiting) ? <Link href={`/portal?section=units&unit=${encodeURIComponent(club.slug)}`} className="inline-flex min-h-11 items-center gap-2 font-bold text-[#0054A6] underline">{recruiting ? 'Ứng tuyển trong Hồ sơ Hội viên' : 'Gửi yêu cầu tham gia'} <ChevronRight size={16} /></Link> : <p className="text-sm text-slate-600">Chưa có đợt tuyển đang mở.</p>}
                 </div>
               </div>
             </div>
@@ -560,13 +562,7 @@ function UnitMicrositeContent({ slug }: { slug: string }) {
               </div>
             </div>
 
-            {/* 3. Đề xuất Sinh hoạt Chuyên đề / Hỗ trợ Sơ duyệt SV5T Chi hội */}
-            <div className="bg-white border border-slate-200">
-              <div className="bg-[#133F68] text-white px-5 py-3 text-xs font-bold uppercase tracking-wider font-eiu-display">
-                Liên hệ BCH {b.name} và Đăng ký Hỗ trợ Hồ sơ SV5T Cấp 1
-              </div>
-              <div className="p-5"><Link href="/portal?section=applications" className="inline-flex min-h-11 items-center gap-2 font-bold text-[#0054A6] underline">Nộp hồ sơ và minh chứng <ChevronRight size={16} /></Link></div>
-            </div>
+
           </div>
 
           {/* CỘT PHẢI (4/12): Thông tin Cụm Khoa & Các Chi hội Cùng Khoa */}

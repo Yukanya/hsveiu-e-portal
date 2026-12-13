@@ -1,13 +1,15 @@
 'use client';
 
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { messageReviews } from '@/lib/operations/member-messages';
+import { MessageReview } from './member-messages';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowUpRight, ChevronRight, QrCode } from 'lucide-react';
 import { DeterministicQrCode } from '@/components/shared/deterministic-qr';
 import { documentAuthorities } from '@/lib/operations/document-authorities';
 import { RichContent } from '@/components/shared/rich-content';
-import { changeOperations } from '@/lib/operations/store';
+import { saveOperationsChange } from '@/lib/operations/store';
 import { officeHref, PUBLIC_LINKS } from '@/lib/operations/public-links';
 import {
   AREAS,
@@ -31,7 +33,6 @@ import {
   requestEventCertificate,
   canSeeDossier,
   contentActions,
-  createHistory,
   dossierActions,
   dossierArea,
   seesTicket,
@@ -39,7 +40,6 @@ import {
   transitionDossier,
 } from '@/lib/operations/workflows';
 import { OfficeForm, ResponseFields,
-  AttachmentField,
   DetailHeader,
   Empty,
   Feedback,
@@ -68,21 +68,19 @@ export function ReviewActions({
   actions,
   change,
   information,
-  needsCouncil = false,
 }: {
   actions: string[];
-  change: (action: string, note: string, council: string) => Promise<boolean>;
+  change: (action: string, note: string) => Promise<boolean>;
   information?: { expanded: boolean; toggle: () => void };
-  needsCouncil?: boolean;
 }) {
   const [pending, setPending] = useState('');
   const [saving, setSaving] = useState(false);
   const validPending = actions.includes(pending) ? pending : '';
   if (!actions.length && !information) return null;
   const buttons = information ? [...actions, 'Gửi thêm thông tin'] : actions;
-  async function submit(action: string, note = '', council = '') {
+  async function submit(action: string, note = '') {
     setSaving(true);
-    if (await change(action, note, council)) setPending('');
+    if (await change(action, note)) setPending('');
     setSaving(false);
   }
   return (
@@ -115,15 +113,14 @@ export function ReviewActions({
           onSubmit={(event) => {
             event.preventDefault();
             const data = new FormData(event.currentTarget);
-            void submit(validPending, textField(data, 'note'), textField(data, 'council'));
+            void submit(validPending, textField(data, 'note'));
           }}
         >
           {validPending === 'Ghi nhận ban hành' ? (
-            <div className={needsCouncil ? styles.formGrid : undefined}>
+            <div>
               <Field label="Số quyết định đã ký">
                 <input name="note" placeholder="Ví dụ 42/QĐ-HSV" required />
               </Field>
-              {needsCouncil && <Field label="Kết quả Hội đồng xét duyệt"><textarea name="council" required /></Field>}
             </div>
           ) : (
             <Field label="Nội dung phản hồi"><textarea name="note" required /></Field>
@@ -163,9 +160,9 @@ export function ContentDetail({
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     setSavingInformation(true);
-    const ok = await run(async () => {
-      const files = await readAttachments(data);
-      changeOperations((current) => addContentWorkInformation(current, account, item.id, textField(data, 'note'), files));
+    const ok = await run(async (uploads) => {
+      const files = await readAttachments(data, uploads);
+      await saveOperationsChange((current) => addContentWorkInformation(current, account, item.id, textField(data, 'note'), files));
     }, 'Đã gửi thông tin bổ sung.');
     setSavingInformation(false);
     if (ok) setAddingInformation(false);
@@ -193,6 +190,7 @@ export function ContentDetail({
             <p><strong>Cơ quan tham mưu</strong> · {authorities.advisingBody || 'Chưa ghi nhận'}</p>
           </>
         )}
+        {item.hsvPoints ? <p>+{item.hsvPoints} HSVPoint</p> : null}
         {item.kind === 'event' && item.volunteerApproval && <p>Căn cứ công nhận ngày tình nguyện · {item.volunteerApproval} · {item.volunteerDays} ngày</p>}
         <FileLinks files={item.attachments} legacy={item.attachment} />
         {item.quiz && (
@@ -224,6 +222,7 @@ export function ContentDetail({
               ) : <p>{item.description}</p>}
               <div className={styles.previewMeta}>
                 <span>
+                  {item.hsvPoints ? `+${item.hsvPoints} HSVPoint · ` : ''}
                   {item.kind === 'news' ? 'Ban Tuyên giáo – Phong trào' : `Chỉ tiêu: ${item.capacity || 50} sinh viên`}
                 </span>
                 <span className="font-bold text-[var(--eiu-navy-primary)]">
@@ -280,16 +279,21 @@ export function Attendance({
 }) {
   const { edit, feedback } = useChange();
   const session = state.checkins.find((row) => row.eventId === event.id);
-  const registrations = state.registrations.filter((item) => item.eventId === event.id);
-  const present = state.members
-    .filter((member) => registrations.some((row) => row.memberId === member.id && row.status === 'present'))
-    .sort((a, b) => a.studentId.localeCompare(b.studentId));
+  const { registrations, members, present, waiting } = useMemo(() => {
+    const members = new Map(state.members.map(row => [row.id, row]));
+    const registrations = state.registrations.filter(row => row.eventId === event.id);
+    registrations.sort((a, b) => (members.get(a.memberId)?.studentId ?? '').localeCompare(members.get(b.memberId)?.studentId ?? ''));
+    const present = registrations.filter(row => row.status === 'present');
+    const waiting = registrations.filter(row => row.status === 'waiting').length;
+    return { registrations, members, present, waiting };
+  }, [state.members, state.registrations, event.id]);
   const existing = state.dossiers.find((row) => row.eventId === event.id && row.kind === 'certificate');
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
-    const timer = window.setInterval(() => setNow(Date.now()), 1000);
-    return () => window.clearInterval(timer);
-  }, []);
+    if (!session || session.closed) return;
+    const timer = window.setTimeout(() => setNow(Date.now()), Math.max(0, session.until - Date.now()));
+    return () => window.clearTimeout(timer);
+  }, [session]);
   const active = session && !session.closed && session.until > now;
   const checkinPath = active ? `/portal?section=activities&checkin=${session.code}` : '';
   const checkinUrl =
@@ -304,7 +308,7 @@ export function Attendance({
   async function certificate() {
     const id = crypto.randomUUID();
     const success = await edit((current) => requestEventCertificate(current, account, event.id, id));
-    if (success) navigate('dossiers', id);
+    if (success) navigate('certificates', id);
   }
 
   return (
@@ -338,7 +342,6 @@ export function Attendance({
           <div className={styles.qr}>
             <DeterministicQrCode value={checkinUrl} size={108} label="QR điểm danh sự kiện" />
             <div>
-              <code>{session.code}</code>
               <p className={styles.hint}>
                 Hết hạn lúc{' '}
                 {new Date(session.until).toLocaleTimeString('vi-VN', {
@@ -347,13 +350,12 @@ export function Attendance({
                   minute: '2-digit',
                 })}
               </p>
-              <Go href={checkinPath}>Mở màn hình điểm danh</Go>
             </div>
           </div>
         )}
         <p>
-          {present.length} đã điểm danh · {registrations.filter((item) => item.status === 'registered').length}{' '}
-          đã đăng ký · {registrations.filter((item) => item.status === 'waiting').length} trong danh sách chờ
+          {present.length} đã điểm danh · {registrations.length - waiting - present.length}{' '}
+          đã đăng ký · {waiting} trong danh sách chờ
         </p>
         {registrations.length > 0 && (
           <div className={styles.tableWrap}>
@@ -366,14 +368,8 @@ export function Attendance({
                 </tr>
               </thead>
               <tbody>
-                {[...registrations]
-                  .sort((a, b) =>
-                    (state.members.find((item) => item.id === a.memberId)?.studentId || '').localeCompare(
-                      state.members.find((item) => item.id === b.memberId)?.studentId || ''
-                    )
-                  )
-                  .map((row) => {
-                    const member = state.members.find((item) => item.id === row.memberId);
+                {registrations.map((row) => {
+                    const member = members.get(row.memberId);
                     return (
                       <tr key={row.memberId}>
                         <td className={styles.serifNum}>{member?.studentId}</td>
@@ -389,7 +385,7 @@ export function Attendance({
           </div>
         )}
         {existing ? (
-          <Go href={officeHref('dossiers', existing.id)}>Xem đề nghị cấp GCN</Go>
+          <Go href={officeHref('certificates', existing.id)}>Xem đề nghị cấp GCN</Go>
         ) : (
           <button
             type="button"
@@ -416,7 +412,7 @@ function DossierDetail({
   state: OperationsState;
   account: Account;
   item: Dossier;
-  change: (action: string, note: string, council: string) => Promise<boolean>;
+  change: (action: string, note: string) => Promise<boolean>;
 }) {
   const recipients = item.certificates?.map((row) => ({ id: row.memberId, name: row.fullName, studentId: row.studentId, email: row.email }))
     ?? state.members.filter((member) => item.recipients?.includes(member.id))
@@ -469,7 +465,6 @@ function DossierDetail({
       )}
       <ReviewActions
         actions={dossierActions(state, account, item)}
-        needsCouncil={item.kind === 'sv5t' || item.kind === 'collective'}
         change={change}
       />
       <History entries={item.history} />
@@ -477,126 +472,26 @@ function DossierDetail({
   );
 }
 
-export function DossiersPanel({
-  state,
-  account,
-  id,
-  navigate,
-}: {
-  state: OperationsState;
-  account: Account;
-  id?: string;
-  navigate: (section: string, id?: string) => void;
+export function CertificatesPanel({ state, account, id }: {
+  state: OperationsState; account: Account; id?: string;
 }) {
-  const [showForm, setShowForm] = useState(false);
-  const { run, edit, feedback } = useChange();
+  const { edit, feedback } = useChange();
   const records = state.dossiers.filter((item) => canSeeDossier(state, account, item));
   const selected = id ? records.find((item) => item.id === id) : records[0];
-
-  async function create(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!account.unitId) return;
-    const data = new FormData(event.currentTarget);
-    const dossierId = crypto.randomUUID();
-    const ok = await run(async () => {
-      const title = textField(data, 'title');
-      if (!title) throw new Error('Nhập tiêu đề hồ sơ tập thể.');
-      const attachments = await readAttachments(data);
-      const item: Dossier = {
-        id: dossierId,
-        title,
-        kind: data.get('kind') === 'collective' ? 'collective' : 'award',
-        description: textField(data, 'description'),
-        unitId: account.unitId,
-        attachments,
-        status: 'organize',
-        history: createHistory(account.id, 'Trình Ban Tổ chức và Xây dựng Hội'),
-      };
-      const { changeOperations } = await import('@/lib/operations/store');
-      changeOperations((current) => ({ ...current, dossiers: [item, ...current.dossiers] }));
-    });
-    if (ok) {
-      setShowForm(false);
-      navigate('dossiers', dossierId);
-    }
-  }
-
-  return (
-    <div className={styles.columns}>
-      <Section
-        title="Danh sách hồ sơ"
-        side={
-          account.unitId && (
-            <button type="button" className={styles.secondary} onClick={() => setShowForm(!showForm)}>
-              {showForm ? 'Đóng' : 'Trình hồ sơ tập thể'}
-            </button>
-          )
-        }
-      >
-        {records.length ? (
-          <ul className={styles.list}>
-            {records.map((item) => (
-              <li key={item.id}>
-                <Link
-                  href={officeHref('dossiers', item.id)}
-                  data-selected={!showForm && selected?.id === item.id ? 'true' : undefined}
-                  aria-current={!showForm && selected?.id === item.id ? 'true' : undefined}
-                  className={styles.rowLink}
-                  onClick={() => setShowForm(false)}
-                >
-                  <span>
-                    <strong>{item.title}</strong>
-                    <small>{DOSSIER_LABELS[item.kind]}</small>
-                  </span>
-                  <Status value={item.status} />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <Empty>Chưa có hồ sơ thuộc phạm vi xử lý.</Empty>
-        )}
-      </Section>
-      <Section title={showForm ? 'Trình hồ sơ tập thể' : 'Chi tiết hồ sơ'}>
-        {feedback}
-        {showForm ? (
-          <div className={styles.padded}>
-            <OfficeForm className={styles.form} onSubmit={create}>
-              <Field label="Loại hồ sơ">
-                <select name="kind">
-                  <option value="award">Khen thưởng tập thể</option>
-                  <option value="collective">Tập thể Sinh viên 5 tốt</option>
-                </select>
-              </Field>
-              <Field label="Tiêu đề">
-                <input name="title" required />
-              </Field>
-              <Field label="Nội dung trình">
-                <textarea name="description" required />
-              </Field>
-              <AttachmentField label="Tệp minh chứng" />
-              <button className={styles.primary}>Trình Ban Tổ chức</button>
-            </OfficeForm>
-          </div>
-        ) : selected ? (
-          <DossierDetail
-            key={selected.id}
-            state={state}
-            account={account}
-            item={selected}
-            change={(action, note, council) =>
-              edit(
-                (current) => transitionDossier(current, account, selected.id, action, note, council),
-                'Đã cập nhật hồ sơ.'
-              )
-            }
-          />
-        ) : (
-          <Empty>Chọn một hồ sơ mà tài khoản được phép xem.</Empty>
-        )}
-      </Section>
-    </div>
-  );
+  return <div className={styles.columns}>
+    <Section title="Đề nghị cấp giấy chứng nhận">
+      {records.length ? <ul className={styles.list}>{records.map((item) => <li key={item.id}>
+        <Link href={officeHref('certificates', item.id)} className={styles.rowLink} aria-current={selected?.id === item.id ? 'page' : undefined}>
+          <strong>{item.title}</strong><Status value={item.status} />
+        </Link>
+      </li>)}</ul> : <Empty>Chưa có đề nghị cấp giấy chứng nhận.</Empty>}
+    </Section>
+    <Section title="Chi tiết đề nghị">{feedback}
+      {selected ? <DossierDetail key={selected.id} state={state} account={account} item={selected}
+        change={(action, note) => edit((current) => transitionDossier(current, account, selected.id, action, note))} />
+        : <Empty>Chọn đề nghị thuộc phạm vi xử lý.</Empty>}
+    </Section>
+  </div>;
 }
 
 export function ApprovalPanel({
@@ -608,15 +503,18 @@ export function ApprovalPanel({
   account: Account;
   id?: string;
 }) {
-  const { edit, feedback } = useChange();
+  const { edit, feedback, clearFeedback } = useChange();
   const [modalId, setModalId] = useState<string | null>(id || null);
-  const [consultationResult, setConsultationResult] = useState('');
+  const [result, setResult] = useState<{ message: string; pointer: boolean }>();
+  const pointerAction = useRef(false);
+  const consultationPointer = useRef(false);
+  const currentReview = useRef(modalId);
   const resultRef = useRef<HTMLDivElement>(null);
 
   const content = state.content.filter(
     (item) => item.status === 'review' && canApprove(account, CONTENT_AREA[item.kind], state)
   );
-  const dossiers = state.dossiers.filter(
+  const dossiers = state.dossiers.filter((item) => item.kind === 'certificate').filter(
     (item) =>
       (item.status === 'approval' && canApprove(account, dossierArea(item), state)) ||
       (item.status === 'issuing' && account.id === 'ct')
@@ -625,8 +523,10 @@ export function ApprovalPanel({
   const consultations = state.tickets.filter((item) => item.kind === 'consultation'
     && item.owner !== account.id && seesTicket(account, item));
 
+  const pendingMessages = messageReviews(state, account);
+  const activeMessage = pendingMessages.find(item => item.id === modalId);
   const areaColumns = AREA_IDS.map((area) => ({
-    area, label: AREAS[area],
+    area, label: AREAS[area], messages: area === 'tg_tgpt' ? pendingMessages : [],
     areaContent: content.filter((item) => CONTENT_AREA[item.kind] === area),
     areaDossiers: dossiers.filter((item) => dossierArea(item) === area),
     areaConsultations: consultations.filter((item) => item.consultation?.area === area
@@ -638,24 +538,56 @@ export function ApprovalPanel({
   const selectedDossier =
     !activeContent && modalId ? dossiers.find((item) => item.id === modalId) : undefined;
   const activeConsultation = consultations.find((item) => item.id === modalId);
-  const modalOpen = Boolean(activeContent || selectedDossier || activeConsultation);
+  const modalOpen = Boolean(activeMessage || activeContent || selectedDossier || activeConsultation);
 
-  function finishReview(ok: boolean) {
-    if (ok) {
-      setModalId(null);
-      requestAnimationFrame(() => resultRef.current?.focus());
-    }
+  useLayoutEffect(() => {
+    // The dialog restores focus on unmount. Focus the result once its text is in the DOM.
+    if (result && !modalOpen) resultRef.current?.focus();
+  }, [result, modalOpen]);
+
+  function selectReview(next: string | null) {
+    currentReview.current = next;
+    pointerAction.current = false;
+    consultationPointer.current = false;
+    clearFeedback();
+    setResult(undefined);
+    setModalId(next);
+  }
+
+  function finishReview(message = '', pointer = false) {
+    if (currentReview.current !== modalId) return;
+    currentReview.current = null;
+    setModalId(null);
+    if (message) setResult({ message, pointer });
+  }
+
+  async function saveReview(change: Parameters<typeof edit>[0], message: string) {
+    // Capture the confirming action before the write, not the click that opened the review.
+    const pointer = pointerAction.current;
+    const ok = await edit(change, '');
+    if (ok) finishReview(message, pointer);
     return ok;
   }
 
   return (
-    <div className={styles.stack}>
-      <div ref={resultRef} tabIndex={-1} className="empty:hidden">
-        {!modalOpen && <>{feedback}<Feedback message={consultationResult} /></>}
+    <div
+      className={styles.stack}
+      onClickCapture={(event) => {
+        pointerAction.current = event.detail > 0 && event.target instanceof Element &&
+          Boolean(event.target.closest('dialog button'));
+      }}
+      onKeyDownCapture={() => { pointerAction.current = false; }}
+      onSubmitCapture={() => {
+        if (activeConsultation) consultationPointer.current = pointerAction.current;
+      }}
+    >
+      <div ref={resultRef} tabIndex={-1} className={`${styles.approvalResult} empty:hidden`}
+        data-motion={result?.pointer ? 'pointer' : undefined}>
+        {!modalOpen && <>{feedback}<Feedback message={result?.message} /></>}
       </div>
       <div className={styles.kanban4} aria-label="Bảng phê duyệt theo 4 mảng">
-        {areaColumns.map(({ area, label, areaContent, areaDossiers, areaConsultations, emptyMessage }) => {
-          const empty = !areaContent.length && !areaDossiers.length && !areaConsultations.length;
+        {areaColumns.map(({ area, label, areaContent, areaDossiers, areaConsultations, messages, emptyMessage }) => {
+          const empty = !messages.length && !areaContent.length && !areaDossiers.length && !areaConsultations.length;
           return (
             <section key={area} className={styles.kanbanCol} data-empty-group={empty || undefined} aria-label={label}>
               <div className={styles.kanbanColHead}>
@@ -666,16 +598,20 @@ export function ApprovalPanel({
                   <Empty>{emptyMessage}</Empty>
                 ) : (
                   <>
+                    {messages.map(item => (
+                      <WorkCard key={item.id} title={item.title} meta="Thông báo nhanh"
+                        badge={item.memberIds.length + ' người nhận'} onOpen={() => selectReview(item.id)} />
+                    ))}
                     {areaConsultations.map((item) => (
                       <WorkCard key={item.id} title={item.title} meta="Trình xin ý kiến Thường trực"
-                        badge={ticketStatusLabel(item)} onOpen={() => setModalId(item.id)} />
+                        badge={ticketStatusLabel(item)} onOpen={() => selectReview(item.id)} />
                     ))}
                     {areaContent.map((item) => (
                       <button
                         key={item.id}
                         type="button"
                         className={`${styles.kanbanCard} text-left cursor-pointer`}
-                        onClick={() => setModalId(item.id)}
+                        onClick={() => selectReview(item.id)}
                       >
                         <span className={styles.kanbanCardTitle}>{item.title}</span>
                         <div className={styles.kanbanCardMeta}>
@@ -692,7 +628,7 @@ export function ApprovalPanel({
                         key={item.id}
                         type="button"
                         className={`${styles.kanbanCard} text-left cursor-pointer`}
-                        onClick={() => setModalId(item.id)}
+                        onClick={() => selectReview(item.id)}
                       >
                         <span className={styles.kanbanCardTitle}>{item.title}</span>
                         <div className={styles.kanbanCardMeta}>{DOSSIER_LABELS[item.kind]}</div>
@@ -710,26 +646,26 @@ export function ApprovalPanel({
         })}
       </div>
 
-      <MobileEmptyGroups groups={areaColumns.filter((col) => !col.areaContent.length && !col.areaDossiers.length && !col.areaConsultations.length)
+      <MobileEmptyGroups groups={areaColumns.filter((col) => !col.messages.length && !col.areaContent.length && !col.areaDossiers.length && !col.areaConsultations.length)
         .map((col) => ({ label: col.label, reason: col.emptyMessage }))} />
 
       <Modal
         open={modalOpen}
         wide
         title="Chi tiết phê duyệt"
-        onClose={() => setModalId(null)}
+        onClose={() => selectReview(null)}
       >
         {modalOpen && feedback}
-        {activeConsultation ? (
+        {activeMessage ? (
+          <MessageReview item={activeMessage} account={account} state={state} onDone={() => finishReview()} />
+        ) : activeConsultation ? (
           <TicketDetail key={activeConsultation.id} account={account} state={state} item={activeConsultation} view="receiver"
             onResponse={(action) => {
               if (action === 'Phản hồi ý kiến Chủ tịch') {
-                setConsultationResult('Đã gửi ý kiến về người phụ trách phiếu.');
-                finishReview(true);
+                finishReview('Đã gửi ý kiến về người phụ trách phiếu.', consultationPointer.current);
               }
               if (action === 'Chuyển quyền phê duyệt cho Chủ tịch') {
-                setConsultationResult('Đã chuyển quyền xử lý phiếu này cho Chủ tịch.');
-                finishReview(true);
+                finishReview('Đã chuyển quyền xử lý phiếu này cho Chủ tịch.', consultationPointer.current);
               }
             }} />
         ) : activeContent ? (
@@ -738,10 +674,10 @@ export function ApprovalPanel({
             state={state}
             account={account}
             item={activeContent}
-            change={(action, note) => edit(
+            change={(action, note) => saveReview(
               (current) => transitionContent(current, account, activeContent.id, action, note),
               `Đã ${action.toLowerCase()} “${activeContent.title}”.`
-            ).then(finishReview)}
+            )}
           />
         ) : selectedDossier ? (
           <DossierDetail
@@ -749,11 +685,11 @@ export function ApprovalPanel({
             state={state}
             account={account}
             item={selectedDossier}
-            change={(action, note, council) =>
-              edit(
-                (current) => transitionDossier(current, account, selectedDossier.id, action, note, council),
+            change={(action, note) =>
+              saveReview(
+                (current) => transitionDossier(current, account, selectedDossier.id, action, note),
                 'Đã cập nhật hồ sơ.'
-              ).then(finishReview)
+              )
             }
           />
         ) : (

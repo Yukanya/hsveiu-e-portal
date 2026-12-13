@@ -34,7 +34,6 @@ import {
   requestEventCertificate,
   resolveBroadcastUnitIds,
   sanitizeRichHtml,
-  submitMemberDossier,
   submitConsultation,
   transitionContent,
   transitionDossier,
@@ -245,30 +244,14 @@ test('Duyệt theo phân công tại thời điểm thao tác và công bố đ�
   );
 });
 
-test('Hồ sơ SV5T đi qua cơ sở được chọn, chuyên môn, phê duyệt và kết quả Hội đồng', () => {
-  const id = 'mau-sv5t';
-  const branch = actor('ch_25cntt01');
-  const club = actor('clb_sv5t');
-  const chair = actor('ct');
-  const member = INITIAL_STATE.members[0];
-  let state = copy();
-  const getDossier = () => state.dossiers.find((item) => item.id === id)!;
-  assert.equal(canSeeDossier(state, club, getDossier()), false);
-  assert.deepEqual(dossierActions(state, chair, getDossier()), []);
-  assert.throws(() => transitionDossier(state, branch, id, 'Trả bổ sung'));
-  state = transitionDossier(state, branch, id, 'Trả bổ sung', 'Thêm minh chứng.');
-  assert.equal(canSeeDossier(state, actor('tcxdh'), getDossier()), false);
-  assert.throws(() => submitMemberDossier(state, INITIAL_STATE.members[1], getDossier(), id));
-  state = submitMemberDossier(state, member, getDossier(), id);
-  state = transitionDossier(state, branch, id, 'Xác nhận và chuyển hồ sơ');
-  state = transitionDossier(state, actor('tcxdh'), id, 'Chuyển thẩm định');
-  state = transitionDossier(state, actor('pt_tgpt'), id, 'Xác nhận chuyên môn');
-  state = transitionDossier(state, actor('tcxdh'), id, 'Trình phê duyệt');
-  state = transitionDossier(state, actor('pct_tbkt'), id, 'Phê duyệt');
-  assert.throws(() => transitionDossier(state, actor('pct_tbkt'), id, 'Ghi nhận ban hành', '42/QĐ-HSV'));
-  assert.throws(() => transitionDossier(state, chair, id, 'Ghi nhận ban hành', '42/QĐ-HSV'));
-  state = transitionDossier(state, chair, id, 'Ghi nhận ban hành', '42/QĐ-HSV', 'Hội đồng thông qua.');
-  assert.equal(getDossier().status, 'issued');
+test('Hồ sơ danh hiệu cũ chỉ còn là dữ liệu lưu trữ', () => {
+  const state = copy();
+  const item = state.dossiers.find((row) => row.id === 'mau-sv5t')!;
+  for (const account of state.accounts) {
+    assert.equal(canSeeDossier(state, account, item), false);
+    assert.deepEqual(dossierActions(state, account, item), []);
+    assert.throws(() => transitionDossier(state, account, item.id, 'Trả bổ sung', 'Bổ sung'));
+  }
 });
 
 test('Danh sách chờ nhận suất khi có chỗ, QR chặn điểm danh trùng và mã hết hạn', () => {
@@ -539,9 +522,10 @@ test('Thêm hội viên giữ hồ sơ gốc, cấp tài khoản giữ cơ sở 
   const [an, other] = state.members;
   const unit = { id: 'test-unit', name: 'Đơn vị thử', kind: 'club' as const };
   state.units.push(unit);
-  assert.equal(unitDisposition(state, unit.id), 'delete');
+  assert.equal(unitDisposition(state, unit.id), 'archive');
   assert.throws(() => saveRosterMembership(state, unit.id, { ...an, studentId: other.studentId }, { role: 'Thành viên' }, null));
-  const added = saveRosterMembership(state, unit.id, { ...an, name: 'Tên nhập khi thêm' }, { role: 'Thành viên' }, null);
+  const staleProfile = { ...an, name: 'Tên nhập khi thêm' };
+  const added = saveRosterMembership(state, unit.id, staleProfile, { role: 'Thành viên' }, null);
   assert.equal(added.members.find((row) => row.id === an.id)?.name, an.name);
   assert.equal(added.memberships.at(-1)?.memberId, an.id);
   const password = { salt: 'test', digest: 'test' };

@@ -1,5 +1,9 @@
 'use client';
 
+import { UnitAttributes } from './unit-attributes';
+import { respondToApplication } from '@/lib/operations/membership';
+import { UnitRoster } from './unit-roster';
+
 import { FieldErrors } from '@/lib/operations/field-errors';
 
 import { useId, useState, type FormEvent } from 'react';
@@ -17,10 +21,9 @@ import {
   VICE_IDS,
   dayLabel,
   localDay,
-  unitMemberRole,
 } from '@/lib/operations/model';
-import type { Account, MeetingRoom, OperationsState, Ticket, TicketKind } from '@/lib/operations/model';
-import { changeOperations } from '@/lib/operations/store';
+import type { Account, MeetingRoom, OperationsState, Ticket } from '@/lib/operations/model';
+import { saveOfficeChange, saveOperationsChange } from '@/lib/operations/store';
 import {
   canAddTicketInformation,
   createHistory,
@@ -86,22 +89,17 @@ function ticketColumnGroup(ticket: Ticket): 'leadership' | 'vphsv' | 'tg_tgpt' |
 }
 
 export function TicketForm({
-  account, state, preferred = 'office', onDone,
+  account, state, onDone,
 }: {
   account: Account;
   state: OperationsState;
-  preferred?: TicketKind;
   onDone: (id: string) => void;
 }) {
   const unitAccounts = state.accounts.filter((row) => row.id !== account.id
     && state.units.some((unit) => unit.id === row.unitId && !unit.archived));
-  const orgKind = preferred === 'membership' || preferred === 'transfer' ? preferred : 'organization';
-  const desiredTarget = preferred === 'creative' || preferred === 'event' || preferred === 'membership' || preferred === 'transfer' || preferred === 'organization'
-    ? TICKET_DESTINATION[preferred] : 'vphsv';
-  const [target, setTarget] = useState<TargetSelection | null>(desiredTarget === account.id ? null : desiredTarget);
+  const [target, setTarget] = useState<TargetSelection | null>(account.id === 'vphsv' ? null : 'vphsv');
   const [targetError, setTargetError] = useState(false);
   const targetErrorId = useId();
-  const assignedUnit = orgKind === 'membership' ? state.units.find((unit) => unit.id === account.unitId && !unit.archived) : undefined;
   const [saving, setSaving] = useState(false);
   const { run, feedback } = useChange();
   const targetGroups: Array<{ label: string; choices: { id: TargetSelection; label: string }[] }> = [
@@ -120,28 +118,18 @@ export function TicketForm({
     const data = new FormData(form);
     const id = crypto.randomUUID();
     setSaving(true);
-    const ok = await run(async () => {
+    const ok = await run(async (uploads) => {
       const title = textField(data, 'title');
       const description = textField(data, 'description');
       if (!title || !description) throw new Error('Nhập tiêu đề và nội dung yêu cầu.');
       if (!target) throw new Error('Chọn đơn vị tiếp nhận.');
       const targetAccountId = target === 'unit' ? textField(data, 'targetUnitAccount') : target;
-      const kind = target === 'tg_tgpt' ? 'creative' : target === 'pt_tgpt' ? 'event' : target === 'tcxdh' ? orgKind : 'office';
-      const attachments = await readAttachments(data);
-      const membership = kind === 'membership' || kind === 'transfer';
-      const unitId = kind === 'membership' && assignedUnit ? assignedUnit.id : textField(data, 'unit');
-      const memberId = textField(data, 'member');
-      changeOperations((current) => {
+      const kind = target === 'tg_tgpt' ? 'creative' : target === 'pt_tgpt' ? 'event' : target === 'tcxdh' ? 'organization' : 'office';
+      const attachments = await readAttachments(data, uploads);
+      await saveOperationsChange((current) => {
         validateTicketRecipient(current, account, kind, targetAccountId);
         if (target === 'unit' && !current.accounts.some((row) => row.id === targetAccountId && row.unitId)) {
           throw new FieldErrors({ targetUnitAccount: 'Chọn Cơ sở Hội tiếp nhận.' });
-        }
-        if (membership && current.memberships.some((row) => row.unitId === unitId && row.memberId === memberId)) {
-          throw new FieldErrors({ member: 'Hội viên đã thuộc đơn vị này.' });
-        }
-        if (membership && (!current.members.some((row) => row.id === memberId)
-          || !current.units.some((row) => row.id === unitId && !row.archived && (kind !== 'transfer' || row.kind === 'branch')))) {
-          throw new Error('Chọn đúng hội viên và đơn vị tiếp nhận.');
         }
         const targetGroup = target === 'ct' || target === 'pcttt' || target === 'pct_tbkt' ? 'leadership' : target;
         const item: Ticket = {
@@ -149,8 +137,6 @@ export function TicketForm({
           dueDate: textField(data, 'dueDate') || undefined,
           status: 'new',
           history: createHistory(account.id, 'Gửi yêu cầu'),
-          unitId: unitId || undefined,
-          memberId: memberId || undefined,
         };
         return { ...current, tickets: [item, ...current.tickets] };
       });
@@ -194,28 +180,6 @@ export function TicketForm({
             {unitAccounts.map((acc) => <option key={acc.id} value={acc.id}>{acc.name}</option>)}
           </select>
         </Field>
-      )}
-
-      {target === 'tcxdh' && (orgKind === 'membership' || orgKind === 'transfer') && (
-        <div className={styles.formGrid}>
-          <Field label="Hội viên">
-            <select name="member" required>
-              <option value="">Chọn hội viên</option>
-              {state.members.map((row) => <option key={row.id} value={row.id}>{row.name} · {row.studentId}</option>)}
-            </select>
-          </Field>
-          {assignedUnit ? (
-            <div><strong>Đơn vị tiếp nhận hồ sơ</strong><p>{assignedUnit.name}</p></div>
-          ) : (
-            <Field label="Đơn vị tiếp nhận hồ sơ">
-              <select name="unit" required>
-                <option value="">Chọn đơn vị</option>
-                {state.units.filter((row) => !row.archived && (orgKind !== 'transfer' || (row.kind === 'branch' && row.id !== account.unitId)))
-                  .map((row) => <option key={row.id} value={row.id}>{row.name}</option>)}
-              </select>
-            </Field>
-          )}
-        </div>
       )}
 
       <Field label="Mô tả nội dung"><textarea name="description" required maxLength={2000} rows={5} /></Field>
@@ -271,13 +235,10 @@ export function TicketDetail({ account, state, item, view = 'sender', onDone, on
 
   async function respond(action: string, data?: FormData) {
     setSaving(true);
-    const ok = await run(async () => {
+    const ok = await run(async (uploads) => {
       const note = data ? textField(data, 'note') : '';
-      const attachments = data ? await readAttachments(data) : [];
-      const commit = () => changeOperations((current) => transitionTicket(current, account, item.id, action, note, attachments));
-      if (isFacilityTicket(item.kind) && navigator.locks) await navigator.locks.request('hsv-eiu-facilities', commit);
-      else if (item.kind === 'consultation' && navigator.locks) await navigator.locks.request(`hsv-eiu-consultation:${item.id}`, commit);
-      else commit();
+      const attachments = data ? await readAttachments(data, uploads) : [];
+      await saveOperationsChange((current) => transitionTicket(current, account, item.id, action, note, attachments));
     }, 'Đã ghi nhận phản hồi.');
     setSaving(false);
     if (ok) {
@@ -536,7 +497,7 @@ function FacilityForm({ account, state, kind, previous, onDone }: {
     const data = new FormData(form);
     const id = crypto.randomUUID();
     setSaving(true);
-    const ok = await run(async () => {
+    const ok = await run(async (uploads) => {
       const title = textField(data, 'title');
       const description = textField(data, 'description');
       if (!title || !description) throw new Error('Nhập tiêu đề và mục đích sử dụng.');
@@ -544,7 +505,7 @@ function FacilityForm({ account, state, kind, previous, onDone }: {
       const roomStart = textField(data, 'roomStart');
       const item: Ticket = {
         id, kind, owner: account.id, targetAccountId: 'vphsv', targetGroup: 'vphsv', status: 'new',
-        title, description, attachments: await readAttachments(data),
+        title, description, attachments: await readAttachments(data, uploads),
         date: kind === 'room' ? roomStart.slice(0, 10) : textField(data, 'date'),
         ...(kind === 'room' ? {
           room: textField(data, 'room') as MeetingRoom,
@@ -560,13 +521,12 @@ function FacilityForm({ account, state, kind, previous, onDone }: {
         history: createHistory(account.id, previous ? `Gửi yêu cầu mượn lại · ${previous.title}`
           : kind === 'room' ? 'Gửi yêu cầu đặt phòng' : 'Gửi yêu cầu mượn tài sản'),
       };
-      const commit = () => changeOperations((current) => {
+      await saveOperationsChange((current) => {
         validateTicketRecipient(current, account, kind, 'vphsv');
         validateFacilityTicket(current, item);
         return { ...current, tickets: [item, ...current.tickets] };
       });
-      if (navigator.locks) await navigator.locks.request('hsv-eiu-facilities', commit);
-      else commit();
+
     }, 'Đã gửi phiếu đến Văn phòng.', form);
     setSaving(false);
     if (ok) onDone(id);
@@ -698,9 +658,9 @@ export function ConsultationPanel({ account, state, id }: { account: Account; st
     const data = new FormData(event.currentTarget);
     const createdId = crypto.randomUUID();
     setSaving(true);
-    const ok = await run(async () => {
-      const files = await readAttachments(data);
-      changeOperations((current) => submitConsultation(current, account, textField(data, 'title'), textField(data, 'description'), files, createdId));
+    const ok = await run(async (uploads) => {
+      const files = await readAttachments(data, uploads);
+      await saveOperationsChange((current) => submitConsultation(current, account, textField(data, 'title'), textField(data, 'description'), files, createdId));
     }, 'Đã trình xin ý kiến.');
     setSaving(false);
     if (ok) {
@@ -913,126 +873,20 @@ export function Delegation({ account, state }: { account: Account; state: Operat
   );
 }
 
-export function UnitManagement({
-  account,
-  state,
-  navigate,
-}: {
-  account: Account;
-  state: OperationsState;
-  navigate: (section: string, id?: string) => void;
-}) {
-  const [request, setRequest] = useState<TicketKind>();
+export function UnitManagement({account, state}: { account: Account; state: OperationsState }) {
   const unit = state.units.find((row) => row.id === account.unitId);
-  const { edit, feedback } = useChange();
+  const { edit, run, feedback } = useChange();
   if (!unit) return <Empty>Chưa xác định được đơn vị.</Empty>;
   const unitId = unit.id;
   const roster = state.memberships.filter((row) => row.unitId === unitId);
-  const memberLabel = unitMemberRole(unit).toLowerCase();
   const recruitment = state.recruitments.find((row) => row.unitId === unitId);
   const applications = state.applications.filter((row) => row.unitId === unitId);
   return (
     <div className={styles.stack}>
-      <div className={styles.columns}>
-        <Section title={unit.kind === 'branch' ? 'Danh sách hội viên' : unit.unitSubType === 'doi' ? 'Đội viên và cộng tác viên' : 'Thành viên và cộng tác viên'}>
-          {roster.length ? (
-            <ul className={styles.list}>
-              {roster.map((row) => {
-                const member = state.members.find((item) => item.id === row.memberId);
-                return (
-                  <li className={styles.row} key={row.memberId}>
-                    <span>
-                      <strong>{member?.name}</strong>
-                      <small>{member?.studentId}</small>
-                    </span>
-                    <span>{row.role}</span>
-                  </li>
-                );
-              })}
-            </ul>
-          ) : (
-            <Empty>Chưa có {memberLabel} được duyệt.</Empty>
-          )}
-          <div className={`${styles.padded} ${styles.actions}`}>
-            <button type="button" className={styles.secondary} onClick={() => setRequest('membership')}>
-              {unit.kind === 'branch' ? 'Đề nghị kết nạp' : `Đề nghị thêm ${memberLabel}`}
-            </button>
-            {unit.kind === 'branch' && (
-              <button type="button" className={styles.secondary} onClick={() => setRequest('transfer')}>
-                Đề nghị chuyển sinh hoạt
-              </button>
-            )}
-          </div>
-          {request && (
-            <div className={styles.padded}>
-              <TicketForm
-                key={request}
-                account={account}
-                state={state}
-                preferred={request}
-                onDone={(id) => {
-                  setRequest(undefined);
-                  navigate('tickets', id);
-                }}
-              />
-            </div>
-          )}
-        </Section>
-        <Section title={unit.kind === 'branch' ? 'Báo cáo học kỳ' : 'Hoạt động của đơn vị'}>
-          <div className={styles.padded}>
-            <OfficeForm
-              className={styles.form}
-              onSubmit={(event) => {
-                event.preventDefault();
-                const form = event.currentTarget;
-                const data = new FormData(form);
-                const title = textField(data, 'title');
-                void edit((current) => {
-                  if (!title) throw new Error('Nhập tên báo cáo hoặc hoạt động.');
-                  return {
-                    ...current,
-                    reports: [
-                      {
-                        id: crypto.randomUUID(),
-                        unitId,
-                        title,
-                        period: textField(data, 'period'),
-                        description: textField(data, 'description'),
-                      },
-                      ...current.reports,
-                    ],
-                  };
-                }, 'Đã lưu vào sổ hoạt động.').then((saved) => {
-                  if (saved) form.reset();
-                });
-              }}
-            >
-              <Field label={unit.kind === 'branch' ? 'Tên báo cáo' : 'Tên hoạt động'}>
-                <input name="title" required />
-              </Field>
-              <Field label={unit.kind === 'branch' ? 'Học kỳ' : 'Thời gian thực hiện'}>
-                <input name="period" required />
-              </Field>
-              <Field label="Kết quả hoạt động">
-                <textarea name="description" required />
-              </Field>
-              <button className={styles.primary}>Lưu {unit.kind === 'branch' ? 'báo cáo' : 'hoạt động'}</button>
-            </OfficeForm>
-          </div>
-          <ul className={styles.list}>
-            {state.reports
-              .filter((row) => row.unitId === unitId)
-              .map((report) => (
-                <li key={report.id} className={styles.padded}>
-                  <strong>{report.title}</strong>
-                  <p className={styles.hint}>
-                    {report.period} · {report.description}
-                  </p>
-                </li>
-              ))}
-          </ul>
-        </Section>
-      </div>
+      <Section title="Thông tin cơ sở Hội"><div className={styles.padded}>
+        <UnitAttributes unit={unit} coreCount={roster.filter(member => member.group === 'core').length} />
+      </div></Section>
+      <UnitRoster state={state} account={account} unit={unit} roster={roster} />
       {unit.kind === 'club' && (
         <div className={styles.columns}>
           <Section title="Đợt tuyển thành viên">
@@ -1077,7 +931,7 @@ export function UnitManagement({
               </OfficeForm>
             </div>
           </Section>
-          <Section title="Đơn ứng tuyển">
+          <Section title="Yêu cầu tham gia và đơn ứng tuyển">
             {!applications.length && <Empty>Chưa có đơn ứng tuyển cho đơn vị.</Empty>}
             <ul className={styles.list}>
               {applications.map((application) => (
@@ -1086,60 +940,16 @@ export function UnitManagement({
                     <strong>{state.members.find((row) => row.id === application.memberId)?.name}</strong> ·{' '}
                     <Status value={application.status} />
                   </p>
-                  <p className={styles.hint}>{application.description}</p>
+                  <p className={styles.hint}>{application.recruitmentTitle || 'Yêu cầu tham gia'} · {application.description}</p>
                   {application.status === 'new' && (
                     <div className={styles.actions}>
-                      <button
-                        type="button"
-                        className={styles.secondary}
-                        onClick={() =>
-                          void edit((current) => {
-                            const latest = current.applications.find((item) => item.id === application.id);
-                            if (latest?.status !== 'new') throw new Error('Đơn đã được xử lý.');
-                            validateTicketRecipient(current, account, 'membership', 'tcxdh');
-                            const ticket: Ticket = {
-                              id: crypto.randomUUID(),
-                              kind: 'membership',
-                              owner: account.id,
-                              status: 'new',
-                              title: `Duyệt thành viên · ${unit.name}`,
-                              description: application.description,
-                              unitId,
-                              memberId: application.memberId,
-                              applicationId: application.id,
-                              history: createHistory(account.id, 'Trình Ban Tổ chức và Xây dựng Hội'),
-                            };
-                            return {
-                              ...current,
-                              applications: current.applications.map((row) =>
-                                row.id === application.id ? { ...row, status: 'forwarded' } : row
-                              ),
-                              tickets: [ticket, ...current.tickets],
-                            };
-                          }, 'Đã trình Ban Tổ chức và Xây dựng Hội.')
-                        }
-                      >
-                        Trình Ban Tổ chức
-                      </button>
-                      <button
-                        type="button"
-                        className={styles.secondary}
-                        onClick={() =>
-                          void edit(
-                            (current) => ({
-                              ...current,
-                              applications: current.applications.map((row) =>
-                                row.id === application.id && row.status === 'new'
-                                  ? { ...row, status: 'rejected' }
-                                  : row
-                              ),
-                            }),
-                            'Đã từ chối đơn.'
-                          )
-                        }
-                      >
-                        Từ chối
-                      </button>
+                      {[true, false].map(accept => (
+                        <button key={String(accept)} type="button" className={accept ? styles.primary : styles.secondary}
+                          onClick={() => void run(() => saveOfficeChange(account.id, (s, actor) => respondToApplication(s, actor, application.id, accept)),
+                            accept ? 'Đã gửi đề nghị tiếp nhận đến Ban Tổ chức và Xây dựng Hội.' : 'Đã từ chối đơn.')}>
+                          {accept ? 'Đồng ý' : 'Từ chối'}
+                        </button>
+                      ))}
                     </div>
                   )}
                 </li>
@@ -1149,9 +959,8 @@ export function UnitManagement({
         </div>
       )}
       {feedback}
-      <Link className={styles.inlineLink} href={officeHref('dossiers')}>
-        {unit.kind === 'branch' ? 'Xác nhận minh chứng và sơ duyệt hồ sơ' : 'Hồ sơ khen thưởng và danh hiệu'}{' '}
-        <ChevronRight size={16} aria-hidden="true" />
+      <Link className={styles.inlineLink} href={officeHref('reports')}>
+        Báo cáo của cơ sở <ChevronRight size={16} aria-hidden="true" />
       </Link>
     </div>
   );

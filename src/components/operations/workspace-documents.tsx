@@ -7,7 +7,7 @@ import { OFFICIAL_DOCUMENTS } from '@/data/mock-data';
 import { AREAS, STATUS_LABELS, attachmentList, contentHistory, contentStatusLabel, dayLabel, isPublicationHidden, localDay } from '@/lib/operations/model';
 import type { Account, Attachment, Content, OperationsState } from '@/lib/operations/model';
 import { documentAuthorities, isSchoolDocumentIssuer, SCHOOL_DOCUMENT_ISSUERS } from '@/lib/operations/document-authorities';
-import { changeOperations } from '@/lib/operations/store';
+import { saveOperationsChange } from '@/lib/operations/store';
 import {
   canOperate,
   canSeeContent,
@@ -171,7 +171,7 @@ export function DocumentsPanel({
     const data = new FormData(form);
     const id = `vb-${crypto.randomUUID().slice(0, 8)}`;
     setSaving(true);
-    const ok = await run(async () => {
+    const ok = await run(async (uploads) => {
       const title = textField(data, 'title');
       const number = textField(data, 'number');
       if (!title || !number) throw new Error('Nhập đầy đủ số ký hiệu và trích yếu văn bản.');
@@ -181,7 +181,7 @@ export function DocumentsPanel({
       if (direction === 'in' && !incomingIssuer) throw new Error('Nhập cơ quan ban hành ghi trên văn bản đến.');
       const issuingBody = direction === 'out' && isSchoolDocumentIssuer(category)
         ? SCHOOL_DOCUMENT_ISSUERS[category] : incomingIssuer;
-      const attachments = await readAttachments(data);
+      const attachments = await readAttachments(data, uploads);
       const content: Content = {
         id,
         kind: 'document',
@@ -206,7 +206,7 @@ export function DocumentsPanel({
           visibilityDraft === 'internal' ? 'Lưu văn bản nội bộ' : 'Tạo bản nháp văn bản công khai'
         ),
       };
-      changeOperations((current) => {
+      await saveOperationsChange((current) => {
         if (!canOperate(account, 'vphsv')) throw new Error('Tài khoản chưa có quyền tạo văn bản.');
         return { ...current, content: [content, ...current.content] };
       });

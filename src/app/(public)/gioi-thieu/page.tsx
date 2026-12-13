@@ -6,6 +6,7 @@ import Image from 'next/image';
 import { useSearchParams } from 'next/navigation';
 import { SubpageBanner } from '@/components/public/subpage-banner';
 import { useFocusTrap } from '@/hooks/use-focus-trap';
+import { usePublicDialogMotion } from '@/hooks/use-public-dialog-motion';
 import {
   FACULTY_METADATA,
   STAFF_MEMBERS,
@@ -49,7 +50,7 @@ function StaffCompactCard({
   roleHighlight: string;
   subLabel?: string;
   featured?: boolean;
-  onSelect: (m: StaffMember) => void;
+  onSelect: (m: StaffMember, pointer: boolean) => void;
 }) {
   const displayName = member.fullName;
   const initials = displayName
@@ -62,7 +63,7 @@ function StaffCompactCard({
   return (
     <button
       type="button"
-      onClick={() => onSelect(member)}
+      onClick={(event) => onSelect(member, event.detail > 0)}
       className={`w-full text-left bg-white border transition-colors cursor-pointer group flex items-start gap-4 p-4 ${
         featured
           ? 'border-2 border-[#133F68] shadow-2xs'
@@ -161,7 +162,8 @@ function GioiThieuContent({
   }, []);
 
   const closeStaffModal = useCallback(() => setSelectedStaff(null), []);
-  useFocusTrap(Boolean(selectedStaff), staffModalRef, closeStaffModal);
+  const dialog = usePublicDialogMotion(Boolean(selectedStaff), closeStaffModal);
+  useFocusTrap(Boolean(selectedStaff), staffModalRef, dialog.closeImmediately);
 
   const president = STAFF_MEMBERS.find((m) => m.bchRole === 'Chủ tịch')!;
   const vicePresidents = STAFF_MEMBERS.filter(
@@ -189,10 +191,15 @@ function GioiThieuContent({
     (d) => d.id === activeBranch
   );
 
-  const openStaffById = (staffId?: string) => {
+  function openStaff(member: StaffMember, pointer: boolean) {
+    dialog.openFromPointer(pointer);
+    setSelectedStaff(member);
+  }
+
+  const openStaffById = (staffId: string | undefined, pointer: boolean) => {
     if (!staffId) return;
     const found = STAFF_MEMBERS.find((m) => m.id === staffId);
-    if (found) setSelectedStaff(found);
+    if (found) openStaff(found, pointer);
   };
 
   return (
@@ -842,7 +849,7 @@ function GioiThieuContent({
                       member={president}
                       roleHighlight="Chủ tịch HSV Trường"
                       featured
-                      onSelect={setSelectedStaff}
+                      onSelect={openStaff}
                     />
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       {vicePresidents.map((vp) => (
@@ -851,7 +858,7 @@ function GioiThieuContent({
                           member={vp}
                           roleHighlight={`${vp.bchRole} HSV Trường`}
                           featured
-                          onSelect={setSelectedStaff}
+                          onSelect={openStaff}
                         />
                       ))}
                     </div>
@@ -867,7 +874,7 @@ function GioiThieuContent({
                           key={m.id}
                           member={m}
                           roleHighlight="Ủy viên Ban Thư ký"
-                          onSelect={setSelectedStaff}
+                          onSelect={openStaff}
                         />
                       ))}
                     </div>
@@ -884,7 +891,7 @@ function GioiThieuContent({
                           key={m.id}
                           member={m}
                           roleHighlight="Ủy viên Ban Chấp hành"
-                          onSelect={setSelectedStaff}
+                          onSelect={openStaff}
                         />
                       ))}
                     </div>
@@ -900,7 +907,7 @@ function GioiThieuContent({
                     roleHighlight="Chủ tịch HSV Trường"
                     subLabel={president.internalDeptRole}
                     featured
-                    onSelect={setSelectedStaff}
+                    onSelect={openStaff}
                   />
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {vicePresidents.map((vp) => (
@@ -910,7 +917,7 @@ function GioiThieuContent({
                         roleHighlight={`${vp.bchRole} HSV Trường`}
                         subLabel={vp.internalDeptRole}
                         featured
-                        onSelect={setSelectedStaff}
+                        onSelect={openStaff}
                       />
                     ))}
                   </div>
@@ -921,7 +928,7 @@ function GioiThieuContent({
                         member={m}
                         roleHighlight="Ủy viên Ban Thư ký"
                         subLabel={m.internalDeptRole}
-                        onSelect={setSelectedStaff}
+                        onSelect={openStaff}
                       />
                     ))}
                   </div>
@@ -937,14 +944,14 @@ function GioiThieuContent({
                       roleHighlight="Trưởng Ban Kiểm tra"
                       subLabel="Phó Chủ tịch HSV Trường • Trưởng Ban Tổ chức và Xây dựng Hội"
                       featured
-                      onSelect={setSelectedStaff}
+                      onSelect={openStaff}
                     />
                     <StaffCompactCard
                       member={bktDeputy}
                       roleHighlight="Phó Trưởng Ban Kiểm tra"
                       subLabel="Ủy viên BCH • Trưởng Ban Tuyên giáo – Phong trào (Mảng Tuyên giáo | Ban TG-PT)"
                       featured
-                      onSelect={setSelectedStaff}
+                      onSelect={openStaff}
                     />
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -953,7 +960,7 @@ function GioiThieuContent({
                         key={m.id}
                         member={m}
                         roleHighlight="Ủy viên Ban Kiểm tra"
-                        onSelect={setSelectedStaff}
+                        onSelect={openStaff}
                       />
                     ))}
                   </div>
@@ -974,7 +981,7 @@ function GioiThieuContent({
                     </div>
                     <button
                       type="button"
-                      onClick={() => openStaffById(selectedDept.coordinatorStaffId)}
+                      onClick={(event) => openStaffById(selectedDept.coordinatorStaffId, event.detail > 0)}
                       className="bg-[#F8FAFC] hover:bg-[#EAE3D2]/50 border border-slate-300 px-4 py-3 text-left transition-colors cursor-pointer shrink-0"
                     >
                       <div className="text-[11px] font-bold uppercase text-[#8E6D3E] font-eiu-display">
@@ -1003,7 +1010,7 @@ function GioiThieuContent({
                           {...(clickable
                             ? {
                                 type: 'button' as const,
-                                onClick: () => openStaffById(officer.staffId),
+                                onClick: (event: React.MouseEvent) => openStaffById(officer.staffId, event.detail > 0),
                               }
                             : {})}
                           className={`text-left border p-4 space-y-1.5 transition-colors ${
@@ -1055,8 +1062,8 @@ function GioiThieuContent({
       {/* Modal Hồ sơ Cán bộ (Ẩn SĐT cá nhân & Ngày sinh theo quy tắc bảo mật công khai) */}
       {selectedStaff && (
         <div
-          className="fixed inset-0 z-50 bg-slate-900/65 flex items-center justify-center p-4 overflow-y-auto"
-          onClick={closeStaffModal}
+          {...dialog.overlayProps}
+          className="hsv-public-overlay fixed inset-0 z-50 bg-slate-900/65 flex items-center justify-center p-4 overflow-y-auto"
         >
           <div
             ref={staffModalRef}
@@ -1064,8 +1071,7 @@ function GioiThieuContent({
             aria-modal="true"
             aria-label={`Hồ sơ cán bộ ${selectedStaff.fullName}`}
             tabIndex={-1}
-            className="bg-white max-w-xl w-full border-2 border-[#133F68] shadow-2xl overflow-hidden my-auto focus:outline-none"
-            onClick={(e) => e.stopPropagation()}
+            className="hsv-public-dialog bg-white max-w-xl w-full border-2 border-[#133F68] shadow-2xl overflow-hidden my-auto focus:outline-none"
           >
             <div className="bg-[#133F68] text-white px-5 py-4 flex items-center justify-between gap-3 border-b-3 border-[#A68556]">
               <div className="flex items-center gap-3 min-w-0">
@@ -1081,7 +1087,7 @@ function GioiThieuContent({
               </div>
               <button
                 type="button"
-                onClick={closeStaffModal}
+                onClick={dialog.requestClose}
                 aria-label="Đóng hồ sơ"
                 className="w-11 h-11 -mr-2 rounded-full hover:bg-white/10 flex items-center justify-center text-white/80 hover:text-white transition-colors cursor-pointer shrink-0"
               >

@@ -1,3 +1,4 @@
+import { awardPoints } from '@/lib/operations/points';
 import { isPublicationHidden } from '@/lib/operations/model';
 import type { Account, Content, ContestAnswer, ContestAttempt, ContestQuestionDraft, Member, OperationsState } from '@/lib/operations/model';
 
@@ -73,10 +74,12 @@ function publishedContest(state: OperationsState, id: string) {
 }
 
 function replaceAttempt(state: OperationsState, updated: ContestAttempt) {
-  return { ...state, contestAttempts: (state.contestAttempts ?? []).map((row) => row.id === updated.id ? updated : row) };
+  const next = { ...state, contestAttempts: (state.contestAttempts ?? []).map((row) => row.id === updated.id ? updated : row) };
+  if (updated.submittedAt === undefined || !updated.passed) return next;
+  return awardPoints(next, updated.memberId, updated.contestId, updated.hsvPoints ?? 0);
 }
 
-export function startContest(state: OperationsState, member: Member, contestId: string, now = Date.now()) {
+export function startContest(state: OperationsState, member: Member, contestId: string, now = Date.now(), ownerPage?: string): OperationsState {
   const contest = publishedContest(state, contestId);
   if (isPublicationHidden(state, contestId)) throw new Error('Cuộc thi đã gỡ công bố và không mở lượt thi mới.');
   const error = contestConfigError(contest);
@@ -96,7 +99,8 @@ export function startContest(state: OperationsState, member: Member, contestId: 
     }
   }
   const attempt: ContestAttempt = {
-    id: crypto.randomUUID(), contestId, memberId: member.id, questionIds,
+    id: crypto.randomUUID(), contestId, memberId: member.id, questionIds, ownerPage,
+    hsvPoints: contest.hsvPoints ?? 0,
     startedAt: now, deadline: Math.min(closes, now + (contest.durationMinutes ?? 15) * 60_000),
     answers: {},
   };

@@ -2,14 +2,23 @@
 
 import { useState, type FormEvent } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { FACULTY_METADATA } from '@/data/mock-data';
-import { MEMBER_COHORTS, MEMBER_FACULTIES } from '@/lib/operations/model';
-import { previewEnabled, registerMember } from '@/lib/operations/store';
+import { MEMBER_FACULTIES } from '@/lib/operations/model';
+import { cohorts, registrationBranch } from '@/lib/operations/membership';
+import { previewEnabled, registerMember, useOperations } from '@/lib/operations/store';
 import { AuthFrame, Field, styles, textField, useChange } from './ui';
 
 export function MemberRegistration() {
   const router = useRouter();
+  const next = useSearchParams().get('next');
+  const login = next ? '/dang-nhap?next=' + encodeURIComponent(next) : '/dang-nhap';
+  const state = useOperations();
+  const [cohort, setCohort] = useState(0);
+  const [faculty, setFaculty] = useState('');
+  const branch = cohort && faculty ? registrationBranch(state, {
+    cohort, faculty: MEMBER_FACULTIES.find(code => code === faculty), email: '',
+  }) : undefined;
   const [saving, setSaving] = useState(false);
   const { run, feedback } = useChange();
 
@@ -31,7 +40,7 @@ export function MemberRegistration() {
     setSaving(false);
     if (saved) {
       form.reset();
-      router.replace('/dang-nhap?da-dang-ky=1');
+      router.replace(login + (next ? '&' : '?') + 'da-dang-ky=1');
     }
   }
 
@@ -54,18 +63,23 @@ export function MemberRegistration() {
           </div>
           <div className={styles.formGrid}>
             <Field label="Khóa">
-              <select name="cohort" aria-label="Khóa" defaultValue="" required>
+              <select name="cohort" onChange={e => setCohort(Number(e.target.value))} aria-label="Khóa" defaultValue="" required>
                 <option value="" disabled>Chọn khóa</option>
-                {MEMBER_COHORTS.map((cohort) => <option key={cohort} value={cohort}>Khóa {cohort}</option>)}
+                {cohorts(state).map((cohort) => <option key={cohort} value={cohort}>Khóa {cohort}</option>)}
               </select>
             </Field>
             <Field label="Khoa">
-              <select name="faculty" aria-label="Khoa" defaultValue="" required>
+              <select name="faculty" onChange={e => setFaculty(e.target.value)} aria-label="Khoa" defaultValue="" required>
                 <option value="" disabled>Chọn khoa</option>
                 {MEMBER_FACULTIES.map((code) => <option key={code} value={code}>{FACULTY_METADATA[code].nameVi}</option>)}
               </select>
             </Field>
           </div>
+          {Boolean(cohort && faculty) && (
+            <p role="status" className={styles.hint}>{branch
+              ? 'Hồ sơ sẽ được gửi đến ' + branch.name + ' để tiếp nhận.'
+              : 'Chưa có Chi hội số 01 đang tiếp nhận cho khoa và khóa này. Vui lòng liên hệ Ban Tổ chức và Xây dựng Hội.'}</p>
+          )}
           <Field label="Số điện thoại">
             <input name="contact" type="tel" autoComplete="tel" maxLength={20} required />
           </Field>
@@ -78,10 +92,10 @@ export function MemberRegistration() {
             </Field>
           </div>
           {feedback}
-          <button className={styles.primary} disabled={saving}>{saving ? 'Đang đăng ký…' : 'Đăng ký'}</button>
+          <button className={styles.primary} disabled={saving || Boolean(cohort && faculty && !branch)}>{saving ? 'Đang đăng ký…' : 'Đăng ký'}</button>
         </form>
       ) : <p>Bản mẫu hiện chưa được mở trên môi trường này.</p>}
-      <p className={styles.authFootnote}>Đã có tài khoản? <Link href="/dang-nhap">Đăng nhập</Link></p>
+      <p className={styles.authFootnote}>Đã có tài khoản? <Link href={login}>Đăng nhập</Link></p>
     </AuthFrame>
   );
 }

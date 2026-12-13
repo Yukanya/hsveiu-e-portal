@@ -2,7 +2,7 @@
 
 import { FieldErrors } from '@/lib/operations/field-errors';
 
-import { useState, type FormEvent } from 'react';
+import { useEffect, useLayoutEffect, useState, type FormEvent } from 'react';
 import { BellRing, Building2, Pencil, Plus, Search, Trash2, UserPlus } from 'lucide-react';
 import type {
   Account,
@@ -13,18 +13,24 @@ import type {
   OperationsState,
   Unit,
 } from '@/lib/operations/model';
-import { changeOperations, previewPassword } from '@/lib/operations/store';
-import { unitMemberRole } from '@/lib/operations/model';
+import { saveOfficeChange, saveOperationsChange, previewPassword } from '@/lib/operations/store';
+import { compareUnits, inferBranchCohort, inferBranchFaculty, boardMember } from '@/lib/operations/unit-directory';
+import { localDay, unitMemberRole } from '@/lib/operations/model';
 import {
   canOperate,
+  isCalendarDate,
   nextBranchCode,
   resolveBroadcastUnitIds,
   sanitizeRichHtml,
   unitAccount,
 } from '@/lib/operations/workflows';
-import { provisionUnitAccount, retireUnit, saveRosterMembership, unitDisposition } from '@/lib/operations/organization';
+import { validStudentId, activeBranches } from '@/lib/operations/model';
+import { provisionUnitAccount, retireUnit, rosterIdentity, saveRosterMembership, unitDisposition } from '@/lib/operations/organization';
 import type { BroadcastAudienceMode } from '@/lib/operations/workflows';
 import type { ClubCategory } from '@/types';
+import { addCohort, cohorts } from '@/lib/operations/membership';
+import { UnitReviews } from './unit-roster';
+import { UnitAttributes } from './unit-attributes';
 import { OfficeForm, RequiredMark, Empty, Field, Modal, Section, styles, textField, useChange } from './ui';
 import { WysiwygModuleEditor, blocksToHtml, blocksToPlainText } from './wysiwyg-editor';
 
@@ -42,14 +48,11 @@ const CLUB_CATEGORIES: Array<{ code: ClubCategory; label: string }> = [
   { code: 'THE_THAO', label: 'Thể thao' },
 ];
 
-const COHORT_OPTIONS = [21, 22, 23, 24, 25, 26, 27];
-
 const BRANCH_CLUSTERS = [
   { code: 'QTKD', label: 'Cụm Chi hội Khoa QTKD' },
   { code: 'KT', label: 'Cụm Chi hội Khoa KT' },
   { code: 'CNTT', label: 'Cụm Chi hội Khoa CNTT' },
   { code: 'KHSK', label: 'Cụm Chi hội Khoa KHSK' },
-  ...COHORT_OPTIONS.map((code) => ({ code, label: `Cụm Chi hội ${code}` })),
 ] as const;
 
 const CLUB_CLUSTERS = [
@@ -58,6 +61,13 @@ const CLUB_CLUSTERS = [
   { code: 'THE_THAO', label: 'Cụm CLB Thể thao' },
   { code: 'CONG_DONG', label: 'Cụm CLB Cộng đồng' },
 ] as const;
+
+const BOARD_TITLES = {
+  branch: 'Ban Chấp hành Chi hội',
+  clb: 'Ban Chủ nhiệm Câu lạc bộ',
+  doi: 'Ban Điều hành Đội',
+  nhom: 'Ban Điều hành Nhóm',
+};
 
 const BOARD_ROLES = {
   branch: ['Chi hội trưởng', 'Chi hội phó', 'Ủy viên Ban Chấp hành Chi hội'],
@@ -73,19 +83,168 @@ function normalizeSlugCode(raw: string) {
     .replace(/[^a-z0-9]/g, '');
 }
 
+function RosterMemberForm({ account, state, unit, editingMemberId, changes, onClose }: {
+  changes: ReturnType<typeof useChange>;
+  account: Account;
+  state: OperationsState;
+  unit: Unit;
+  editingMemberId: string | null;
+  onClose: () => void;
+}) {
+  const { run, feedback } = changes;
+  const [saving, setSaving] = useState(false);
+  const editing = state.members.find((m) => m.id === editingMemberId);
+  const link = state.memberships.find((row) => row.memberId === editingMemberId && row.unitId === unit.id);
+  const onBoard = link && boardMember(link);
+  const [group, setGroup] = useState<NonNullable<Membership['group']>>(
+    onBoard ? 'board' : link?.group === 'core' && unit.kind === 'branch' ? 'core' : 'regular'
+  );
+  const unitType = unit.kind === 'branch' ? 'branch' : unit.unitSubType ?? 'clb';
+  const boardRoles = BOARD_ROLES[unitType];
+  const existingBoardRole = onBoard ? link.role : '';
+  const defaultRole = unitMemberRole(unit);
+  const [studentId, setStudentId] = useState(editing?.studentId ?? '');
+  const locked = Boolean(editing && validStudentId(editing.studentId));
+  const { member, error } = rosterIdentity(state, unit.id, studentId, editingMemberId);
+  const showError = Boolean(error && (editingMemberId || studentId.length >= 10 || /\D/.test(studentId)));
+  const hint = editing && !locked
+    ? 'Nhập đúng 10 chữ số để sửa MSSV cũ của Hội viên này.'
+    : member ? 'Thông tin cá nhân lấy từ hồ sơ Hội viên.' : 'Nhập đủ 10 chữ số để tìm tài khoản Hội viên.';
+
+  async function save(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!member || error || saving) return;
+    const role = textField(new FormData(event.currentTarget), 'role');
+    setSaving(true);
+    const ok = await run(() => saveOfficeChange(account.id, (current, actor) => {
+      if (!canOperate(actor, 'tcxdh')) throw new Error('Tài khoản không có quyền cập nhật nhân sự.');
+      return saveRosterMembership(current, unit.id, { id: member.id, studentId }, { role, group }, editingMemberId);
+    }), 'Đã cập nhật danh sách nhân sự và liên kết tài khoản Hội viên.', event.currentTarget);
+    setSaving(false);
+    if (ok) onClose();
+  }
+
+  return (
+    <Modal
+      open
+      title={editingMemberId ? 'Cập nhật thông tin nhân sự' : 'Thêm nhân sự và liên kết Hội viên'}
+      onClose={() => {
+        changes.clearFeedback();
+        onClose();
+      }}
+    >
+      <OfficeForm className={`${styles.form} ${styles.rosterForm}`} onSubmit={save} autoComplete="off">
+        <Field label="MSSV" support={
+          <small id="roster-lookup" role="status" className={showError ? styles.fieldError : styles.hint}>
+            {showError ? error : hint}
+          </small>
+        }>
+          <input name="studentId" inputMode="numeric" pattern="[0-9]{10}" title="MSSV gồm 10 chữ số"
+            value={studentId} onChange={(event) => setStudentId(event.target.value.trim())}
+            readOnly={locked} required={!locked} aria-describedby="roster-lookup" aria-invalid={showError || undefined} />
+        </Field>
+        <div className={styles.formGrid}>
+          <Field label="Họ và tên">
+            <input name="name" value={member?.name ?? ''} readOnly />
+          </Field>
+          <Field label="Số điện thoại">
+            <input name="contact" type="tel" value={member?.contact ?? ''} placeholder={member ? 'Chưa cập nhật' : undefined} readOnly />
+          </Field>
+        </div>
+        <Field label="Email EIU">
+          <input name="email" type="email" value={member?.email ?? ''} readOnly />
+        </Field>
+        <div className={styles.formGrid}>
+          <Field label="Nhóm danh sách">
+            <select name="group" value={group} onChange={(event) => setGroup(event.target.value as typeof group)}>
+              <option value="board">{BOARD_TITLES[unitType]}</option>
+              <option value="regular">{defaultRole}</option>
+              {unitType === 'branch' && <option value="core">Hội viên nòng cốt</option>}
+            </select>
+          </Field>
+          <Field label="Chức vụ">
+            {group === 'board' ? (
+              <select name="role" defaultValue={existingBoardRole} required>
+                <option value="">Chọn chức vụ</option>
+                {existingBoardRole && !boardRoles.includes(existingBoardRole) &&
+                  <option value={existingBoardRole}>{existingBoardRole}</option>}
+                {boardRoles.map((role) => <option key={role}>{role}</option>)}
+              </select>
+            ) : (
+              <input name="role" defaultValue={(!existingBoardRole && link?.role) || defaultRole} required />
+            )}
+          </Field>
+        </div>
+        {feedback}
+        <div className={styles.dialogActions}>
+          <button className={styles.primary} disabled={saving || !member || Boolean(error)}>Lưu nhân sự</button>
+          <button type="button" className={styles.secondary} data-tone="danger" data-dismiss-dialog>Hủy</button>
+        </div>
+      </OfficeForm>
+    </Modal>
+  );
+}
+
+type ClusterPanel = { id: 'branch' | 'club'; phase: 'pointer' | 'keyboard' | 'leaving' };
+
+function canHoverCluster(pointerType: string) {
+  return pointerType === 'mouse' && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+}
+
+function useClusterPanel() {
+  const [panel, setPanel] = useState<ClusterPanel>();
+  const open = panel?.phase === 'leaving' ? undefined : panel?.id;
+  const leaving = panel?.phase === 'leaving' ? panel.id : undefined;
+
+  useLayoutEffect(() => {
+    if (!open || panel?.phase !== 'pointer') return;
+    const trigger = document.getElementById('org-filter-' + open);
+    const menu = document.getElementById('org-clusters-' + open);
+    const parent = menu?.offsetParent;
+    if (!trigger || !menu || !parent) return;
+    const anchor = () => {
+      const rect = trigger.getBoundingClientRect();
+      // Use the unscaled panel edge even if a previous exit is still reversing.
+      const left = parent.getBoundingClientRect().left + parent.clientLeft + menu.offsetLeft - parent.scrollLeft;
+      const origin = Math.max(0, Math.min(menu.offsetWidth, rect.left + rect.width / 2 - left));
+      menu.style.transformOrigin = `${origin}px 0px`;
+    };
+    anchor();
+    window.addEventListener('resize', anchor);
+    return () => window.removeEventListener('resize', anchor);
+  }, [open, panel?.phase]);
+
+  useEffect(() => {
+    if (!leaving) return;
+    const timeout = window.setTimeout(() => {
+      setPanel((current) => current === panel ? undefined : current);
+    }, 180);
+    return () => window.clearTimeout(timeout);
+  }, [leaving, panel]);
+
+  return { panel, setPanel, open, leaving };
+}
+
 export function OrganizationPanel({
+  initialId,
   account,
   state,
 }: {
   account: Account;
   state: OperationsState;
+  initialId?: string;
 }) {
-  const { run, edit, feedback } = useChange();
+  const changes = useChange();
+  const { run, edit, feedback } = changes;
+  const cohortOptions = cohorts(state);
+  const [addingCohort, setAddingCohort] = useState(false);
+  const branchClusters = [...BRANCH_CLUSTERS, ...cohortOptions.map(code => ({code, label: 'Cụm Chi hội ' + code}))];
   const [kindFilter, setKindFilter] = useState<'all' | 'branch' | 'club'>('all');
-  const [clusterFilter, setClusterFilter] = useState<(typeof BRANCH_CLUSTERS | typeof CLUB_CLUSTERS)[number]['code']>();
-  const [openCluster, setOpenCluster] = useState<'branch' | 'club'>();
+  const [clusterFilter, setClusterFilter] = useState<(typeof branchClusters | typeof CLUB_CLUSTERS)[number]['code']>();
+  const { panel, setPanel, open: openCluster, leaving: leavingCluster } = useClusterPanel();
   const [keyword, setKeyword] = useState('');
-  const [selectedUnitId, setSelectedUnitId] = useState<string>(state.units[0]?.id || '');
+  const reviews = account.id === 'tcxdh' ? (state.unitRequests ?? []).filter(row => row.status === 'review') : [];
+  const [selectedUnitId, setSelectedUnitId] = useState(initialId ?? reviews[0]?.unitId ?? '');
 
   // CRUD unit + account modal
   const [unitModalMode, setUnitModalMode] = useState<'create' | 'edit' | null>(null);
@@ -99,12 +258,9 @@ export function OrganizationPanel({
   const [handover, setHandover] = useState<{ unitName: string; username: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [provisionUnit, setProvisionUnit] = useState<Unit | null>(null);
-  const [retirement, setRetirement] = useState<{ unit: Unit; mode: 'archive' | 'delete' } | null>(null);
+  const [retirement, setRetirement] = useState<{ unit: Unit; mode: 'archive' } | null>(null);
 
-  // Roster member modal
-  const [memberModalOpen, setMemberModalOpen] = useState(false);
-  const [editingMemberId, setEditingMemberId] = useState<string | null>(null);
-  const [memberGroup, setMemberGroup] = useState<'board' | 'core'>('core');
+  const [rosterEditor, setRosterEditor] = useState<{ unit: Unit; memberId: string | null }>();
 
   // Broadcast modal
   const [broadcastOpen, setBroadcastOpen] = useState(false);
@@ -116,7 +272,6 @@ export function OrganizationPanel({
   const [bcPriority, setBcPriority] = useState<NotificationPriority>('important');
   const [bcTitle, setBcTitle] = useState('');
   const [broadcastChecked, setBroadcastChecked] = useState(false);
-  const [identityConflict, setIdentityConflict] = useState(false);
   const [bcUploading, setBcUploading] = useState(false);
   const [bcBlocks, setBcBlocks] = useState<EditorBlock[]>([
     { id: crypto.randomUUID(), type: 'paragraph', text: '' },
@@ -127,27 +282,27 @@ export function OrganizationPanel({
   const q = keyword.trim().toLowerCase();
   const filteredUnits = state.units.filter((u) => {
     if (kindFilter !== 'all' && u.kind !== kindFilter) return false;
-    if (clusterFilter !== undefined && clusterFilter !== u.cohort && clusterFilter !== u.facultyCode && clusterFilter !== u.clubCategory) return false;
+    if (clusterFilter !== undefined && clusterFilter !== inferBranchCohort(u) && clusterFilter !== inferBranchFaculty(u) && clusterFilter !== u.clubCategory) return false;
     if (q && !u.name.toLowerCase().includes(q) && !(u.code || '').toLowerCase().includes(q)) return false;
     return true;
-  });
+  }).sort(compareUnits);
 
   const selectedUnit =
     filteredUnits.find((u) => u.id === selectedUnitId) ?? filteredUnits[0];
-  const activeCluster = [...BRANCH_CLUSTERS, ...CLUB_CLUSTERS].find(({ code }) => code === clusterFilter);
+  const activeCluster = [...branchClusters, ...CLUB_CLUSTERS].find(({ code }) => code === clusterFilter);
   const selectedAccount = selectedUnit
     ? state.accounts.find((a) => a.unitId === selectedUnit.id)
     : undefined;
   const roster = selectedUnit ? state.memberships.filter((m) => m.unitId === selectedUnit.id) : [];
   const disposition = selectedUnit ? unitDisposition(state, selectedUnit.id) : null;
-  const boardRoster = roster.filter((m) => m.group ? m.group === 'board' : /chủ nhiệm|chi hội trưởng|đội trưởng|trưởng nhóm|phó|điều hành|thư ký/i.test(m.role));
-  const coreRoster = roster.filter((m) => !boardRoster.includes(m));
+  const boardRoster = roster.filter(boardMember);
+  const nonBoard = roster.filter(row => !boardMember(row));
+  const coreRoster = nonBoard.filter(row => row.group === 'core' && selectedUnit?.kind === 'branch');
+  const regularRoster = nonBoard.filter(row => row.group !== 'core' || selectedUnit?.kind !== 'branch');
 
   function openRosterMember(member?: Membership) {
-    setIdentityConflict(false);
-    setEditingMemberId(member?.memberId ?? null);
-    setMemberGroup(member && boardRoster.includes(member) ? 'board' : 'core');
-    setMemberModalOpen(true);
+    changes.clearFeedback();
+    if (selectedUnit) setRosterEditor({ unit: selectedUnit, memberId: member?.memberId ?? null });
   }
 
   const generatedBranch = nextBranchCode(state.units, cohort, facultyCode);
@@ -159,7 +314,7 @@ export function OrganizationPanel({
 
   function openCreateUnit() {
     setFormType('branch');
-    setCohort(24);
+    setCohort(cohortOptions.at(-1) ?? 26);
     setFacultyCode('QTKD');
     setClubName('');
     setClubCode('');
@@ -171,8 +326,8 @@ export function OrganizationPanel({
 
   function openEditUnit(unit: Unit) {
     setFormType(unit.kind === 'branch' ? 'branch' : unit.unitSubType || 'clb');
-    setCohort(unit.cohort || 25);
-    setFacultyCode(unit.facultyCode || 'CNTT');
+    setCohort(inferBranchCohort(unit) || 25);
+    setFacultyCode(inferBranchFaculty(unit) || 'CNTT');
     setClubName(unit.name);
     setClubCode(unit.code || '');
     setClubCategory(unit.clubCategory || 'HOC_THUAT');
@@ -184,6 +339,10 @@ export function OrganizationPanel({
   async function saveUnit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!canOperate(account, 'tcxdh')) return;
+    const data = new FormData(event.currentTarget);
+    const totalText = textField(data, 'memberTotal');
+    const memberTotal = totalText ? Number(totalText) : undefined;
+    const foundedOn = textField(data, 'foundedOn') || undefined;
     setBusy(true);
     let createdUnitId =
       unitModalMode === 'edit' && selectedUnit
@@ -196,6 +355,12 @@ export function OrganizationPanel({
     let resolvedUsername = previewUsername;
 
     const ok = await run(async () => {
+      if (memberTotal !== undefined && (!Number.isSafeInteger(memberTotal) || memberTotal < 0)) {
+        throw new FieldErrors({ memberTotal: 'Nhập số nguyên không âm.' });
+      }
+      if (foundedOn && (!isCalendarDate(foundedOn) || foundedOn > localDay())) {
+        throw new FieldErrors({ foundedOn: 'Ngày thành lập phải là ngày hợp lệ đến hôm nay.' });
+      }
       if (unitModalMode === 'create' && unitPassword.trim().length < 8) {
         throw new FieldErrors({ password: 'Mật khẩu ban đầu cần ít nhất 8 ký tự.' });
       }
@@ -204,7 +369,7 @@ export function OrganizationPanel({
       }
       const hashed = unitPassword.trim() ? await previewPassword(unitPassword.trim()) : undefined;
 
-      changeOperations((current) => {
+      await saveOperationsChange((current) => {
         if (unitModalMode === 'create') {
           const isBranch = formType === 'branch';
           if (!isBranch && (!clubName.trim() || !clubCode.trim())) {
@@ -252,7 +417,7 @@ export function OrganizationPanel({
 
           return {
             ...current,
-            units: [...current.units, newUnit],
+            units: [...current.units, { ...newUnit, memberTotal, foundedOn }],
             accounts: [...current.accounts, newAccount],
           };
         }
@@ -274,7 +439,7 @@ export function OrganizationPanel({
 
         return {
           ...current,
-          units: current.units.map((u) => (u.id === savedUnit.id ? updatedUnit : u)),
+          units: current.units.map((u) => (u.id === savedUnit.id ? { ...updatedUnit, memberTotal, foundedOn } : u)),
           accounts: current.accounts.map((a) =>
             a.unitId === savedUnit.id
               ? { ...a, name: updatedUnit.name, ...(hashed ? { password: hashed } : {}) }
@@ -308,7 +473,7 @@ export function OrganizationPanel({
     const saved = await run(async () => {
       if (password.trim().length < 8) throw new FieldErrors({ password: 'Mật khẩu khởi tạo cần ít nhất 8 ký tự.' });
       const hashed = await previewPassword(password);
-      changeOperations((current) => provisionUnitAccount(current, provisionUnit.id, username, hashed));
+      await saveOperationsChange((current) => provisionUnitAccount(current, provisionUnit.id, username, hashed));
     }, `Đã cấp tài khoản ${username} cho ${provisionUnit.name}.`, event.currentTarget);
     setBusy(false);
     if (saved) setProvisionUnit(null);
@@ -318,33 +483,11 @@ export function OrganizationPanel({
     if (!retirement || !canOperate(account, 'tcxdh')) return;
     void edit(
       (current) => retireUnit(current, retirement.unit.id, retirement.mode),
-      retirement.mode === 'archive' ? 'Đã lưu trữ cơ sở Hội.' : 'Đã xóa cơ sở Hội.'
+      'Đã lưu trữ cơ sở Hội.'
     ).then((ok) => {
       if (ok) {
-        if (retirement.mode === 'delete') setSelectedUnitId('');
+        setSelectedUnitId('');
         setRetirement(null);
-      }
-    });
-  }
-
-  function saveRosterMember(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!selectedUnit) return;
-    const data = new FormData(event.currentTarget);
-    const fullName = textField(data, 'name');
-    const studentId = textField(data, 'studentId');
-    const email = textField(data, 'email').toLowerCase();
-    const contact = textField(data, 'contact');
-    const role = textField(data, 'role');
-    const group = data.get('group') === 'board' ? ('board' as const) : ('core' as const);
-
-    void edit(
-      (current) => saveRosterMembership(current, selectedUnit.id, { name: fullName, studentId, email, contact }, { role, group }, editingMemberId),
-      'Đã cập nhật danh sách nhân sự và liên kết tài khoản Hội viên.', event.currentTarget
-    ).then((ok) => {
-      if (ok) {
-        setMemberModalOpen(false);
-        setEditingMemberId(null);
       }
     });
   }
@@ -398,23 +541,8 @@ export function OrganizationPanel({
     });
   }
 
-  const editingMember = editingMemberId
-    ? state.members.find((m) => m.id === editingMemberId)
-    : undefined;
-  const editingMembership =
-    editingMember && selectedUnit
-      ? state.memberships.find((m) => m.unitId === selectedUnit.id && m.memberId === editingMember.id)
-      : undefined;
-
   const unitType = selectedUnit?.kind === 'branch' ? 'branch' : selectedUnit?.unitSubType ?? 'clb';
-  const boardTitle = {
-    branch: 'Ban Chấp hành Chi hội',
-    clb: 'Ban Chủ nhiệm Câu lạc bộ',
-    doi: 'Ban Điều hành Đội',
-    nhom: 'Ban Điều hành Nhóm',
-  }[unitType];
-  const boardRoles = BOARD_ROLES[unitType];
-  const existingBoardRole = editingMembership && boardRoster.includes(editingMembership) ? editingMembership.role : '';
+  const boardTitle = BOARD_TITLES[unitType];
   const defaultRole = unitMemberRole(selectedUnit);
   const coreTitle = unitType === 'branch' ? 'Hội viên nòng cốt' : defaultRole;
 
@@ -423,33 +551,47 @@ export function OrganizationPanel({
       <div className="flex flex-wrap items-center justify-between gap-3 bg-white border border-slate-200 px-4 py-3">
         <div className={styles.orgFilters}>
           <button type="button" className={styles.filterPill} aria-pressed={kindFilter === 'all'}
-            onClick={() => { setKindFilter('all'); setClusterFilter(undefined); setOpenCluster(undefined); }}>
+            onClick={() => { setKindFilter('all'); setClusterFilter(undefined); setPanel(undefined); }}>
             Tất cả cơ sở
           </button>
-          {([['branch', 'Chi hội', BRANCH_CLUSTERS], ['club', 'CLB – Đội – Nhóm', CLUB_CLUSTERS]] as const).map(([id, label, clusters]) => (
+          {([['branch', 'Chi hội', branchClusters], ['club', 'CLB – Đội – Nhóm', CLUB_CLUSTERS]] as const).map(([id, label, clusters]) => (
             <div key={id} className={styles.orgFilterCluster}
-              onPointerEnter={(event) => { if (event.pointerType === 'mouse') setOpenCluster(id); }}
+              onPointerEnter={(event) => {
+                if (canHoverCluster(event.pointerType)) setPanel({ id, phase: 'pointer' });
+              }}
               onPointerLeave={(event) => {
-                if (event.pointerType === 'mouse' &&
-                  !event.currentTarget.querySelector('.' + styles.orgClusterPanel)?.contains(document.activeElement)) {
-                  setOpenCluster((current) => current === id ? undefined : current);
-                }
+                if (!canHoverCluster(event.pointerType) || openCluster !== id) return;
+                if (event.currentTarget.querySelector('[role="group"]')?.contains(document.activeElement)) return;
+                setPanel({ id, phase: 'leaving' });
               }}
               onBlur={(event) => {
-                if (!event.currentTarget.contains(event.relatedTarget)) setOpenCluster((current) => current === id ? undefined : current);
+                if (!event.currentTarget.contains(event.relatedTarget)) {
+                  setPanel((current) => current?.id === id ? undefined : current);
+                }
               }}
               onKeyDown={(event) => {
-                if (event.key !== 'Escape' || openCluster !== id) return;
+                if (event.key !== 'Escape' || panel?.id !== id) return;
                 event.currentTarget.querySelector('button')?.focus();
-                setOpenCluster(undefined);
+                setPanel(undefined);
               }}>
               <button type="button" id={`org-filter-${id}`} className={styles.filterPill}
                 aria-pressed={kindFilter === id} aria-expanded={openCluster === id} aria-controls={`org-clusters-${id}`}
-                onClick={() => { setKindFilter(id); setClusterFilter(undefined); setOpenCluster(id); }}>
+                onClick={(event) => {
+                  setKindFilter(id);
+                  setClusterFilter(undefined);
+                  setPanel({ id, phase: event.detail > 0 ? 'pointer' : 'keyboard' });
+                }}>
                 {label}
               </button>
               <div id={`org-clusters-${id}`} aria-labelledby={`org-filter-${id}`} role="group"
-                className={styles.orgClusterPanel} hidden={openCluster !== id}>
+                className={styles.orgClusterPanel} hidden={panel?.id !== id} inert={leavingCluster === id}
+                data-motion={panel?.id === id && panel.phase !== 'keyboard' ? 'pointer' : undefined}
+                data-leaving={leavingCluster === id || undefined}
+                onTransitionEnd={(event) => {
+                  if (leavingCluster === id && event.target === event.currentTarget && event.propertyName === 'opacity') {
+                    setPanel((current) => current === panel ? undefined : current);
+                  }
+                }}>
                 {clusters.map(({ code, label: clusterLabel }) => (
                   <button key={code} type="button" className={styles.filterPill}
                     aria-pressed={kindFilter === id && clusterFilter === code}
@@ -457,7 +599,7 @@ export function OrganizationPanel({
                       setKindFilter(id);
                       setClusterFilter(code);
                       document.getElementById(`org-filter-${id}`)?.focus();
-                      setOpenCluster(undefined);
+                      setPanel(undefined);
                     }}>
                     {clusterLabel}
                   </button>
@@ -471,6 +613,9 @@ export function OrganizationPanel({
             <BellRing size={15} aria-hidden="true" />
             Gửi thông báo cơ sở Hội
           </button>
+          {account.id === 'tcxdh' && <button type="button" className={styles.secondary} onClick={() => setAddingCohort(true)}>
+            <Plus size={15} aria-hidden="true" />Thêm khóa
+          </button>}
           <button type="button" className={styles.primary} onClick={openCreateUnit}>
             <Plus size={15} aria-hidden="true" />
             Tạo cơ sở và tài khoản
@@ -478,7 +623,42 @@ export function OrganizationPanel({
         </div>
       </div>
 
-      {feedback}
+      <Modal open={addingCohort} title="Thêm khóa" onClose={() => setAddingCohort(false)}>
+        <OfficeForm className={styles.form} onSubmit={async event => {
+          event.preventDefault();
+          const code = Number(textField(new FormData(event.currentTarget), 'cohort'));
+          const saved = await run(() => saveOfficeChange(account.id, (s, a) => addCohort(s, a, code)),
+            'Đã thêm khóa ' + code + ' và cấp tài khoản Chi hội cho 4 khoa.');
+          if (saved) {
+            setKeyword(''); setSelectedUnitId(''); setKindFilter('branch'); setClusterFilter(code);
+            setAddingCohort(false);
+          }
+        }}>
+          <Field label="Mã khóa">
+            <input name="cohort" inputMode="numeric" required pattern="[0-9]{2}" maxLength={2} placeholder="Ví dụ 27" />
+          </Field>
+          <p className={styles.hint}>Tạo Chi hội số 01 và tài khoản cho QTKD, CNTT, KT và KHSK. Sinh viên có thể đăng ký ngay.</p>
+          {feedback}
+          <div className={styles.dialogActions}>
+            <button type="button" className={styles.secondary} data-dismiss-dialog>Hủy</button>
+            <button className={styles.primary}>Xác nhận thêm khóa</button>
+          </div>
+        </OfficeForm>
+      </Modal>
+      {!addingCohort && !rosterEditor && feedback}
+      {reviews.length > 0 && <Section title={'Hồ sơ chờ duyệt (' + reviews.length + ')'}>
+        <div className={styles.padded}><div className={styles.actions}>
+          {[...new Set(reviews.map(row => row.unitId))].map(id => {
+            const rows = reviews.filter(row => row.unitId === id);
+            return <button type="button" key={id} className={styles.secondary} onClick={() => {
+              setKeyword(''); setKindFilter('all'); setClusterFilter(undefined); setSelectedUnitId(id);
+              requestAnimationFrame(() => document.getElementById('unit-reviews')?.focus());
+            }}>
+              {state.units.find(unit => unit.id === id)?.name} · {rows.some(r => r.kind === 'core') ? 'Chờ duyệt Hội viên nòng cốt' : 'Chờ duyệt'} ({rows.length})
+            </button>
+          })}
+        </div></div>
+      </Section>}
 
       <div className={styles.orgSplit}>
         {/* CỘT TRÁI: DANH SÁCH CƠ SỞ HỘI */}
@@ -516,9 +696,10 @@ export function OrganizationPanel({
                     >
                       <span>
                         <strong>{u.name}</strong>
+                        {reviews.some(row => row.unitId === u.id) && <small className="font-semibold text-[#0054A6]">Chờ duyệt ({reviews.filter(row => row.unitId === u.id).length})</small>}
                         <small>
                           {u.kind === 'branch'
-                            ? `Chi hội · Khóa ${u.cohort || '—'} · ${u.facultyCode || ''}`
+                            ? `Chi hội · Khóa ${inferBranchCohort(u) || '—'} · ${inferBranchFaculty(u) || ''}`
                             : u.unitSubType === 'doi' ? 'Đội' : u.unitSubType === 'nhom' ? 'Nhóm' : 'CLB'}
                           {acc ? ` · TK: ${acc.id}` : ''}
                         </small>
@@ -556,11 +737,11 @@ export function OrganizationPanel({
                   className={styles.kanbanMiniDanger}
                   disabled={disposition === 'blocked'}
                   onClick={() => {
-                    if (disposition === 'archive' || disposition === 'delete') setRetirement({ unit: selectedUnit, mode: disposition });
+                    if (disposition === 'archive') setRetirement({ unit: selectedUnit, mode: disposition });
                   }}
                 >
                   <Trash2 size={12} className="inline mr-1" aria-hidden="true" />
-                  {disposition === 'archive' ? 'Lưu trữ' : 'Xóa'}
+                  Lưu trữ
                 </button>
               </div>
             )
@@ -574,7 +755,7 @@ export function OrganizationPanel({
                     <Building2 size={14} aria-hidden="true" />
                     Mã đơn vị: <span className={styles.serifNum}>{selectedUnit.code || selectedUnit.id}</span>
                   </span>
-                  {disposition === 'blocked' && <p className={styles.hint}>Còn hồ sơ hoặc yêu cầu đang xử lý.</p>}
+                  {disposition === 'blocked' && <p className={styles.hint}>Còn hồ sơ, chức vụ, yêu cầu đang xử lý hoặc lịch phòng chưa kết thúc.</p>}
                   <div className="text-slate-600 mt-1">
                     Tài khoản E-Office:{' '}
                     <code className={styles.codeText}>{selectedAccount?.id || 'Chưa cấp tài khoản'}</code>
@@ -590,6 +771,11 @@ export function OrganizationPanel({
                   Thêm nhân sự
                 </button>
               </div>
+
+              {account.id === 'tcxdh' && <div id="unit-reviews" tabIndex={-1} className={styles.stack}>
+                <UnitReviews key={selectedUnit.id} state={state} account={account} requests={reviews.filter(row => row.unitId === selectedUnit.id)} />
+              </div>}
+              <UnitAttributes unit={selectedUnit} coreCount={coreRoster.length} />
 
               {/* Bảng 1: BCH / BCN / BĐH */}
               <div className="min-w-0">
@@ -615,7 +801,7 @@ export function OrganizationPanel({
                           return (
                             <tr key={row.memberId}>
                               <td><strong>{m?.name || '—'}</strong></td>
-                              <td className={styles.serifNum}>{m?.studentId || '—'}</td>
+                              <td className={styles.serifNum}>{m?.studentId || '—'}{m && !validStudentId(m.studentId) && <p className={styles.fieldError}>Cần sửa MSSV</p>}{m && activeBranches(state, m.id).length > 1 && <p className={styles.fieldError}>Trùng Chi hội</p>}</td>
                               <td className="text-xs">{m?.email || '—'}</td>
                               <td className={styles.serifNum}>{m?.contact || 'Chưa cập nhật'}</td>
                               <td>{row.role}</td>
@@ -633,19 +819,23 @@ export function OrganizationPanel({
                                     type="button"
                                     className={styles.kanbanMiniDanger}
                                     disabled={selectedUnit.archived}
-                                    onClick={() =>
+                                    onClick={() => {
+                                      if (activeBranches(state, row.memberId).length > 1 && selectedUnit.kind === 'branch'
+                                        && !window.confirm('Xác nhận gỡ liên kết trùng của ' + m?.name + ' với ' + selectedUnit.name + '?')) return;
                                       void edit((current) => {
                                         if (!current.units.some((unit) => unit.id === selectedUnit.id && !unit.archived)) {
                                           throw new Error('Cơ sở Hội không còn hoạt động.');
                                         }
+                                        if (current.unitRequests?.some(r => r.memberId === row.memberId && r.unitId === selectedUnit.id && r.status === 'review'))
+                                          throw new Error('Xử lý hồ sơ chờ duyệt của thành viên trước khi gỡ.');
                                         return {
                                           ...current,
                                           memberships: current.memberships.filter(
                                             (x) => !(x.unitId === selectedUnit.id && x.memberId === row.memberId)
                                           ),
                                         };
-                                      })
-                                    }
+                                      });
+                                    }}
                                   >
                                     Xóa
                                   </button>
@@ -662,13 +852,15 @@ export function OrganizationPanel({
                 </div>
               </div>
 
-              {/* Bảng 2: Hội viên nòng cốt / Thành viên */}
-              <div className="min-w-0">
+              {(unitType === 'branch'
+                ? [{title: coreTitle, rows: coreRoster}, {title: 'Hội viên', rows: regularRoster}]
+                : [{title: defaultRole, rows: regularRoster}]).map(({title, rows}) => (
+              <div key={title} className="min-w-0">
                 <h3 className="font-eiu-display font-bold text-xs uppercase text-[var(--eiu-navy-primary)] mb-2">
-                  {coreTitle} ({coreRoster.length})
+                  {title} ({rows.length})
                 </h3>
                 <div className={styles.tableWrap}>
-                  {coreRoster.length ? (
+                  {rows.length ? (
                     <table className={`${styles.table} ${styles.compactTable}`}>
                       <thead>
                         <tr>
@@ -681,12 +873,12 @@ export function OrganizationPanel({
                         </tr>
                       </thead>
                       <tbody>
-                        {coreRoster.map((row) => {
+                        {rows.map((row) => {
                           const m = state.members.find((x) => x.id === row.memberId);
                           return (
                             <tr key={row.memberId}>
                               <td><strong>{m?.name || '—'}</strong></td>
-                              <td className={styles.serifNum}>{m?.studentId || '—'}</td>
+                              <td className={styles.serifNum}>{m?.studentId || '—'}{m && !validStudentId(m.studentId) && <p className={styles.fieldError}>Cần sửa MSSV</p>}{m && activeBranches(state, m.id).length > 1 && <p className={styles.fieldError}>Trùng Chi hội</p>}</td>
                               <td className="text-xs">{m?.email || '—'}</td>
                               <td className={styles.serifNum}>{m?.contact || 'Chưa cập nhật'}</td>
                               <td>{row.role}</td>
@@ -704,19 +896,23 @@ export function OrganizationPanel({
                                     type="button"
                                     className={styles.kanbanMiniDanger}
                                     disabled={selectedUnit.archived}
-                                    onClick={() =>
+                                    onClick={() => {
+                                      if (activeBranches(state, row.memberId).length > 1 && selectedUnit.kind === 'branch'
+                                        && !window.confirm('Xác nhận gỡ liên kết trùng của ' + m?.name + ' với ' + selectedUnit.name + '?')) return;
                                       void edit((current) => {
                                         if (!current.units.some((unit) => unit.id === selectedUnit.id && !unit.archived)) {
                                           throw new Error('Cơ sở Hội không còn hoạt động.');
                                         }
+                                        if (current.unitRequests?.some(r => r.memberId === row.memberId && r.unitId === selectedUnit.id && r.status === 'review'))
+                                          throw new Error('Xử lý hồ sơ chờ duyệt của thành viên trước khi gỡ.');
                                         return {
                                           ...current,
                                           memberships: current.memberships.filter(
                                             (x) => !(x.unitId === selectedUnit.id && x.memberId === row.memberId)
                                           ),
                                         };
-                                      })
-                                    }
+                                      });
+                                    }}
                                   >
                                     Xóa
                                   </button>
@@ -728,10 +924,10 @@ export function OrganizationPanel({
                       </tbody>
                     </table>
                   ) : (
-                    <Empty>Chưa có danh sách {coreTitle.toLowerCase()}.</Empty>
+                    <Empty>Chưa có danh sách {title.toLowerCase()}.</Empty>
                   )}
                 </div>
-              </div>
+              </div>))}
             </div>
           ) : (
             <Empty>Chọn một đơn vị bên trái để xem chi tiết.</Empty>
@@ -750,12 +946,12 @@ export function OrganizationPanel({
           {feedback}
         </OfficeForm>}
       </Modal>
-      <Modal open={Boolean(retirement)} title={retirement?.mode === 'archive' ? 'Lưu trữ cơ sở Hội' : 'Xác nhận xóa cơ sở Hội'} onClose={() => setRetirement(null)}>
+      <Modal open={Boolean(retirement)} title="Lưu trữ cơ sở Hội" onClose={() => setRetirement(null)}>
         {retirement && <div className={styles.stack}>
           <p>{retirement.unit.name}</p>
-          <p>{retirement.mode === 'archive' ? 'Tài khoản của cơ sở sẽ ngừng truy cập. Hồ sơ và lịch sử vẫn được giữ.' : 'Cơ sở và tài khoản liên kết sẽ bị xóa khỏi danh mục.'}</p>
+          <p>Tài khoản của cơ sở sẽ ngừng truy cập. Hồ sơ và lịch sử vẫn được giữ.</p>
           <div className={styles.dialogActions}>
-            <button type="button" className={styles.secondary} data-tone="danger" onClick={confirmRetirement}>Xác nhận {retirement.mode === 'archive' ? 'lưu trữ' : 'xóa'}</button>
+            <button type="button" className={styles.secondary} data-tone="danger" onClick={confirmRetirement}>Xác nhận lưu trữ</button>
           </div>
           {feedback}
         </div>}
@@ -787,7 +983,7 @@ export function OrganizationPanel({
             <div className={styles.formGrid}>
               <Field label="Khóa Chi hội (2 chữ số)">
                 <select name="cohort" required value={cohort} onChange={(e) => setCohort(Number(e.target.value))}>
-                  {COHORT_OPTIONS.map((c) => (
+                  {cohortOptions.map((c) => (
                     <option key={c} value={c}>
                       Khóa {c}
                     </option>
@@ -827,7 +1023,7 @@ export function OrganizationPanel({
                   />
                 </Field>
                 <Field label="Lĩnh vực hoạt động">
-                  <select
+                  <select name="category" required
                     value={clubCategory}
                     onChange={(e) => setClubCategory(e.target.value as ClubCategory)}
                   >
@@ -842,6 +1038,12 @@ export function OrganizationPanel({
             </>
           )}
 
+          <Field label={formType === 'branch' ? 'Tổng số hội viên quản lý' : formType === 'doi' ? 'Số đội viên' : 'Số thành viên'}>
+            <input type="number" name="memberTotal" min="0" step="1" defaultValue={unitModalMode === 'edit' ? selectedUnit?.memberTotal : undefined} />
+          </Field>
+          {formType !== 'branch' && <Field label="Ngày thành lập">
+            <input type="date" name="foundedOn" max={localDay()} defaultValue={unitModalMode === 'edit' ? selectedUnit?.foundedOn : undefined} />
+          </Field>}
           {unitModalMode === 'create' && (
             <div className="bg-[var(--background)] border border-slate-200 p-3 text-xs space-y-1">
               <div>
@@ -892,86 +1094,16 @@ export function OrganizationPanel({
         </OfficeForm>
       </Modal>
 
-      {/* Modal Thêm / Sửa nhân sự (link thẳng Member) */}
-      <Modal
-        open={memberModalOpen}
-        title={editingMember ? 'Cập nhật thông tin nhân sự' : 'Thêm nhân sự và liên kết Hội viên'}
-        onClose={() => {
-          setMemberModalOpen(false);
-          setEditingMemberId(null);
-        }}
-      >
-        <OfficeForm className={styles.form} onSubmit={saveRosterMember} key={editingMemberId || 'new'}
-          check={() => !identityConflict}
-          onChange={(event) => {
-            const fields = new FormData(event.currentTarget);
-            const email = textField(fields, 'email').toLowerCase();
-            const studentId = textField(fields, 'studentId');
-            const byEmail = email && state.members.find((member) => member.email.toLowerCase() === email);
-            const byStudent = studentId && state.members.find((member) => member.studentId === studentId);
-            setIdentityConflict(Boolean(byEmail && byStudent && byEmail.id !== byStudent.id));
-          }}>
-
-          <div className={styles.formGrid}>
-            <Field label="Họ và tên">
-              <input name="name" defaultValue={editingMember?.name} required />
-            </Field>
-            <Field label="MSSV" support={identityConflict && <small className={styles.fieldError} id="roster-student-error" role="alert">MSSV và email thuộc hai hồ sơ khác nhau.</small>}>
-              <input name="studentId" aria-invalid={identityConflict || undefined} aria-describedby={identityConflict ? 'roster-student-error' : undefined} defaultValue={editingMember?.studentId} required />
-            </Field>
-          </div>
-          <div className={styles.formGrid}>
-            <Field label="Email EIU (@eiu.edu.vn)" support={identityConflict && <small className={styles.fieldError} id="roster-email-error">Email và MSSV thuộc hai hồ sơ khác nhau.</small>}>
-              <input
-                name="email"
-                type="email"
-                aria-invalid={identityConflict || undefined}
-                aria-describedby={identityConflict ? 'roster-email-error' : undefined}
-                defaultValue={editingMember?.email}
-                placeholder="ten.sinhvien@eiu.edu.vn"
-                required
-              />
-            </Field>
-            <Field label="Số điện thoại">
-              <input name="contact" type="tel" defaultValue={editingMember?.contact} />
-            </Field>
-          </div>
-          <div className={styles.formGrid}>
-            <Field label="Nhóm danh sách">
-              <select
-                name="group"
-                value={memberGroup}
-                onChange={(event) => setMemberGroup(event.target.value === 'board' ? 'board' : 'core')}
-              >
-                <option value="board">{boardTitle}</option>
-                <option value="core">{coreTitle}</option>
-              </select>
-            </Field>
-            <Field label="Chức vụ">
-              {memberGroup === 'board' ? (
-                <select name="role" defaultValue={existingBoardRole} required>
-                  <option value="">Chọn chức vụ</option>
-                  {existingBoardRole && !boardRoles.includes(existingBoardRole) &&
-                    <option value={existingBoardRole}>{existingBoardRole}</option>}
-                  {boardRoles.map((role) => <option key={role}>{role}</option>)}
-                </select>
-              ) : (
-                <input name="role" defaultValue={(!existingBoardRole && editingMembership?.role) || defaultRole} required />
-              )}
-            </Field>
-          </div>
-          <div className={styles.dialogActions}>
-            <button className={styles.primary}>Lưu nhân sự</button>
-            <button
-              type="button"
-              className={styles.secondary} data-tone="danger"
-              data-dismiss-dialog
-            >
-              Hủy
-            </button>
-          </div>
-        </OfficeForm>
-      </Modal>
+      {rosterEditor && (
+        <RosterMemberForm
+          state={state}
+          account={account}
+          unit={rosterEditor.unit}
+          changes={changes}
+          editingMemberId={rosterEditor.memberId}
+          onClose={() => setRosterEditor(undefined)}
+        />
+      )}
 
       {/* Modal Gửi thông báo Broadcast WYSIWYG */}
       <Modal
@@ -1001,7 +1133,7 @@ export function OrganizationPanel({
 
           {bcMode === 'branch_cohorts' && (
             <div className="flex flex-wrap gap-3">
-              {COHORT_OPTIONS.map((c) => (
+              {cohortOptions.map((c) => (
                 <label key={c} className={styles.checks}>
                   <input
                     type="checkbox"

@@ -1,7 +1,8 @@
 'use client';
 
 import { UploadImage } from '@/components/shared/operation-upload';
-import { isUploadReference, MAX_UPLOAD_MB } from '@/lib/operations/uploads';
+import { releaseRemoved, isUploadReference, MAX_UPLOAD_MB } from '@/lib/operations/uploads';
+import { eventTimes, validRegistrationDeadline } from '@/lib/operations/certificates';
 import { useEffect, useRef, useState, type SetStateAction } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -24,7 +25,7 @@ import type {
   EditorBlock,
 } from '@/lib/operations/model';
 import {
-  changeOperations,
+  saveOperationsChange,
   previewEnabled,
   signOutOffice,
   useOfficeAccount,
@@ -105,6 +106,8 @@ function editorDefaults(existing?: Content) {
     location: existing?.location || 'Hội trường B3, EIU',
     locationArea: existing?.locationArea ?? 'EIU' as const,
     timeSlot: existing?.timeSlot ?? 'MORNING' as const,
+    hsvPoints: String(existing?.hsvPoints ?? 0),
+    registrationDeadline: existing?.registrationDeadline ?? '',
     capacity: existing?.capacity || 80,
     sv5tCriterion: existing?.sv5tCriterion ?? 'Hội nhập tốt' as const,
     volunteerDays: (existing?.volunteerDays ?? 0) as number | '',
@@ -136,6 +139,13 @@ function getLocalDraft(key: string): LocalDraft | null {
   }
 }
 
+function listDrafts(prefix: string) {
+  try {
+    return Object.keys(localStorage).filter(key => key === prefix || key.startsWith(prefix + ':'))
+      .flatMap(key => { const draft = getLocalDraft(key); return draft ? [{ key, ...draft }] : []; });
+  } catch { return []; }
+}
+
 function EditorInner({
   account,
   kind,
@@ -149,9 +159,18 @@ function EditorInner({
   const { run, feedback } = useChange();
   const formRef = useRef<HTMLFormElement>(null);
   const [originalHistory] = useState(() => JSON.stringify(existing?.history ?? null));
-  const draftKey = `eiuhsv:editor-draft:1:${account.id}:${kind}:${existing?.id ?? 'new'}`;
+  const prefix = `eiuhsv:editor-draft:1:${account.id}:${kind}:${existing?.id ?? 'new'}`;
+  const freshKey = () => prefix + ':' + crypto.randomUUID();
+  const [draftKey, setDraftKey] = useState(freshKey);
+  const savedCopy = useRef<string | null>(null);
+  const [choices, setChoices] = useState(() => listDrafts(prefix));
+  useEffect(() => {
+    const refresh = () => setChoices(listDrafts(prefix));
+    window.addEventListener('storage', refresh);
+    return () => window.removeEventListener('storage', refresh);
+  }, [prefix]);
   const [defaults] = useState(() => editorDefaults(existing));
-  const [stored, setStored] = useState(() => getLocalDraft(draftKey));
+  const [stored, setStored] = useState<LocalDraft | null>(null);
   const restored = stored?.revision === originalHistory;
   const [fields, setFields] = useState(() => restored && stored ? { ...defaults, ...stored.fields } : defaults);
   const [formVersion, setFormVersion] = useState(0);
@@ -175,13 +194,27 @@ function EditorInner({
     if (!dirty || !canPersist.current) return;
     let message = '';
     try {
+      if (localStorage.getItem(draftKey) !== savedCopy.current) {
+        // Another tab changed the selected draft. Preserve both copies.
+        const nextKey = prefix + ':' + crypto.randomUUID();
+        localStorage.setItem(nextKey, snapshot);
+        savedCopy.current = snapshot;
+        const timer = setTimeout(() => {
+          setDraftKey(nextKey);
+          setChoices(listDrafts(prefix));
+          setDraftProblem('Bản nháp đã thay đổi ở tab khác. Đã giữ phần bạn sửa thành bản riêng.');
+        }, 0);
+        return () => clearTimeout(timer);
+      }
       window.localStorage.setItem(draftKey, snapshot);
+      releaseRemoved(savedCopy.current, snapshot);
+      savedCopy.current = snapshot;
     } catch {
       message = 'Trình duyệt chưa lưu được bản đang soạn. Hãy dùng Lưu bản thảo trước khi rời trang.';
     }
     const timer = window.setTimeout(() => setDraftProblem(message), 0);
     return () => window.clearTimeout(timer);
-  }, [dirty, draftKey, snapshot]);
+  }, [dirty, draftKey, snapshot, prefix]);
 
   useEffect(() => {
     if (!dirty || !draftProblem) return;
@@ -192,12 +225,35 @@ function EditorInner({
 
   function clearLocalDraft() {
     try {
+      if (localStorage.getItem(draftKey) !== savedCopy.current) {
+        setDraftProblem('Bản nháp đã thay đổi ở tab khác. Hãy mở lại trước khi xóa.'); return false;
+      }
       window.localStorage.removeItem(draftKey);
+      releaseRemoved(savedCopy.current, '');
+      savedCopy.current = null;
+      setChoices(listDrafts(prefix));
     } catch {
       setDraftProblem('Trình duyệt chưa cho phép xóa bản đang soạn này.');
       return false;
     }
     return true;
+  }
+
+  function openDraft(key?: string) {
+    if (dirty && draftProblem && !window.confirm('Có thay đổi chưa lưu trên máy. Bạn vẫn muốn rời bản đang soạn?')) return;
+    const draft = key ? getLocalDraft(key) : null;
+    if (key && (!draft || draft.revision !== originalHistory)) {
+      setDraftProblem('Bản nháp đã thay đổi. Hãy chọn lại.'); setChoices(listDrafts(prefix)); return;
+    }
+    savedCopy.current = key ? localStorage.getItem(key) : null;
+    setChoices(listDrafts(prefix));
+    setDraftKey(key || freshKey());
+    setStored(draft);
+    setFields(draft ? { ...defaults, ...draft.fields } : defaults);
+    setDraftProblem('');
+    setCoverError('');
+    setCheckQuestions(false);
+    setFormVersion(value => value + 1);
   }
 
   function discard() {
@@ -220,7 +276,7 @@ function EditorInner({
 
   const {
     title, date, end, imageUrl, newsCategory, newsLevel, summary, leadQuote, location, locationArea,
-    timeSlot, capacity, sv5tCriterion, volunteerDays, volunteerApproval, hasTrainingPoints, topic,
+    timeSlot, capacity, registrationDeadline, hsvPoints, sv5tCriterion, volunteerDays, volunteerApproval, hasTrainingPoints, topic,
     durationMinutes, passScore, maxAttempts, shuffleQuestions, questions, blocks, html, editorMode,
   } = fields;
   const questionIssues = checkQuestions ? contestQuestionIssues(questions) : [];
@@ -245,6 +301,12 @@ function EditorInner({
     const form = formRef.current;
     if (!form) return;
     const errors: Record<string, string> = {};
+    if (kind !== 'news' && account.area === 'pt_tgpt' && (!/^\d+$/.test(hsvPoints) || !Number.isSafeInteger(Number(hsvPoints)))) {
+      errors.hsvPoints = 'Nhập số nguyên từ 0 trở lên.';
+    }
+    if (kind === 'event' && !validRegistrationDeadline({ date, timeSlot, registrationDeadline })) {
+      errors.registrationDeadline = 'Chọn hạn đăng ký không muộn hơn giờ bắt đầu sự kiện.';
+    }
     if (submitForReview && kind === 'news' && !date) {
       errors.date = 'Chọn ngày dự kiến đăng trước khi gửi duyệt.';
     }
@@ -264,7 +326,7 @@ function EditorInner({
     }
     setSaving(true);
     const id = existing?.id || `${kind}-${crypto.randomUUID().slice(0, 8)}`;
-    const ok = await run(() => {
+    const ok = await run(async () => {
       const normalizedBlocks = editorMode === 'advanced' ? htmlToBlocks(html) : blocks;
       const bodyText = blocksToPlainText(normalizedBlocks);
       const description =
@@ -292,6 +354,8 @@ function EditorInner({
         location: kind === 'event' ? location.trim() : undefined,
         locationArea: kind === 'event' ? locationArea : undefined,
         timeSlot: kind === 'event' ? timeSlot : undefined,
+        hsvPoints: kind === 'news' ? undefined : account.area === 'pt_tgpt' ? Number(hsvPoints) : existing?.hsvPoints ?? 0,
+        registrationDeadline: kind === 'event' ? registrationDeadline || undefined : undefined,
         capacity: kind === 'event' ? Number(capacity) : undefined,
         imageUrl: imageUrl.trim() || undefined,
         newsCategory: kind === 'news' ? newsCategory : undefined,
@@ -319,10 +383,15 @@ function EditorInner({
         const error = contestConfigError(content, submitForReview);
         if (error) throw new Error(error);
       }
-      changeOperations((current) => {
+      await saveOperationsChange((current) => {
         const actor = current.accounts.find((entry) => entry.id === account.id);
         const saved = current.content.find((entry) => entry.id === id);
         if (!actor || !canOperate(actor, CONTENT_AREA[kind])) throw new Error('Tài khoản chưa có quyền lưu nội dung.');
+        if (actor.area !== 'pt_tgpt' && content.registrationDeadline !== saved?.registrationDeadline)
+          throw new Error('Chỉ Phong trào được đặt hạn đăng ký.');
+        if (actor.area !== 'pt_tgpt' && (content.hsvPoints ?? 0) !== (saved?.hsvPoints ?? 0)) {
+          throw new Error('Chỉ Phong trào được đặt HSVPoint.');
+        }
         if (existing && (!saved || !isEditableContent(actor, saved, kind) || JSON.stringify(saved.history) !== originalHistory)) {
           throw new Error('Nội dung đã thay đổi. Mở lại bản thảo trước khi lưu.');
         }
@@ -376,6 +445,18 @@ function EditorInner({
       </div>
 
       {feedback}
+      <div className="flex flex-wrap items-end gap-3">
+        <label className={styles.field} style={{maxWidth: '100%'}}>Bản đang soạn trên máy
+          <select className="max-w-full" value="" disabled={saving || uploading || !choices.some(row => row.key !== draftKey)} onChange={event => openDraft(event.target.value)}>
+            <option disabled value="">{choices.some(row => row.key !== draftKey) ? 'Chọn bản để mở lại' : 'Chưa có bản khác'}</option>
+            {choices.filter(row => row.key !== draftKey).map((row, i) =>
+              <option key={row.key} value={row.key} disabled={row.revision !== originalHistory}>
+                {row.fields.title || 'Chưa đặt tên'} · {i + 1}{row.revision !== originalHistory ? ' (phiên bản cũ)' : ''}
+              </option>)}
+          </select>
+        </label>
+        {dirty && <button type="button" className={styles.secondary} disabled={saving || uploading} onClick={() => openDraft()}>Soạn bản khác</button>}
+      </div>
       {(dirty || stored || draftProblem) && (
         <div className={styles.draftNotice}>
           <div>
@@ -411,6 +492,13 @@ function EditorInner({
                   required
                 />
               </Field>
+
+              {kind !== 'news' && account.area === 'pt_tgpt' && (
+                <Field label="HSVPoint" support={kind === 'event' ? 'Sự kiện và chương trình cộng điểm một lần khi điểm danh thành công.' : 'Cộng một lần khi có kết quả đạt.'}>
+                  <input name="hsvPoints" inputMode="numeric" required pattern="[0-9]+" value={hsvPoints}
+                    onChange={event => updateField('hsvPoints', event.target.value)} />
+                </Field>
+              )}
 
               {kind === 'news' && (
                 <>
@@ -516,6 +604,12 @@ function EditorInner({
                     </Field>
                   </div>
                   <div className={styles.formGrid}>
+                    <Field label="Hạn đăng ký" support="Giờ Việt Nam. Mặc định 00:00 ngày bắt đầu.">
+                      <input type="datetime-local" name="registrationDeadline" disabled={account.area !== 'pt_tgpt'}
+                        max={date ? eventTimes({date, timeSlot}).startTime.slice(0,16) : undefined}
+                        value={registrationDeadline || (date ? date + 'T00:00' : '')}
+                        onChange={e => updateField('registrationDeadline', e.target.value)} />
+                    </Field>
                     <Field label="Địa điểm tổ chức">
                       <input required name="location" value={location} onChange={(e) => updateField('location', e.target.value)} />
                     </Field>
@@ -893,6 +987,7 @@ function EditorInner({
                   {title || `Tiêu đề ${CONTENT_LABELS[kind].toLowerCase()} sẽ hiển thị tại đây`}
                 </h3>
 
+                {kind !== 'news' && /^\d+$/.test(hsvPoints) && Number(hsvPoints) > 0 && <strong>+{Number(hsvPoints)} HSVPoint</strong>}
                 {kind === 'news' && summary && (
                   <p className="text-sm font-medium text-slate-700 leading-relaxed">{summary}</p>
                 )}

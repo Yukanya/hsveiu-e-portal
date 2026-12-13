@@ -1,11 +1,14 @@
 'use client';
 
+import { ensureBranchAccounts } from '@/lib/operations/unit-directory';
+import { cohorts, requestAdmission } from '@/lib/operations/membership';
+import { releaseRemoved } from '@/lib/operations/uploads';
 import { preserveIssuedCertificates } from '@/lib/operations/certificates';
 import { FieldErrors } from '@/lib/operations/field-errors';
 import { useEffect, useMemo, useSyncExternalStore } from 'react';
-import { INITIAL_STATE, PREVIEW_PASSWORD } from './fixtures';
-import { AREAS, MEMBER_COHORTS, MEMBER_FACULTIES } from './model';
-import type { Account, Member, OperationsState } from './model';
+import { INITIAL_STATE, PREVIEW_PASSWORD } from '@/lib/operations/fixtures';
+import { validStudentId, AREAS, MEMBER_FACULTIES } from '@/lib/operations/model';
+import type { Account, Member, OperationsState } from '@/lib/operations/model';
 
 const DATA_KEY = 'hsv-eiu-review-data-v1';
 const OFFICE_SESSION = 'hsv-eiu-review-office';
@@ -28,21 +31,38 @@ function subscribe(callback: () => void) {
 }
 
 function dataSnapshot() {
-  if (typeof window === 'undefined' || !previewEnabled) return '';
+  if (typeof window === 'undefined' || !previewEnabled) return null;
   try {
-    return window.localStorage.getItem(DATA_KEY) || '';
+    return window.localStorage.getItem(DATA_KEY);
   } catch {
     return '';
   }
 }
 
 const empty = () => '';
+const noData = () => null;
+const readError = 'Không đọc được dữ liệu đã lưu. Hệ thống đã dừng ghi để bảo vệ dữ liệu.';
 
-function parseState(raw: string): OperationsState {
-  if (!raw) return INITIAL_STATE;
+export function parseState(raw: string | null): OperationsState {
+  if (raw === null) return INITIAL_STATE;
   try {
-    const state: OperationsState = { ...INITIAL_STATE, ...JSON.parse(raw) };
-    const units = state.units.map((unit) => {
+    const saved = JSON.parse(raw);
+    for (const field of ['members', 'accounts', 'units', 'memberships', 'content', 'tickets', 'dossiers']) {
+      if (!Array.isArray(saved[field])) throw new Error();
+    }
+    const state: OperationsState = { ...INITIAL_STATE, ...saved };
+    for (const [key, value] of Object.entries(state)) {
+      if (['grants', 'profiles', 'publicationHistory', 'memberRead'].includes(key)) {
+        if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error();
+      } else if (key in INITIAL_STATE || ['positions','violations','pointAwards','evidence','contestAttempts','erasedNewsIds','unitRequests','memberMessages'].includes(key)) {
+        if (!Array.isArray(value) || value.some(row => !row || typeof row !== (key === 'deletedPublicIds' || key === 'erasedNewsIds' ? 'string' : 'object'))) throw new Error();
+      }
+    }
+    if (state.addedCohorts && (!Array.isArray(state.addedCohorts) || !state.addedCohorts.every(Number.isInteger))) throw new Error();
+    const seeded = new Map(INITIAL_STATE.units.map((unit) => [unit.id, unit]));
+    const units = state.units.map((saved) => {
+      const original = seeded.get(saved.id);
+      const unit = { ...original, ...saved };
       if (unit.id === 'doi-cong-tac-vien-xung-kich') {
         return { ...unit, unitSubType: 'doi' as const, name: unit.name.replace(/ \(Đội CTVXK\)$/, '') };
       }
@@ -58,27 +78,62 @@ function parseState(raw: string): OperationsState {
       memberships: state.memberships.map((row) => teamIds.has(row.unitId) && row.role === 'Thành viên'
         ? { ...row, role: 'Đội viên' }
         : row),
-      accounts: state.accounts.map((account) => account.id === 'tg_tgpt' || account.id === 'pt_tgpt'
+      accounts: ensureBranchAccounts(units, state.accounts).map((account) => account.id === 'tg_tgpt' || account.id === 'pt_tgpt'
         ? { ...account, name: AREAS[account.id] }
         : account),
     });
   } catch {
-    return INITIAL_STATE;
+    throw new Error(readError);
   }
 }
 
-export function useOperations() {
-  const raw = useSyncExternalStore(subscribe, dataSnapshot, empty);
-  return useMemo(() => parseState(raw), [raw]);
+export function useStorageFailure() {
+  const raw = useSyncExternalStore(subscribe, dataSnapshot, noData);
+  return useMemo(() => {
+    try { parseState(raw); return null; }
+    catch { return { raw, message: readError }; }
+  }, [raw]);
 }
 
-export function changeOperations(change: (state: OperationsState) => OperationsState) {
+export function useOperations() {
+  const raw = useSyncExternalStore(subscribe, dataSnapshot, noData);
+  // The root recovery screen replaces the entire application on read failure.
+  return useMemo(() => {
+    try { return parseState(raw); } catch { return INITIAL_STATE; }
+  }, [raw]);
+}
+
+// A read/write IndexedDB transaction serializes even tabs without Web Locks.
+export async function serialized<T>(name: string, work: () => T): Promise<T> {
+  if (navigator.locks) return navigator.locks.request(name, work);
+  return new Promise<T>((resolve, reject) => {
+    const request = indexedDB.open('hsv-eiu-write-locks', 1);
+    request.onupgradeneeded = () => request.result.createObjectStore('locks');
+    request.onerror = () => reject(request.error);
+    request.onsuccess = () => {
+      const db = request.result;
+      const tx = db.transaction('locks', 'readwrite');
+      db.close();
+      tx.onabort = () => reject(tx.error);
+      tx.objectStore('locks').get(name).onsuccess = () => {
+        try { const result = work(); tx.oncomplete = () => resolve(result); }
+        catch (error) { reject(error); tx.abort(); }
+      };
+    };
+  });
+}
+
+function commit(change: (state: OperationsState) => OperationsState) {
   if (!previewEnabled) throw new Error('Bản mẫu đang tắt.');
-  const state = parseState(dataSnapshot());
+  const raw = dataSnapshot();
+  const state = parseState(raw);
   const updated = change(state);
   if (updated === state) return state;
+  if (dataSnapshot() !== raw) throw new Error('Dữ liệu đã thay đổi ở tab khác. Vui lòng kiểm tra và thử lại.');
   try {
-    window.localStorage.setItem(DATA_KEY, JSON.stringify(updated));
+    const next = JSON.stringify(updated);
+    window.localStorage.setItem(DATA_KEY, next);
+    releaseRemoved(raw, next);
   } catch (error) {
     if (error instanceof DOMException && error.name === 'QuotaExceededError') {
       throw new Error('Trình duyệt đã hết dung lượng lưu bản mẫu. Giảm dung lượng hoặc số tệp rồi thử lại.');
@@ -87,6 +142,10 @@ export function changeOperations(change: (state: OperationsState) => OperationsS
   }
   window.dispatchEvent(new Event(CHANGE));
   return updated;
+}
+
+export function saveOperationsChange(change: (state: OperationsState) => OperationsState) {
+  return serialized(DATA_KEY, () => commit(change));
 }
 
 function sessionValue(key: string) {
@@ -177,11 +236,12 @@ export async function registerMember(input: MemberRegistration) {
   const faculty = MEMBER_FACULTIES.find((code) => code === input.faculty);
   if (!EIU_EMAIL.test(email)) throw new Error('Sử dụng địa chỉ email @eiu.edu.vn.');
   if (!name.trim() || !contact.trim()) throw new Error('Nhập họ và tên và số điện thoại.');
-  if (!/^\d{10}$/.test(studentId)) throw new Error('MSSV phải gồm 10 chữ số.');
-  if (!MEMBER_COHORTS.includes(cohort) || !faculty) throw new Error('Chọn khóa và khoa.');
+  if (!validStudentId(studentId)) throw new Error('MSSV phải gồm 10 chữ số.');
+  if (!faculty) throw new Error('Chọn khóa và khoa.');
   validateMemberPassword(input.password, input.confirmation);
   const password = await memberPassword(input.password);
-  changeOperations((state) => {
+  await saveOperationsChange((state) => {
+    if (!cohorts(state).includes(cohort)) throw new Error('Chọn khóa đã được mở.');
     if (state.members.some((member) => member.email.toLowerCase() === email)) {
       throw new Error('Email EIU đã có hồ sơ Hội viên.');
     }
@@ -189,7 +249,8 @@ export async function registerMember(input: MemberRegistration) {
       throw new Error('MSSV đã có hồ sơ Hội viên.');
     }
     const member: Member = { id: crypto.randomUUID(), name: name.trim(), studentId, email, contact: contact.trim(), faculty, cohort, password };
-    return { ...state, members: [...state.members, member] };
+    const next = { ...state, members: [...state.members, member] };
+    return requestAdmission(next, member.id);
   });
 }
 
@@ -221,7 +282,7 @@ export async function resetMemberPassword(token: string, password: string, confi
   }
   activeReset();
   const credentials = await memberPassword(password);
-  changeOperations((state) => {
+  await saveOperationsChange((state) => {
     const reset = activeReset();
     const member = state.members.find((entry) => entry.id === reset.memberId && entry.email === reset.email);
     if (!member) throw new Error(invalid);
@@ -297,4 +358,21 @@ export function useNotificationOpened(href?: string) {
     pendingNotification = undefined;
     if (getOffice() === notice.accountId) markNotificationsRead(notice.accountId, [notice.id]);
   }, [href]);
+}
+
+// Check the active browser session again when the lock is acquired, including after uploads.
+export function saveMemberChange(id: string, change: (state: OperationsState, member: Member) => OperationsState) {
+  return saveOperationsChange(state => {
+    const member = state.members.find(row => row.id === id && row.id === getMember());
+    if (!member) throw new Error('Phiên hội viên đã thay đổi. Vui lòng đăng nhập lại.');
+    return change(state, member);
+  });
+}
+
+export function saveOfficeChange(id: string, change: (state: OperationsState, account: Account) => OperationsState) {
+  return saveOperationsChange(state => {
+    const account = state.accounts.find(row => row.id === id && row.id === getOffice());
+    if (!account) throw new Error('Phiên E-Office đã thay đổi. Vui lòng đăng nhập lại.');
+    return change(state, account);
+  });
 }

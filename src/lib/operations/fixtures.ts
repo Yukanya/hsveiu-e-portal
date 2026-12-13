@@ -1,8 +1,8 @@
 import { BRANCH_UNITS, CLUB_UNITS } from '@/data/mock-data';
+import { branchFaculty, ensureBranchAccounts } from '@/lib/operations/unit-directory';
 import { AREAS, AREA_IDS, VICE_CHAIRS, VICE_IDS, localDay } from '@/lib/operations/model';
 import type {
   Account,
-  BranchFacultyShort,
   HistoryEntry,
   OperationsState,
   Unit,
@@ -12,12 +12,6 @@ export const PREVIEW_PASSWORD = 'eoffice-mau';
 const demoBranch = BRANCH_UNITS.find((unit) => unit.code === '25CNTT01') ?? BRANCH_UNITS[0];
 const demoClub = CLUB_UNITS.find((unit) => unit.code === 'CLB-SV5T') ?? CLUB_UNITS[0];
 const clubLabel = demoClub.name;
-const FACULTY_MAP: Record<string, BranchFacultyShort> = {
-  BBS: 'QTKD',
-  CIT: 'CNTT',
-  SET: 'KT',
-  SNS: 'KHSK',
-};
 const demoUnits: Unit[] = [
   ...BRANCH_UNITS.map(
     (unit): Unit => ({
@@ -27,7 +21,7 @@ const demoUnits: Unit[] = [
       code: unit.code,
       unitSubType: 'branch',
       cohort: unit.cohortYear,
-      facultyCode: FACULTY_MAP[unit.facultyCode] || 'CNTT',
+      facultyCode: branchFaculty[unit.facultyCode] || 'CNTT',
     })
   ),
   ...CLUB_UNITS.map(
@@ -54,7 +48,7 @@ const demoLog = (actor: string, action: string): HistoryEntry[] => [
 ];
 
 export const INITIAL_STATE: OperationsState = {
-  accounts: systemAccounts,
+  accounts: ensureBranchAccounts(demoUnits, systemAccounts),
   units: demoUnits,
   members: [
     {
@@ -79,6 +73,17 @@ export const INITIAL_STATE: OperationsState = {
       contact: '',
     },
   ],
+  profiles: {
+    'member-an': {
+      bio: 'Lưu lại những ngày đáng nhớ ở EIU.',
+      interests: 'Nhiếp ảnh, chạy bộ, hoạt động cộng đồng',
+    },
+  },
+  posts: [{
+    id: 'mau-goc-san-truong', author: 'member-an', at: `${localDay(-1)}T16:30:00+07:00`,
+    text: 'Góc mình thích nhất ở EIU. Sau giờ học, chỉ cần đi chậm một chút là thấy cả bầu trời dưới chân cầu.',
+    images: ['/images/eiu-walkway.jpg'], shared: false, likes: [], comments: [],
+  }],
   memberships: [
     { unitId: demoBranch.slug, memberId: 'member-an', role: 'Hội viên' },
     { unitId: demoBranch.slug, memberId: 'member-minh', role: 'Hội viên' },
@@ -282,6 +287,9 @@ export const INITIAL_STATE: OperationsState = {
   checkins: [],
   recruitments: [{ unitId: demoClub.slug, title: 'Tuyển thành viên học kỳ II', end: localDay(20), open: true }],
   applications: [],
+  reportRequests: [],
+  submittedReports: [],
+  activityRegister: [],
   reports: [
     {
       id: 'mau-bao-cao',

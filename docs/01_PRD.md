@@ -3,7 +3,16 @@
 ## 1. Ba khu vực
 
 - Cổng công khai giới thiệu Hội Sinh viên EIU và các đơn vị, đăng tin tức, sự kiện, cuộc thi, văn bản và tra cứu GCN.
-- /portal là Hồ sơ Hội viên cá nhân, dùng đăng nhập Google EIU. Hội viên theo dõi đơn vị sinh hoạt, hoạt động và kết quả thi, GCN và quy trình nộp hồ sơ khen thưởng, danh hiệu.
+- Khi Hội viên đã đăng nhập, thanh tài khoản của cổng công khai hiển thị “Hội viên: {Họ và tên}” và dẫn về tab Trang cá nhân. Phiên Hội viên tách khỏi phiên E-Office.
+- Đăng ký tự chuyển hồ sơ tới Chi hội số 01 theo khoa và khóa. Chi hội tiếp nhận từng người hoặc tất cả hồ sơ chờ. Đề nghị từ chối có lý do và đề nghị công nhận Hội viên nòng cốt do TCXDH duyệt theo Chi hội. Khi chuyển ngành, Chi hội hiện tại đề nghị chuyển sang Chi hội mới.
+- Hội viên có thể gửi yêu cầu tham gia đến CLB, Đội hoặc Nhóm có tài khoản ngay cả ngoài đợt tuyển. Đơn vị nhận đơn và trả lời. TCXDH duyệt việc thêm hoặc gỡ thành viên ở từng đơn vị.
+- Cơ sở Hội gửi thông báo trực tiếp trong danh sách thành viên. Tuyên giáo gửi thông báo nhanh đến Hội viên sau khi Thường trực phụ trách duyệt. Tuyên giáo có thể xác nhận xóa vĩnh viễn tin đã gỡ.
+- `/portal` mở hồ sơ cá nhân cùng việc cần làm. Hội viên đăng nhập EIU để cập nhật ảnh, giới thiệu, thành tích, chức vụ và đăng bài. Hồ sơ và bài viết mặc định riêng tư. Sinh viên tự quyết định nội dung chia sẻ và có thể thu hồi liên kết.
+- Hội viên xem ảnh đại diện và tên thành viên cùng đơn vị, theo dõi đơn ứng tuyển, lưu sự kiện, đăng ký hoạt động, điểm danh bằng QR, làm bài thi mô phỏng, xem kết quả, tra cứu GCN và lưu minh chứng riêng theo năm học trong sổ tay phấn đấu Sinh viên 5 tốt. Sổ chỉ phục vụ tự theo dõi. Sổ không nhận hồ sơ xét danh hiệu và không thêm bước xử lý cho cán bộ.
+- TCXDH duyệt từng chức vụ trước khi sinh viên có thể chia sẻ. Thành tích và chức vụ có hai lựa chọn riêng tư độc lập, mặc định tắt.
+- Mỗi Hội viên có đúng một Chi hội đang sinh hoạt mới được cấp thẻ HSV-MSSV. Hội viên có thể giữ nhiều chức vụ và tham gia nhiều CLB, Đội, Nhóm. QR dẫn đến riêng bản thẻ đã ký. Phong trào đặt HSVPoint cho hoạt động. Hạng tính theo tổng điểm trọn đời, cao nhất là Diamond khi vượt 200 HSVPoint.
+- Hội viên có thể báo cáo vi phạm bài viết hoặc bình luận. Chỉ Tuyên giáo và Chủ tịch thấy mục này khi có báo cáo. Không tạo ticket.
+- Quản lý nhân sự dùng MSSV để liên kết tài khoản Hội viên có sẵn. Họ tên, email và điện thoại do Hội viên quản lý. Chi hội có thể tìm theo MSSV trong danh sách của từng phiếu chuyển Chi hội hoặc đề nghị nòng cốt. Biểu mẫu đăng ký công khai chỉ kiểm tra trùng khi gửi.
 - /workspace là E-Office. Chủ tịch và hai Phó Chủ tịch có tài khoản công vụ cá nhân. Văn phòng, các mảng chuyên môn, từng Chi hội và từng CLB, Đội, Nhóm có tài khoản dùng chung.
 
 ## 2. CƠ CẤU TỔ CHỨC NGHIỆP VỤ (THEO VĂN BẢN PHÁP LÝ KHÓA II, NK 2026 – 2028)
@@ -12,7 +21,7 @@ Hệ thống được thiết kế bám sát bộ văn bản pháp lý trong th�
 - **Quyết định 23/QĐ-HSV:** Quy chế làm việc của BCH HSV trường khóa II, nhiệm kỳ 2026 – 2028.
 - **Quyết định 24/QĐ-HSV:** Quy chế về chức năng, nhiệm vụ, quyền hạn và cơ cấu tổ chức của Văn phòng HSV và các Ban Chuyên môn.
 - **Thông báo 04/TB-HSV:** Phân công BCH và các đồng chí chủ chốt phụ trách các mảng công tác.
-- **Quyết định 09/QĐ-HSV:** Quy định tiêu chuẩn xét chọn danh hiệu "Sinh viên 5 tốt", "Sinh viên 5 tốt tiêu biểu toàn trường" và "Tập thể Sinh viên 5 tốt" cấp trường (sửa đổi, bổ sung năm 2026).
+- **Quyết định 41/QĐ-HSV** quy định tiêu chuẩn xét chọn danh hiệu "Sinh viên 5 tốt", "Sinh viên 5 tốt tiêu biểu toàn trường" và "Tập thể Sinh viên 5 tốt" cấp trường (sửa đổi, bổ sung năm 2026).
 - **Quyết định 28/QĐ-HSV:** Quy định về việc cấp Giấy chứng nhận (GCN) và công nhận ngày tình nguyện của Hội Sinh viên trường cho sinh viên EIU.
 - **Sổ tay Sinh viên EIU (EIU Student Handbook 2026 – 2027):** Quy chế đào tạo học kỳ theo Quý (03 HK chính + 01 HK Hè), quy tắc cấu trúc Mã số sinh viên 10 chữ số, thang điểm 4.0, hệ thống 4 Khoa chuyên ngành + Khoa Giáo dục Đại cương, và 4 nhóm Câu lạc bộ sinh viên.
 - **Báo cáo Phát triển Bền vững EIU (EIU Sustainability Report 2025):** Triết lý *"Nhân bản – Cộng đồng – Sáng tạo – Bền vững"*, 6 Giá trị cốt lõi (*Xuất sắc, Chính trực, Thiện chí, Hợp tác, Cộng đồng, Bền vững*) và gắn kết hoạt động sinh viên với 17 Mục tiêu Phát triển Bền vững của Liên Hợp Quốc (UN SDGs) & tiêu chuẩn "Sự kiện Xanh" (Không chai nhựa dùng một lần, EIU Green Giving, Thu gom pin).
@@ -116,9 +125,13 @@ Hệ thống được thiết kế bám sát bộ văn bản pháp lý trong th�
 
 ## 3. Nghiệp vụ
 
-[Đặc tả E-Office và Hồ sơ Hội viên](04_EOFFICE_SPEC.md) quy định danh mục tài khoản, phạm vi quyền, luồng công bố và quy trình duyệt hồ sơ. Cơ cấu tổ chức ở mục 2 mô tả trách nhiệm và tên đơn vị. Quyền ứng dụng được cấp theo tài khoản và nhiệm vụ trong luồng.
+[Đặc tả E-Office và Hồ sơ Hội viên](04_EOFFICE_SPEC.md) quy định danh mục tài khoản, phạm vi quyền, luồng công bố, cấp GCN, báo cáo cơ sở Hội và sổ hoạt động nội bộ. Cơ cấu tổ chức ở mục 2 mô tả trách nhiệm và tên đơn vị. Quyền ứng dụng được cấp theo tài khoản và nhiệm vụ trong luồng.
 
 Căn cứ nghiệp vụ gồm QĐ 23 về quy chế làm việc, QĐ 24 về nhiệm vụ Văn phòng và các ban, TB 04 về phân công, QĐ 28 về GCN và QĐ 41 về danh hiệu Sinh viên 5 tốt. Xác nhận thẩm quyền và quy trình áp dụng trước khi đưa vào vận hành.
+
+Phong trào chọn hạn đăng ký riêng cho từng hoạt động, mặc định 00:00 đầu ngày diễn ra theo giờ Việt Nam. Thẻ sự kiện và màn hình đăng ký dùng cùng hạn và số chỗ. Chỉ hiện nút lưu sự kiện khi dịch vụ Hội viên mở.
+
+Cả hai luồng thi đều là mô phỏng. Xác nhận đóng trang hoặc tải lại khi đang thi kết thúc một lượt. Sinh viên tự chọn lưu từng kết quả đạt vào một tiêu chuẩn của Sổ tay. Tách môi trường và khóa ký thẻ mẫu. Chỉ triển khai cấp thẻ và thi chính thức khi có dữ liệu, xác thực và kiểm tra quyền trên máy chủ.
 
 ## 4. Nghiệm thu bản mẫu
 

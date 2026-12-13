@@ -138,6 +138,8 @@ export type EventStatusTag =
   | 'Đã kết thúc';
 
 export interface EventItem {
+  registrationDeadline?: string;
+  hsvPoints?: number;
   id: string;
   title: string;
   slug: string;
@@ -278,6 +280,7 @@ export type ContestTopicCategory =
   | 'Phát triển bền vững và Kỹ năng';
 
 export interface OnlineContestItem {
+  hsvPoints?: number;
   id: string;
   title: string;
   slug: string;

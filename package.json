@@ -10,10 +10,13 @@
     "test": "node --import ./tests/register-alias.mjs --test tests/*.test.mts"
   },
   "dependencies": {
+    "jsqr": "^1.4.0",
     "lucide-react": "^1.63.0",
     "next": "16.4.6",
+    "qrcode.react": "^4.2.0",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "write-excel-file": "^4.1.13"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "^4",

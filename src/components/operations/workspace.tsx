@@ -1,6 +1,12 @@
 'use client';
 
 import { useState } from 'react';
+import { UploadMaintenance } from './upload-maintenance';
+import { priorities as PRIORITY_LABELS, messageReviews } from '@/lib/operations/member-messages';
+import { QuickMessages } from './member-messages';
+import { PositionReviews } from './position-reviews';
+import { ModerationPanel } from './workspace-moderation';
+import { canModerate } from '@/lib/operations/member-social';
 import Link from 'next/link';
 import { RichContent } from '@/components/shared/rich-content';
 import { useSearchParams, useRouter } from 'next/navigation';
@@ -96,7 +102,10 @@ import { NewsManagerPanel } from './workspace-news';
 import { EventsManagerPanel } from './workspace-events';
 import { ContestsManagerPanel } from './workspace-contests';
 import { OrganizationPanel } from './workspace-organization';
-import { ApprovalPanel, DossiersPanel, officeHref } from './workspace-review';
+import { ActivityRegister } from './workspace-activity-register';
+import { ReportingPanel } from './workspace-reporting';
+import { visibleReport, visibleRequest } from '@/lib/operations/reporting';
+import { ApprovalPanel, CertificatesPanel, officeHref } from './workspace-review';
 import { Assets, ConsultationPanel, Delegation, FacilitiesPanel, TicketsPanel, UnitManagement } from './workspace-requests';
 
 const COMMON = [
@@ -113,6 +122,9 @@ type NavGroup = { title: string; items: NavEntry[] };
 const NOTIFICATIONS_PER_PAGE = 25;
 
 function specializedGroups(account: Account): NavGroup[] {
+  const certificates = { id: 'certificates', label: 'Giấy chứng nhận', icon: FileText };
+  const activities = { id: 'activity-register', label: 'Quản lý hoạt động', icon: ClipboardList };
+  const reports = { id: 'reports', label: account.unitId ? 'Báo cáo' : 'Yêu cầu báo cáo', icon: ClipboardList };
   const isLeadership = ['ct', 'pcttt', 'pct_tbkt'].includes(account.id);
 
   if (isLeadership) {
@@ -144,17 +156,19 @@ function specializedGroups(account: Account): NavGroup[] {
           items: [
             { id: 'event', label: 'Sự kiện và điểm danh', icon: CalendarPlus },
             { id: 'contest', label: 'Cuộc thi', icon: Trophy },
+            activities, certificates,
           ],
         },
         {
           title: 'Ban Tổ chức và Xây dựng Hội',
           items: [
             { id: 'organization', label: 'Cơ sở Hội và tài khoản', icon: Users },
-            { id: 'dossiers', label: 'Hồ sơ và danh hiệu', icon: FileText },
+            reports,
           ],
         }
       );
     }
+    if (account.id !== 'ct') groups.push({ title: 'Hoạt động', items: [certificates] });
     return groups;
   }
 
@@ -168,22 +182,22 @@ function specializedGroups(account: Account): NavGroup[] {
     ...(account.id === 'vphsv' ? [{ id: 'facility-review', label: 'Duyệt mượn tài sản và đặt phòng', icon: ClipboardCheck }] : []),
     ...(canSubmitConsultation(account) ? [{ id: 'consultation', label: 'Trình xin ý kiến Thường trực', icon: MessageSquareText }] : []),
     ...(canOperate(account, 'tg_tgpt') ? [{ id: 'news', label: 'Biên tập tin tức', icon: Newspaper }] : []),
-    ...(canOperate(account, 'pt_tgpt')
-      ? [
-          { id: 'event', label: 'Sự kiện và điểm danh', icon: CalendarPlus },
-          { id: 'contest', label: 'Cuộc thi', icon: Trophy },
-        ]
-      : []),
+    ...(account.id === 'tg_tgpt' ? [{ id: 'quick', label: 'Thông báo nhanh', icon: BellRing }] : []),
     ...(canOperate(account, 'tcxdh')
       ? [{ id: 'organization', label: 'Cơ sở Hội và tài khoản', icon: Users }]
       : []),
     ...(account.unitId ? [{ id: 'unit', label: 'Đơn vị của tôi', icon: Users }] : []),
-    ...(account.unitId || ['vphsv', 'pt_tgpt', 'tcxdh'].includes(account.id)
-      ? [{ id: 'dossiers', label: 'Hồ sơ và danh hiệu', icon: FileText }]
-      : []),
+    ...(account.unitId || canOperate(account, 'tcxdh') ? [reports] : []),
   ];
 
-  return [{ title: '', items }];
+  const groups = [{ title: '', items }];
+  if (account.id === 'pt_tgpt') {
+    groups.push({ title: 'Hoạt động', items: [
+      { id: 'event', label: 'Sự kiện và điểm danh', icon: CalendarPlus },
+      { id: 'contest', label: 'Cuộc thi', icon: Trophy }, activities, certificates,
+    ] });
+  } else if (account.id === 'vphsv') groups.push({ title: 'Hoạt động', items: [certificates] });
+  return groups;
 }
 
 function ticketHref(account: Account, item: OperationsState['tickets'][number], requestedSection?: string) {
@@ -201,8 +215,14 @@ function ticketHref(account: Account, item: OperationsState['tickets'][number], 
 function notificationHref(account: Account, state: OperationsState, sections: ReadonlySet<string>, notice: OfficeNotification) {
   const id = notice.itemId;
   if (!id) return;
+  if (['quick', 'unit', 'organization'].includes(notice.section) && sections.has(notice.section)) return officeHref(notice.section, id);
   if (notice.section === 'approval' && sections.has('approval') && approvalItems(account, state).some((item) => item.id === id)) {
     return officeHref('approval', id);
+  }
+  if (notice.section === 'reports' && sections.has('reports')) {
+    if (state.reportRequests.some(r => r.id === id && visibleRequest(account, r)) ||
+        state.submittedReports.some(r => r.id === id && visibleReport(account, r))) return officeHref('reports', id);
+    return;
   }
   if (notice.section === 'tasks' && state.tasks.some((item) => item.id === id && item.owner === account.id)) {
     return officeHref('tasks', id);
@@ -211,9 +231,9 @@ function notificationHref(account: Account, state: OperationsState, sections: Re
     const ticket = state.tickets.find((item) => item.id === id);
     if (ticket) return ticketHref(account, ticket, notice.section);
   }
-  if (notice.section === 'dossiers' || notice.section === 'approval') {
+  if (notice.section === 'certificates' || notice.section === 'approval') {
     const dossier = state.dossiers.find((item) => item.id === id);
-    if (dossier) return sections.has('dossiers') && canSeeDossier(state, account, dossier) ? officeHref('dossiers', id) : undefined;
+    if (dossier) return sections.has('certificates') && canSeeDossier(state, account, dossier) ? officeHref('certificates', id) : undefined;
   }
   const item = state.content.find((row) => row.id === id && (notice.section === 'approval' || row.kind === notice.section));
   if (!item || !canSeeContent(state, account, item)) return;
@@ -225,6 +245,10 @@ function notificationHref(account: Account, state: OperationsState, sections: Re
 
 function approvalItems(account: Account, state: OperationsState) {
   return [
+    ...messageReviews(state, account).map(item => ({
+      title: item.title, meta: 'Thông báo nhanh', href: officeHref('approval', item.id),
+      id: item.id, kind: 'approval' as const, overdue: false,
+    })),
     ...state.tickets
       .filter((item) => item.kind === 'consultation' && handlesTicket(account, item)
         && (item.status === 'new' || item.status === 'working'))
@@ -246,7 +270,7 @@ function approvalItems(account: Account, state: OperationsState) {
         kind: 'approval' as const,
         overdue: false,
       })),
-    ...state.dossiers
+    ...state.dossiers.filter(item => item.kind === 'certificate')
       .filter(
         (item) =>
           (item.status === 'approval' && canApprove(account, dossierArea(item), state)) ||
@@ -268,7 +292,7 @@ type QueueFilter = 'all' | 'approval' | 'task' | 'dossier' | 'ticket' | 'content
 const QUEUE_TYPE_LABELS: Record<Exclude<QueueFilter, 'all'>, string> = {
   approval: 'Phê duyệt',
   task: 'Đến hạn',
-  dossier: 'Hồ sơ',
+  dossier: 'Giấy chứng nhận',
   ticket: 'Yêu cầu',
   content: 'Nội dung',
 };
@@ -315,7 +339,7 @@ function Overview({
     })),
     ...cases.map((item) => ({
       id: item.id,
-      href: officeHref('dossiers', item.id),
+      href: officeHref('certificates', item.id),
       title: item.title,
       meta: DOSSIER_LABELS[item.kind],
       kind: 'dossier' as const,
@@ -372,7 +396,7 @@ function Overview({
                 ['all', `Tất cả (${rows.length})`],
                 ['approval', 'Phê duyệt'],
                 ['task', 'Đến hạn'],
-                ['dossier', 'Hồ sơ'],
+                ['dossier', 'Giấy chứng nhận'],
                 ['ticket', 'Yêu cầu'],
                 ['content', 'Nội dung'],
               ] as Array<[QueueFilter, string]>
@@ -452,13 +476,6 @@ function Overview({
 }
 
 type NotificationFilter = 'all' | 'unread' | NotificationPriority;
-
-const PRIORITY_LABELS: Record<NotificationPriority, string> = {
-  critical: 'Đặc biệt quan trọng',
-  important: 'Quan trọng',
-  attention: 'Cần chú ý',
-  info: 'Thông báo',
-};
 
 function NotificationIcon({ category }: { category: OfficeNotification['category'] }) {
   switch (category) {
@@ -783,12 +800,34 @@ function OfficeDesk({ account, state }: { account: Account; state: OperationsSta
   const id = search.get('id') || undefined;
   const savedId = search.get('saved');
   const groups = specializedGroups(account);
+  if (account.unitId) {
+    const count = (state.unitRequests ?? []).filter(r => r.unitId === account.unitId && r.status === 'waiting').length
+      + state.applications.filter(r => r.unitId === account.unitId && r.status === 'new').length;
+    const menu = groups[0].items.find(item => item.id === 'unit');
+    if (count && menu) menu.label += ' (' + count + ')';
+  }
+  if (account.id === 'tcxdh') {
+    const count = state.unitRequests?.filter(row => row.status === 'review').length;
+    const organization = groups[0].items.find(item => item.id === 'organization');
+    if (count && organization) organization.label += ' (' + count + ')';
+    const pending = state.positions?.filter(row => row.status === 'pending').length;
+    groups[0].items.push({id: 'positions', icon: Users, label: 'Duyệt chức vụ' + (pending ? ` (${pending})` : '')});
+  }
+  if (canModerate(account) && state.violations?.length) {
+    const pending = state.violations.filter(row => !row.history.length).length;
+    groups[0].items.push({
+      id: 'moderation', icon: AlertCircle,
+      label: 'Báo cáo vi phạm' + (pending ? ` (${pending})` : ''),
+    });
+  }
   const allSpecialized = groups.flatMap((group) => group.items);
   const legacyFacility = id && state.tickets.find((item) => item.id === id && isFacilityTicket(item.kind));
   const effectiveSection = legacyFacility && (requested === 'assets' || requested === 'tickets' || requested === 'tasks')
     ? legacyFacility.owner === account.id && requested === 'tickets' ? 'facilities'
       : account.id === 'vphsv' ? 'facility-review' : legacyFacility.owner === account.id ? 'facilities' : requested
-    : requested;
+    : requested === 'dossiers'
+      ? state.dossiers.some(item => item.id === id && canSeeDossier(state, account, item)) ? 'certificates' : 'overview'
+      : requested === 'approval' && state.dossiers.some(item => item.id === id && item.kind !== 'certificate') ? 'overview' : requested;
   const selected = [...COMMON, ...allSpecialized].find((item) => item.id === effectiveSection);
   const section = selected?.id || 'overview';
   const allowedSections = new Set([...COMMON, ...allSpecialized].map((item) => item.id));
@@ -857,12 +896,22 @@ function OfficeDesk({ account, state }: { account: Account; state: OperationsSta
         return <FacilitiesPanel key={id} account={account} state={state} id={id} review />;
       case 'consultation':
         return <ConsultationPanel key={id} account={account} state={state} id={id} />;
+      case 'positions':
+        return <PositionReviews state={state} account={account} />;
       case 'organization':
-        return <OrganizationPanel account={account} state={state} />;
+        return <OrganizationPanel key={id} initialId={id} account={account} state={state} />;
       case 'unit':
-        return <UnitManagement account={account} state={state} navigate={navigate} />;
-      case 'dossiers':
-        return <DossiersPanel key={id} account={account} state={state} id={id} navigate={navigate} />;
+        return <UnitManagement account={account} state={state} />;
+      case 'certificates':
+        return <CertificatesPanel key={id} account={account} state={state} id={id} />;
+      case 'moderation':
+        return <ModerationPanel account={account} state={state} />;
+      case 'activity-register':
+        return <ActivityRegister account={account} state={state} />;
+      case 'reports':
+        return <ReportingPanel key={id} account={account} state={state} id={id} />;
+      case 'quick':
+        return <QuickMessages key={id} account={account} state={state} id={id} />;
       case 'news':
         return <NewsManagerPanel key={id} account={account} state={state} initialId={id} />;
       case 'event':
@@ -936,6 +985,7 @@ function OfficeDesk({ account, state }: { account: Account; state: OperationsSta
             </div>
           )}
           <div key={section}>{content()}</div>
+          {account.id === 'ct' && section === 'overview' && <UploadMaintenance />}
         </main>
       </div>
       <AppFooter />

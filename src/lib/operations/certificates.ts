@@ -8,12 +8,18 @@ const hoursBySlot = {
   MULTI_DAY: ['07:30', '20:30'],
 } as const;
 
-export function eventTimes(event: Content) {
+export function eventTimes(event: Pick<Content, 'date' | 'end' | 'timeSlot'>) {
   const [start, end] = (event.timeSlot && hoursBySlot[event.timeSlot]) || ['08:00', '17:00'];
   return {
     startTime: `${event.date}T${start}:00+07:00`,
     endTime: `${event.end || event.date}T${end}:00+07:00`,
   };
+}
+
+export function validRegistrationDeadline(event: Pick<Content, 'date' | 'timeSlot' | 'registrationDeadline'>) {
+  const deadline = event.registrationDeadline;
+  return !deadline || (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(deadline) &&
+    Date.parse(deadline + '+07:00') <= Date.parse(eventTimes(event).startTime));
 }
 
 export function confirmedVolunteerDays(event?: Content) {

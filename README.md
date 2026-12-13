@@ -39,7 +39,10 @@ The application is organized into **three Next.js App Router route groups** serv
 * **`/tra-cuu-gcn`** — E-Certificate & Recognition Decision verification portal (by student ID / decision / certificate code).
 
 ### 1.2 Student & Member Portal — `src/app/(student-portal)`
-* **`/portal`** — Personal member record with simulated EIU Google sign-in, affiliations, activities, certificates and applications.
+* **`/portal`** — Personal profile with a cover, avatar, achievements, positions reviewed by `tcxdh`, posts, upcoming actions, notifications, submitted applications, saved events, QR check-in, contests and certificates. The private *Sinh viên 5 tốt* notebook stores evidence by school year and criterion. It does not submit award applications.
+* **`/the-hoi-vien/[token]`** — Signed membership card snapshot for confirmed branch members. Anyone with the URL can view the name, branch, HSV student number and rank across devices. HSVPoint is awarded once per successful event check-in or passed contest and has no annual reset.
+* **`/hoi-vien/[token]`** — Optional, revocable profile link. The review build works across tabs in the same browser profile and origin only. Guests see selected content. Signed-in members can like, comment and report shared content. Only `tg_tgpt` and `ct` see the moderation view when reports exist. Reports do not create tickets.
+* Campus photography from the EIU website is used for the [default cover](https://eiu.edu.vn/wp-content/uploads/2025/05/banner-eiu-6.jpg) and [sample post](https://eiu.edu.vn/wp-content/uploads/2025/10/banner-eiu-3.jpg).
 ### 1.3 E-Office — `src/app/(workspace)`
 * **`/workspace`** — E-Office for leadership and unit accounts. The desk opens with tasks and pending reviews, with upcoming appointments alongside. See the [account and workflow specification](docs/04_EOFFICE_SPEC.md).
 
@@ -112,6 +115,8 @@ Optional environment variables (`.env*` is ignored by `.gitignore`):
 NEXT_PUBLIC_EIU_REVIEW=1
 ```
 
+* **`HSV_PREVIEW_CARD_SIGNING_KEY`** — Set a persistent server-only secret in `.env.local` for review cards, generated with `openssl rand -hex 32`. Keep it separate from `HSV_CARD_SIGNING_KEY`, reserved for future official cards. Preview-only signatures replace the previous scheme. Open the profile again for a new QR link. Verification requires review mode or development. Optionally set `HSV_CARD_ORIGIN` to the reachable HTTPS origin without a trailing slash. Development on localhost uses a private LAN address when available.
+* **`POST /api/member-card`** is limited to review mode. Signing protects an issued snapshot against edits. The review server relies on simulated membership and points supplied by the browser. Before live issuance, authenticate the member and fetch confirmed enrollment and lifetime points from authoritative storage. Clearing local browser storage removes prototype history.
 * **`NEXT_PUBLIC_EIU_REVIEW=1`** — Enable the browser-only prototype in a review build. Development enables it automatically. Use sample data.
 * **`VERCEL_OIDC_TOKEN`** *(managed)* — Automatically injected if you link/pull environment settings with the Vercel CLI (`vercel env pull`). Never commit `.env.local` or secrets to Git.
 
@@ -168,7 +173,7 @@ Open `/workspace` or `/portal` and use the sample account picker on the login fo
     │   ├── (public)/                # Public portal pages & layout
     │   ├── (student-portal)/portal/ # Student & member portal
     │   ├── (workspace)/workspace/   # Internal E-Office & management workspace
-    │   └── api/contests/grade/      # Server-side quiz grading route (hides correctIndex)
+    │   └── api/contests/grade/      # Review-only quiz grading and answer feedback
     ├── components/
     │   ├── portal/                  # Student portal modals & modular tab views
     │   ├── public/                  # PublicPortalShell, PublicNavbar, PublicFooter, SubpageBanner
@@ -179,7 +184,6 @@ Open `/workspace` or `/portal` and use the sample account picker on the login fo
     │   └── mock-data.ts             # Org units, staff, events, docs, email/MSSV decoders
     ├── lib/
     │   ├── domain-utils.ts          # Date/status helpers, CSV defense, GPA & decision normalizers
-    │   ├── qr-code.ts               # Pure-TypeScript ISO/IEC 18004 QR matrix encoder
     │   └── server/quiz-answer-key.ts# Server-only quiz answer bank & explanations
     └── types/
         └── index.ts                 # Shared TypeScript interfaces & enums
@@ -200,7 +204,7 @@ Collaborators must preserve the following non-negotiable domain and visual rules
   * Appendix 1 lists must be sorted **ascending by MSSV**.
   * **7-working-day SLA** from valid list submission to Decision issuance.
   * Appendix 2 E-Certificates display `(Đã ký)` by default (do not insert stamp/signature images without explicit Standing Committee approval flag).
-* **Sinh viên 5 Tốt (`41/QĐ-HSV`, 2026 amendment):**
+* **Sinh viên 5 Tốt (`41/QĐ-HSV`, 2026 amendment)** — Background policy. The member portal supports personal tracking only.
   * Academic GPA `≥ 3.0/4.0` using credit-weighted `MAX(annual GPA, cumulative GPA)`.
   * Review by the receiving unit, Ban Tổ chức và Xây dựng Hội, Mảng Phong trào and the award council, Top **10%** cap for *SV5T Tiêu biểu Toàn trường*, and Collective SV5T checks (100% registered, ≥ 30% achieved, 0% violations).
 

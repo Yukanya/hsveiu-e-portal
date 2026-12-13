@@ -8,7 +8,7 @@ Web responsive.
 
 ## Users
 
-- Hội viên EIU dùng email @eiu.edu.vn để xem hồ sơ, đơn vị, hoạt động, chứng nhận và nộp hồ sơ.
+- Hội viên EIU dùng email @eiu.edu.vn để quản lý hồ sơ cá nhân, xem việc cần làm, ứng tuyển vào đơn vị, tham gia hoạt động và xem GCN. Sổ tay phấn đấu Sinh viên 5 tốt là nơi lưu minh chứng riêng tư.
 - Chủ tịch và hai Phó Chủ tịch dùng tài khoản công vụ cá nhân để điều phối, phê duyệt theo phân công và theo dõi nhiệm vụ.
 - Văn phòng, Tuyên giáo, Phong trào, Tổ chức và Xây dựng Hội cùng các cơ sở Hội dùng tài khoản của đơn vị để xử lý nghiệp vụ được giao.
 - Người đọc công khai theo dõi tin tức, văn bản, sự kiện và tra cứu GCN.

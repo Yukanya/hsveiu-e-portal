@@ -75,6 +75,8 @@ Montserrat (Display / Sans) + Be Vietnam Pro (Body / UI) + Crimson Text (Academi
 ### 4.2. Khung Lưới Chiều Rộng (Container Max-Widths)
 - **Khu vực Công khai `(public)`:** Khung chuẩn căn giữa **`max-w-[1140px]`** (`px-4 sm:px-6`).
 - **Khu vực Hội viên `(student-portal)` & E-Office `(workspace)`:** Khung mở rộng **`max-w-[1200px]`** hoặc **`max-w-[1240px]`** để tối ưu hóa không gian cho bảng biểu, dashboard và cây dữ liệu 3 cấp.
+- **Trạng thái Hội viên** trên thanh tài khoản cổng công khai dùng tên người đăng nhập liên kết tới Trang cá nhân. Thẻ Hội viên dùng vân mảnh, ánh sáng tròn theo chuột và sao bốn cánh ngẫu nhiên phía sau nội dung. Diamond dùng xanh lam, cyan và các mặt cắt gợi kim cương. Khi người dùng giảm chuyển động, giữ nền tĩnh.
+- **Trang cá nhân Hội viên** dùng ảnh bìa rộng, ảnh đại diện tròn chồng lên mép dưới ảnh bìa và các khối nội dung góc vuông. Tên và giới thiệu đứng trước thanh điều hướng. Bố cục 4/8 dành cột trái cho thông tin cá nhân và cột phải cho việc cần làm cùng bài viết. Trên điện thoại, ưu tiên việc cần làm, cho phép mở rộng giới thiệu ngay trên tường bài viết.
 - **Thanh Điều hướng (Navbar):** Khung **`max-w-[1200px] xl:max-w-[1240px]`** để chứa đủ toàn bộ 6 menu chính mà không bị rớt dòng.
 
 ---
@@ -111,6 +113,7 @@ Montserrat (Display / Sans) + Be Vietnam Pro (Body / UI) + Crimson Text (Academi
 ### 5.5. Phân Vùng Sự Kiện & Bộ Lọc Đa Tiêu Chí (`/` & `/su-kien`)
 - **Pills Bộ Lọc SV5T:** Các nút bo tròn `rounded-full min-h-[38px]` đếm số lượng sự kiện thời gian thực (`ALL`, `Học tập tốt`, `Đạo đức tốt`, `Thể lực tốt`, `Tình nguyện tốt`, `Hội nhập tốt`). Nút đang chọn: `bg-[#C10230] text-white shadow-xs scale-[1.02]`. Nút chưa chọn: `bg-white text-[#133F68] border border-slate-300 hover:bg-[#EAE3D2]/40`.
 - **Hiệu Ứng Lọc Êm Dịu (Filter Continuity):** Toàn bộ lưới sự kiện chuyển trạng thái mềm mại (`opacity-40 translate-y-1` $\rightarrow$ `opacity-100 translate-y-0` trong $180\text{ms}$), không gây giật màn hình.
+- **Lưu sự kiện** dùng nút ngôi sao tách khỏi liên kết đăng ký, có trạng thái đã lưu và nhãn truy cập.
 - **Tương Tác Click Mở Đăng Ký Toàn Diện:** Cả **toàn bộ vùng Header Banner (`h-36`)**, **Tiêu đề `<h3>`**, và **Nút chân thẻ** đều cho phép bấm mở luồng đăng ký (`openEventModal(ev)` tại `/su-kien` hoặc `<Link href="/su-kien?event=...">` tại Trang chủ `/`).
 - **Quy chuẩn riêng Trang `/su-kien` (Tối đa 12 sự kiện/trang):**
   - **Hero SubpageBanner:** Tiêu đề `LỊCH SỰ KIỆN VÀ HOẠT ĐỘNG`, mô tả `Tổng hợp tất cả các sự kiện sinh viên dành cho Sinh viên trường Đại học Quốc tế Miền Đông.` (Không hiển thị khối Quy trình 05 Bước GCN, nhãn `Duyệt >= 3 ngày`, tag `Sự kiện Xanh SDGs` hay đơn vị tổ chức trên thẻ).
@@ -182,6 +185,11 @@ Montserrat (Display / Sans) + Be Vietnam Pro (Body / UI) + Crimson Text (Academi
   - `.eiu-fade-slide-in`: Chuyển nội dung slide banner (`420ms`, trượt ngang `-8px` → `0`).
   - `.eiu-card-entrance`: Xuất hiện tuần tự các thẻ lưới (`320ms`, trượt lên `6px` → `0`, stagger delay `idx * 35ms` tối đa `250ms`).
   - `.eiu-progress-active`: Thanh đếm ngược tiến độ slide (`5000ms linear`).
+- **Phản hồi tương tác trên Cổng thông tin, Hồ sơ Hội viên và E-Office**
+  - Dùng `--hsv-motion-out` (`cubic-bezier(0.23, 1, 0.32, 1)`) cho phản hồi chuột và cảm ứng. Chỉ chuyển đổi `transform` và `opacity`. Mũi tên mở rộng dùng `--hsv-motion-in-out` (`cubic-bezier(0.77, 0, 0.175, 1)`).
+  - Hộp thoại công khai mở 220 ms, đóng 200 ms. Thông báo đăng ký vào 220 ms, ra 160 ms. Bảng lọc Cơ sở Hội mở từ chính nút kích hoạt trong 150 ms, khép lại trong 125 ms.
+  - Dấu tích điểm danh hiện trong 220 ms. Kết quả phê duyệt hiện trong 140 ms. Hai phản hồi này chỉ chạy sau khi lưu thành công tại tab đang thao tác. Sao lưu sự kiện thu nhỏ khi nhấn trong 100 ms và trở lại trong 160 ms. Mũi tên Giới thiệu và Sổ tay xoay trong 180 ms, nội dung hiện trong 160 ms.
+  - Bàn phím, Escape và liên kết mở sẵn có hiệu lực ngay. Khi người dùng bật giảm chuyển động, các phản hồi trên chỉ đổi độ mờ trong `--hsv-motion-reduced` (120 ms) hoặc hiện ngay. Giữ nguyên vùng chạm và viền tiêu điểm.
 - **Hỗ trợ giảm chuyển động (`prefers-reduced-motion`):**
   - Mọi hiệu ứng chuyển động và tự cuộn **BẮT BUỘC** phải có tiền tố `motion-reduce:transition-none`, `motion-reduce:animate-none`, `motion-reduce:hover:translate-y-0`, `motion-reduce:group-hover:scale-100` và quy tắc `@media (prefers-reduced-motion: reduce)` trong `globals.css`.
   - Carousel tự động tạm dừng cuộn khi phát hiện người dùng bật chế độ giảm chuyển động trong hệ điều hành.

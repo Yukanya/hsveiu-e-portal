@@ -97,6 +97,7 @@ export function formatEventTimeRange(
 
 export interface EventCardMeta {
   deadline: string;
+  fullBeforeDeadline?: boolean;
   label: EventStatusTag;
   bgClass: string;
   isOpen: boolean;
@@ -152,34 +153,18 @@ export function getEventCardMeta(
     label = 'Đang mở đăng ký';
   }
 
-  // Nếu đang ở trạng thái mở đơn nhưng đã chạm trần sĩ số (và SV hiện tại chưa đăng ký)
-  const effectiveRegistered =
-    options?.dynamicRegisteredCount ?? ev.registeredCount;
-  const isOpenLabel =
-    label === 'Đang mở đăng ký' ||
-    label === 'Còn 5 ngày' ||
-    label === 'Còn 2 ngày';
-  if (
-    isOpenLabel &&
-    !options?.isAlreadyRegistered &&
-    ev.maxParticipants > 0 &&
-    effectiveRegistered >= ev.maxParticipants
-  ) {
-    label = 'Đã đóng đăng ký';
-  }
-
-  const formattedStartDate = hasValidStart
-    ? formatDdMmYyyyFromDate(s as Date)
+  const startDay = hasValidStart ? new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' }).format(s!) : '';
+  const limit = ev.registrationDeadline || (startDay && startDay + 'T00:00');
+  const cutoff = Date.parse(limit + '+07:00');
+  const deadline = Number.isFinite(cutoff)
+    ? limit.slice(11, 16) + ' ' + limit.slice(0, 10).split('-').reverse().join('/')
     : 'Đang cập nhật';
-
-  // Lùi đúng 2 ngày theo lịch dương (xử lý chuẩn khi sự kiện rơi vào ngày 01 hoặc 02 đầu tháng)
-  const twoDaysBeforeStr = hasValidStart
-    ? (() => {
-        const d = new Date((s as Date).getTime());
-        d.setDate(d.getDate() - 2);
-        return formatDdMmYyyyFromDate(d);
-      })()
-    : formattedStartDate;
+  const formattedStartDate = startDay ? startDay.split('-').reverse().join('/') : 'Đang cập nhật';
+  const open = ['Đang mở đăng ký', 'Còn 5 ngày', 'Còn 2 ngày'].includes(label);
+  const expired = !Number.isFinite(cutoff) || (nowMs !== null && nowMs >= cutoff);
+  const fullBeforeDeadline = open && !expired && ev.maxParticipants > 0 &&
+    (options?.dynamicRegisteredCount ?? ev.registeredCount) >= ev.maxParticipants;
+  if (open && (expired || fullBeforeDeadline)) label = 'Đã đóng đăng ký';
 
   switch (label) {
     case 'Chưa mở đăng ký':
@@ -193,7 +178,7 @@ export function getEventCardMeta(
 
     case 'Đang mở đăng ký':
       return {
-        deadline: `17:00 ${twoDaysBeforeStr}`,
+        deadline,
         label: 'Đang mở đăng ký',
         bgClass: 'bg-[#51803A] text-white',
         isOpen: true,
@@ -202,7 +187,7 @@ export function getEventCardMeta(
 
     case 'Còn 5 ngày':
       return {
-        deadline: `17:00 ${twoDaysBeforeStr}`,
+        deadline,
         label: 'Còn 5 ngày',
         bgClass: 'bg-[#FCB900] text-[#02294E]',
         isOpen: true,
@@ -211,7 +196,7 @@ export function getEventCardMeta(
 
     case 'Còn 2 ngày':
       return {
-        deadline: `17:00 ${twoDaysBeforeStr}`,
+        deadline,
         label: 'Còn 2 ngày',
         bgClass: 'bg-[#C10230] text-white',
         isOpen: true,
@@ -220,7 +205,8 @@ export function getEventCardMeta(
 
     case 'Đã đóng đăng ký':
       return {
-        deadline: `17:00 ${twoDaysBeforeStr}`,
+        deadline,
+        fullBeforeDeadline,
         label: 'Đã đóng đăng ký',
         bgClass: 'bg-[#EEB31D] text-[#02294E]',
         isOpen: false,

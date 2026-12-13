@@ -15,7 +15,7 @@ import { attachmentList, dayLabel, STATUS_LABELS } from '@/lib/operations/model'
 import type { Attachment, HistoryEntry, OperationsState } from '@/lib/operations/model';
 import { PREVIEW_PASSWORD } from '@/lib/operations/fixtures';
 import {
-  changeOperations,
+  saveOperationsChange,
   previewEnabled,
   requestMemberPasswordReset,
   resetMemberPassword,
@@ -24,7 +24,7 @@ import {
   useOperations,
 } from '@/lib/operations/store';
 import { UploadLink } from '@/components/shared/operation-upload';
-import { MAX_UPLOAD_BYTES, MAX_UPLOAD_MB, storeUploads } from '@/lib/operations/uploads';
+import { MAX_UPLOAD_BYTES, MAX_UPLOAD_MB, releaseUploads, storeUploads } from '@/lib/operations/uploads';
 import { FieldErrors } from '@/lib/operations/field-errors';
 import { isFormControl, reportFieldErrors, RESPONSE_REQUIRED_MESSAGE, validateRequiredText, validationMessage } from './form-validation';
 import styles from './operations.module.css';
@@ -36,11 +36,16 @@ export const textField = (data: FormData, key: string) => String(data.get(key) |
 export function useChange() {
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
-  function run(work: () => void | Promise<void>, success = 'Đã lưu thay đổi.', form?: HTMLFormElement) {
+  function clearFeedback() {
     setMessage('');
     setError('');
+  }
+  function run(work: (uploaded: string[]) => unknown, success = 'Đã lưu thay đổi.', form?: HTMLFormElement) {
+    clearFeedback();
+    const uploaded: string[] = [];
     return Promise.resolve()
-      .then(work)
+      .then(() => work(uploaded))
+      .finally(() => releaseUploads(uploaded))
       .then(() => {
         setMessage(success);
         return true;
@@ -52,12 +57,10 @@ export function useChange() {
       });
   }
   function edit(change: (state: OperationsState) => OperationsState, success?: string, form?: HTMLFormElement) {
-    return run(() => {
-      changeOperations(change);
-    }, success, form);
+    return run(() => saveOperationsChange(change), success, form);
   }
   const feedback = <Feedback message={message} error={error} />;
-  return { run, edit, feedback };
+  return { run, edit, feedback, clearFeedback };
 }
 
 export function Feedback({ message, error }: { message?: string; error?: string }) {
@@ -312,7 +315,7 @@ function attachmentError(file: File) {
   if (file.size > MAX_UPLOAD_BYTES) return `“${file.name}” vượt quá ${MAX_UPLOAD_MB} MB.`;
 }
 
-async function saveAttachments(files: File[]): Promise<{ name: string; url: string }[]> {
+async function saveAttachments(files: File[], uploaded?: string[]): Promise<{ name: string; url: string }[]> {
   const blobs = files.map((file) => {
     const extension = file.name.split('.').at(-1)?.toLowerCase() ?? '';
     const error = attachmentError(file);
@@ -321,6 +324,7 @@ async function saveAttachments(files: File[]): Promise<{ name: string; url: stri
   });
   try {
     const urls = await storeUploads(blobs);
+    uploaded?.push(...urls);
     return files.map((file, index) => ({ name: file.name, url: urls[index] }));
   } catch (error) {
     if (error instanceof DOMException && error.name === 'QuotaExceededError') {
@@ -330,15 +334,15 @@ async function saveAttachments(files: File[]): Promise<{ name: string; url: stri
   }
 }
 
-export function readAttachments(data: FormData, name = 'attachments') {
-  return saveAttachments(data.getAll(name).filter((file): file is File => file instanceof File && Boolean(file.name)));
+export function readAttachments(data: FormData, uploaded: string[], name = 'attachments') {
+  return saveAttachments(data.getAll(name).filter((file): file is File => file instanceof File && Boolean(file.name)), uploaded);
 }
 
-export async function readImageAttachment(file: File) {
+export async function readImageAttachment(file: File, uploaded?: string[]) {
   if (!/\.(png|jpe?g|webp)$/i.test(file.name) || (file.type && !/^image\/(png|jpeg|webp)$/.test(file.type))) {
     throw new Error('Chọn ảnh JPG, PNG hoặc WebP.');
   }
-  const [attachment] = await saveAttachments([file]);
+  const [attachment] = await saveAttachments([file], uploaded);
   return attachment;
 }
 
@@ -536,7 +540,9 @@ export function AppHeader({
   type,
   account,
   onLogout,
+  tools,
 }: {
+  tools?: ReactNode;
   type: 'office' | 'member';
   account?: string;
   accountCode?: string;
@@ -544,10 +550,11 @@ export function AppHeader({
 }) {
   const office = type === 'office';
   return (
-    <header className={`${styles.topbar} eiu-arch-pattern`}>
+    <header data-profile={!!tools} className={`${styles.topbar} eiu-arch-pattern`}>
       <div className={styles.topInner}>
         <Brand subtitle={office ? 'E-Office' : 'Hồ sơ Hội viên'} />
         <div className={styles.topActions}>
+          {tools}
           {account && (
             <div className={styles.identity}>
               <div className={styles.accountBadge} title={account}>
@@ -614,9 +621,10 @@ export function LoginRedirect({ type }: { type: LoginType }) {
   return <AppLoading type={type} />;
 }
 
-export function AuthFrame({ type = 'member', title, children }: {
+export function AuthFrame({ type = 'member', title, description, children }: {
   type?: LoginType;
   title: ReactNode;
+  description?: string;
   children: ReactNode;
 }) {
   return (
@@ -633,6 +641,7 @@ export function AuthFrame({ type = 'member', title, children }: {
               </div>
               <h1 className={`${styles.loginBrandTitle} ${styles.memberLoginTitle} mt-6`}>{title}</h1>
               <div className={styles.crimsonRule} />
+              {description && <p className="mt-4 text-sm leading-relaxed text-white">{description}</p>}
             </div>
             <p className={styles.loginSlogan}>“Trí sáng - Đồng tâm - Vươn tầm - Cất cánh”</p>
           </div>
@@ -684,7 +693,8 @@ function LoginForm({ type, next, registered }: { type: LoginType; next: string |
   const areaAccounts = demoAccounts.filter((row) => Boolean(row.area));
   const unitAccounts = demoAccounts.filter((row) => state.units.some((unit) => unit.id === row.unitId && !unit.archived));
   const allowedDestination = office ? /^\/workspace(?:\/editor)?(?:[?#]|$)/ : /^\/portal(?:[?#]|$)/;
-  const destination = next && allowedDestination.test(next) ? next : office ? '/workspace' : '/portal';
+  const sharedProfile = !office && next && /^\/hoi-vien\/[a-f0-9-]{36}$/.test(next);
+  const destination = next && (allowedDestination.test(next) || sharedProfile) ? next : office ? '/workspace' : '/portal';
   const memberChoices = (select: (email: string) => void) => (
     <div className={styles.sampleRows}>
       {state.members.filter((row) => !row.password).map((row) => (
@@ -697,7 +707,13 @@ function LoginForm({ type, next, registered }: { type: LoginType; next: string |
   );
 
   return (
-    <AuthFrame type={type} title={<>Đăng nhập<br />{' '}{office ? 'E-Office' : 'Hồ sơ Hội viên EIU'}</>}>
+    <AuthFrame
+      type={type}
+      title={<>Đăng nhập<br />{' '}{office ? 'E-Office' : 'Hồ sơ Hội viên EIU'}</>}
+      description={office
+        ? 'Đăng nhập tài khoản đơn vị được Hội Sinh viên trường cấp, dành cho các Ban Chuyên môn Hội Sinh viên trường và các Cơ sở Hội là Chi hội, Câu lạc bộ, Đội, Nhóm trực thuộc.'
+        : 'Đăng nhập tài khoản cá nhân dành cho toàn thể Hội viên, Sinh viên EIU'}
+    >
       <nav className={styles.loginModes} aria-label="Loại tài khoản">
         <Link href={loginHref('member', next)} aria-current={!office ? 'page' : undefined}>Hồ sơ Hội viên</Link>
         <Link href={loginHref('office', next)} aria-current={office ? 'page' : undefined}>E-Office</Link>
@@ -807,7 +823,7 @@ function LoginForm({ type, next, registered }: { type: LoginType; next: string |
       {(office || previewEnabled) && <p className={styles.authFootnote}>
         {office
           ? 'Chưa có tài khoản hoặc quên mật khẩu? Liên hệ Cụm trưởng hoặc Ban Tổ chức và Xây dựng Hội để giải quyết.'
-          : <>Chưa có tài khoản? <Link href="/dang-ky">Đăng ký</Link></>}
+          : <>Chưa có tài khoản? <Link href={destination === '/portal' ? '/dang-ky' : '/dang-ky?next=' + encodeURIComponent(destination)}>Đăng ký</Link></>}
       </p>}
     </AuthFrame>
   );

@@ -9,6 +9,9 @@ interface GradeRequestBody {
 }
 
 export async function POST(request: Request) {
+  // These results and answer explanations are for the review catalogue only.
+  if (process.env.NODE_ENV !== 'development' && process.env.NEXT_PUBLIC_EIU_REVIEW !== '1')
+    return new Response(null, { status: 404 });
   try {
     const body = (await request.json()) as GradeRequestBody;
     const contestId =

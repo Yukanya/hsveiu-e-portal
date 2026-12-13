@@ -12,7 +12,7 @@ import {
   ticketStatusLabel,
 } from '@/lib/operations/model';
 import type { Account, OperationsState, Task } from '@/lib/operations/model';
-import { changeOperations } from '@/lib/operations/store';
+import { saveOperationsChange } from '@/lib/operations/store';
 import { canApprove, createHistory, handlesTicket } from '@/lib/operations/workflows';
 import { OfficeForm, ResponseFields,
   AttachmentField,
@@ -91,11 +91,11 @@ export function TasksPanel({ account, state, initialId }: { account: Account; st
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     setSaving(true);
-    const ok = await run(async () => {
+    const ok = await run(async (uploads) => {
       const title = textField(data, 'title');
       const due = textField(data, 'due') || undefined;
       if (!title) throw new Error('Nhập tên đầu việc.');
-      const attachments = await readAttachments(data);
+      const attachments = await readAttachments(data, uploads);
       const next: Task = {
         id: crypto.randomUUID(),
         owner: account.id,
@@ -106,7 +106,7 @@ export function TasksPanel({ account, state, initialId }: { account: Account; st
         done: false,
         status: 'working',
       };
-      changeOperations((current) => ({ ...current, tasks: [next, ...current.tasks] }));
+      await saveOperationsChange((current) => ({ ...current, tasks: [next, ...current.tasks] }));
       setDetailId(next.id);
     }, 'Đã thêm đầu việc vào cột Đang xử lý.');
     setSaving(false);
@@ -174,11 +174,11 @@ function PersonalTaskDetail({ account, task, close }: { account: Account; task: 
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     setSaving(true);
-    const ok = await run(async () => {
+    const ok = await run(async (uploads) => {
       const note = textField(data, 'note');
-      const attachments = await readAttachments(data);
+      const attachments = await readAttachments(data, uploads);
       if (!note && !attachments.length) throw new Error('Nhập nội dung hoặc chọn ít nhất một tệp.');
-      changeOperations((state) => updateTask(state, (current) => ({
+      await saveOperationsChange((state) => updateTask(state, (current) => ({
         ...current,
         history: [...(current.history ?? []), {
           ...createHistory(account.id, 'Bổ sung thông tin')[0], note, attachments,

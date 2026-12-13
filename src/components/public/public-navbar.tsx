@@ -4,7 +4,8 @@ import React, { Suspense, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
-import { ChevronDown, ChevronRight, LogIn, Menu, UserPlus, X } from 'lucide-react';
+import { useMember } from '@/lib/operations/store';
+import { CircleUserRound, ChevronDown, ChevronRight, LogIn, Menu, UserPlus, X } from 'lucide-react';
 
 interface NavSubItem {
   label: string;
@@ -60,6 +61,7 @@ const NAV_ITEMS: NavItem[] = [
 
 function PublicNavbarInner() {
   const pathname = usePathname();
+  const member = useMember();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [openDesktopDropdown, setOpenDesktopDropdown] = useState<string | null>(
     null
@@ -82,6 +84,12 @@ function PublicNavbarInner() {
     >
       <div className="bg-[#02294E] text-white">
         <nav aria-label="Tài khoản" className={`${containerClass} mx-auto flex items-center justify-end gap-3 px-4 sm:px-6`}>
+          {member ? (
+            <Link href="/portal" className="inline-flex min-h-11 items-center gap-2 text-xs font-semibold hover:underline focus-visible:outline-2 focus-visible:outline-[#FCB900]">
+              <CircleUserRound size={16} aria-hidden className="shrink-0" />
+              <span className="break-words">Hội viên: {member.name}</span>
+            </Link>
+          ) : <>
           <Link href="/dang-ky" className="inline-flex min-h-11 items-center gap-1.5 text-xs font-semibold hover:underline focus-visible:outline-2 focus-visible:outline-[#FCB900]">
             <UserPlus size={14} aria-hidden="true" /> Chưa có tài khoản? Đăng ký
           </Link>
@@ -89,6 +97,7 @@ function PublicNavbarInner() {
           <Link href="/dang-nhap" className="inline-flex min-h-11 items-center gap-1.5 text-xs font-semibold hover:underline focus-visible:outline-2 focus-visible:outline-[#FCB900]">
             <LogIn size={14} aria-hidden="true" /> Đăng nhập
           </Link>
+          </>}
         </nav>
       </div>
       <div className={`${containerClass} mx-auto px-4 sm:px-6`}>

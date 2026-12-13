@@ -83,7 +83,7 @@ function CuocThiContent({
   const currentContests = preview ? publicContests(state) : [];
   const contests = [...currentContests, ...publicCatalog(state, ONLINE_CONTESTS, preview)];
   const gridTopRef = useRef<HTMLDivElement>(null);
-  const { attempts, saveAttempt } = useContestAttempts();
+  const { attempts } = useContestAttempts();
 
   const [criteriaFilter, setCriteriaFilter] =
     useState<CriteriaFilter>(initialCriteria);
@@ -226,6 +226,7 @@ function CuocThiContent({
         {selectedModalContest && (!member || currentContests.some((item) => item.id === selectedModalContest.id)) && (
           <div className="border border-slate-200 bg-white p-4 text-[#133F68]">
             <h2 className="font-eiu-display font-bold">{selectedModalContest.title}</h2>
+            {selectedModalContest.hsvPoints ? <p className="font-semibold">+{selectedModalContest.hsvPoints} HSVPoint</p> : null}
             <Link className="inline-flex min-h-11 items-center font-bold text-[#0054A6] underline" href={`/portal?section=activities&contest=${encodeURIComponent(selectedModalContest.id)}`}>Mở cuộc thi trong Hồ sơ Hội viên</Link>
           </div>
         )}
@@ -634,7 +635,6 @@ function CuocThiContent({
             selectedContestId ? attempts[selectedContestId] : undefined
           }
           onClose={closeContestModal}
-          onSaveAttempt={saveAttempt}
         />
       </div>
     </div>

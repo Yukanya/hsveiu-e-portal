@@ -1,5 +1,9 @@
 'use client';
 
+import { useEventClock } from '@/hooks/use-event-clock';
+import { withRegistrationCounts } from '@/lib/operations/member-data';
+import { SaveEvent } from '@/components/operations/save-event';
+
 import { UploadNextImage } from '@/components/shared/operation-upload';
 import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
@@ -30,7 +34,7 @@ import {
 } from '@/lib/domain-utils';
 
 import { publicCatalog, publicEvents, publicNews } from '@/lib/operations/public-content';
-import { useOperations, usePreviewEntry } from '@/lib/operations/store';
+import { useOperations, usePreviewEntry, useMember } from '@/lib/operations/store';
 
 const HOME_NEWS_FALLBACK_IMAGES = [
   '/images/sv5t/luong-gia-han.jpg',
@@ -177,9 +181,10 @@ function getReducedMotionSnapshot() {
 
 export default function HomePage() {
   const operations = useOperations();
+  const member = useMember();
   const preview = usePreviewEntry();
   const news = [...(preview ? publicNews(operations) : []), ...publicCatalog(operations, NEWS_POSTS, preview)];
-  const events = [...(preview ? publicEvents(operations) : []), ...publicCatalog(operations, EVENT_ITEMS, preview)];
+  const events = [...(preview ? publicEvents(operations) : []), ...withRegistrationCounts(operations, publicCatalog(operations, EVENT_ITEMS, preview))];
   const [eventFilter, setEventFilter] = useState<string>('ALL');
   const [isFiltering, setIsFiltering] = useState(false);
   const isMounted = useSyncExternalStore(
@@ -270,10 +275,11 @@ export default function HomePage() {
       ? events
       : events.filter((ev) => ev.sv5tCriterion === eventFilter);
 
+  const nowMs = useEventClock();
   const displayedEvents = [...filteredEvents]
     .sort((a, b) => {
-      const aOpen = getEventCardMeta(a).isOpen ? 1 : 0;
-      const bOpen = getEventCardMeta(b).isOpen ? 1 : 0;
+      const aOpen = getEventCardMeta(a, { nowMs }).isOpen ? 1 : 0;
+      const bOpen = getEventCardMeta(b, { nowMs }).isOpen ? 1 : 0;
       return bOpen - aOpen;
     })
     .slice(0, 6);
@@ -992,7 +998,7 @@ export default function HomePage() {
                   100,
                   Math.max(0, Math.round((registeredCount / maxParticipants) * 100))
                 );
-                const meta = getEventCardMeta(ev);
+                const meta = getEventCardMeta(ev, { nowMs });
 
                 return (
                   <article
@@ -1035,15 +1041,18 @@ export default function HomePage() {
 
                     <div className="p-5 flex-1 flex flex-col justify-between gap-4">
                       <div className="space-y-2">
-                        {/* Tên chương trình (1 điểm dừng Tab duy nhất cho thẻ) */}
-                        <h3 className="text-[15.5px] font-bold text-[#133F68] leading-snug line-clamp-2 break-words font-eiu-display">
-                          <Link
-                            href={`/su-kien?event=${encodeURIComponent(ev.id)}`}
-                            className="hover:text-[#C10230] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0054A6] rounded-xs"
-                          >
-                            {ev.title}
-                          </Link>
-                        </h3>
+                        <div className="flex items-start justify-between gap-2">
+                          <h3 className="text-[15.5px] font-bold text-[#133F68] leading-snug line-clamp-2 break-words font-eiu-display">
+                            <Link
+                              href={`/su-kien?event=${encodeURIComponent(ev.id)}`}
+                              className="hover:text-[#C10230] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0054A6] rounded-xs"
+                            >
+                              {ev.title}
+                            </Link>
+                          </h3>
+                          <SaveEvent state={operations} member={member} event={ev} />
+                        </div>
+                        {ev.hsvPoints ? <p className="text-xs font-semibold text-[#133F68]">+{ev.hsvPoints} HSVPoint</p> : null}
 
                         {/* Vị trí */}
                         <p className="text-xs text-slate-600 flex items-center gap-1.5 min-w-0 font-sans">

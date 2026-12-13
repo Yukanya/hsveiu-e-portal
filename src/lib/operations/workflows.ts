@@ -1,9 +1,13 @@
+import { UNIT_REVIEW_LABELS } from '@/lib/operations/model';
+import { messageReviews } from '@/lib/operations/member-messages';
+import { awardPoints } from '@/lib/operations/points';
+import { inferBranchCohort, inferBranchFaculty } from '@/lib/operations/unit-directory';
 import { FieldErrors } from '@/lib/operations/field-errors';
 import { contestConfigError } from '@/lib/operations/contests';
-import { certificateSnapshot, confirmedVolunteerDays } from '@/lib/operations/certificates';
+import { certificateSnapshot, confirmedVolunteerDays, validRegistrationDeadline } from '@/lib/operations/certificates';
 import {
+  activeBranches,
   AREAS,
-  attachmentList,
   AREA_IDS,
   MEETING_ROOMS,
   ROOM_SESSIONS,
@@ -28,7 +32,6 @@ import type {
   Dossier,
   HistoryEntry,
   LeadershipAccount,
-  Member,
   NotificationPriority,
   OperationsState,
   Registration,
@@ -126,6 +129,7 @@ export function transitionContent(
       (item.capacity ?? 0) < 1 || (item.capacity ?? 0) > 5000 || !item.location?.trim()) {
       throw new Error('Kiểm tra ngày, địa điểm và chỉ tiêu sự kiện trước khi gửi.');
     }
+    if (!validRegistrationDeadline(item)) throw new Error('Hạn đăng ký không được muộn hơn giờ bắt đầu sự kiện.');
     const volunteerDays = item.volunteerDays ?? 0;
     if (!Number.isInteger(volunteerDays * 2) || volunteerDays < 0 || volunteerDays > 10) {
       throw new Error('Kiểm tra số ngày tình nguyện đã được xác nhận.');
@@ -161,34 +165,16 @@ export function dossierArea(dossier: Dossier): Area {
 }
 
 export function canSeeDossier(state: OperationsState, account: Account, item: Dossier) {
-  if (account.unitId && account.unitId === item.unitId) return true;
-  if (item.status === 'base') return false;
-  if (item.status === 'returned' && item.previousStep === 'base') return false;
-  if (account.id === 'ct') return true;
-  if (item.kind === 'certificate') {
-    if (canOperate(account, 'pt_tgpt') || canOperate(account, 'vphsv')) return true;
-  } else {
-    if (canOperate(account, 'tcxdh')) return true;
-    if (item.kind !== 'award' && account.area === 'pt_tgpt' && item.status === 'expert') return true;
-  }
+  if (item.kind !== 'certificate') return false;
+  if (canOperate(account, 'pt_tgpt') || canOperate(account, 'vphsv')) return true;
   return (
     ['approval', 'issuing', 'issued'].includes(item.status) && canApprove(account, dossierArea(item), state)
   );
 }
 
 export function dossierActions(state: OperationsState, account: Account, item: Dossier) {
+  if (!canSeeDossier(state, account, item)) return [];
   switch (item.status) {
-    case 'base':
-      return account.unitId && account.unitId === item.unitId
-        ? ['Xác nhận và chuyển hồ sơ', 'Trả bổ sung']
-        : [];
-    case 'organize':
-      if (!canOperate(account, 'tcxdh')) return [];
-      if (item.kind === 'award' || item.history.at(-1)?.action === 'Xác nhận chuyên môn')
-        return ['Trình phê duyệt', 'Trả bổ sung'];
-      return ['Chuyển thẩm định', 'Trả bổ sung'];
-    case 'expert':
-      return canOperate(account, 'pt_tgpt') ? ['Xác nhận chuyên môn', 'Trả bổ sung'] : [];
     case 'office':
       return canOperate(account, 'vphsv') ? ['Xác nhận danh sách', 'Trả bổ sung'] : [];
     case 'approval':
@@ -211,8 +197,7 @@ export function transitionDossier(
   account: Account,
   id: string,
   action: string,
-  note = '',
-  council = ''
+  note = ''
 ) {
   const item = state.dossiers.find((entry) => entry.id === id);
   if (!item || !dossierActions(state, account, item).includes(action)) {
@@ -221,23 +206,12 @@ export function transitionDossier(
   if ((action === 'Trả bổ sung' || action === 'Ghi nhận ban hành') && !note.trim()) {
     throw new Error(action === 'Trả bổ sung' ? 'Nhập nội dung cần bổ sung.' : 'Nhập số quyết định đã ký.');
   }
-  if (
-    action === 'Ghi nhận ban hành' &&
-    (item.kind === 'sv5t' || item.kind === 'collective') &&
-    !council.trim()
-  ) {
-    throw new Error('Ghi nhận kết quả Hội đồng xét duyệt.');
-  }
   const destination: Record<string, Dossier['status']> = {
-    'Xác nhận và chuyển hồ sơ': 'organize',
-    'Chuyển thẩm định': 'expert',
-    'Xác nhận chuyên môn': 'organize',
     'Xác nhận danh sách': 'approval',
-    'Trình phê duyệt': 'approval',
     'Phê duyệt': 'issuing',
     'Trả bổ sung': 'returned',
     'Ghi nhận ban hành': 'issued',
-    'Gửi lại hồ sơ': item.kind === 'certificate' ? 'office' : 'organize',
+    'Gửi lại hồ sơ': 'office',
   };
   const updatedRecipients =
     action === 'Gửi lại hồ sơ' && item.kind === 'certificate'
@@ -249,45 +223,13 @@ export function transitionDossier(
     status: destination[action],
     previousStep: item.status,
     history: [...item.history, log(account.id, action, note)],
-    ...(action === 'Ghi nhận ban hành' ? { decision: note.trim(), council: council.trim() || undefined } : {}),
+    ...(action === 'Ghi nhận ban hành' ? { decision: note.trim() } : {}),
   };
   if (entry.status === 'issued' && entry.kind === 'certificate') {
     const event = state.content.find((record) => record.id === entry.eventId);
     entry.certificates = certificateSnapshot(state, entry, confirmedVolunteerDays(event));
   }
   return { ...state, dossiers: state.dossiers.map((record) => (record.id === id ? entry : record)) };
-}
-
-export function submitMemberDossier(
-  state: OperationsState,
-  member: Member,
-  data: Pick<Dossier, 'title' | 'description' | 'evidence' | 'attachments' | 'unitId' | 'kind'>,
-  existingId?: string
-) {
-  if (!state.units.some((unit) => unit.id === data.unitId && !unit.archived) ||
-    !state.memberships.some((row) => row.memberId === member.id && row.unitId === data.unitId)) {
-    throw new Error('Chọn một đơn vị đang sinh hoạt để tiếp nhận hồ sơ.');
-  }
-  const existing = state.dossiers.find((item) => item.id === existingId);
-  if (
-    existingId &&
-    (!existing ||
-      existing.memberId !== member.id ||
-      existing.status !== 'returned' ||
-      existing.unitId !== data.unitId)
-  ) {
-    throw new Error('Hồ sơ hiện chưa mở để bổ sung.');
-  }
-  const files = [...attachmentList(existing?.attachments, existing?.evidence), ...(data.attachments ?? [])];
-  const item: Dossier = {
-    ...data,
-    ...(data.attachments ? { attachments: files } : {}),
-    id: existing?.id || crypto.randomUUID(),
-    memberId: member.id,
-    status: 'base',
-    history: [...(existing?.history || []), log(member.id, existing ? 'Nộp lại hồ sơ' : 'Nộp hồ sơ')],
-  };
-  return { ...state, dossiers: [item, ...state.dossiers.filter((row) => row.id !== item.id)] };
 }
 
 export function canSubmitConsultation(account: Account) {
@@ -344,7 +286,7 @@ export function seesTicket(account: Account, ticket: Ticket) {
     || (ticket.kind === 'consultation' && ticket.consultation?.assignedTo === account.id);
 }
 
-function isCalendarDate(date?: string): date is string {
+export function isCalendarDate(date?: string): date is string {
   if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return false;
   const parsed = new Date(`${date}T00:00:00Z`);
   return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === date;
@@ -444,7 +386,7 @@ export function ticketActions(account: Account, ticket: Ticket) {
   if (ticket.confirmedAt) return [];
   if (ticket.status === 'returned' && ticket.owner === account.id) return ['Gửi bổ sung'];
   if (ticket.status === 'done' && ticket.owner === account.id && ticket.kind !== 'consultation') {
-    return ticket.kind === 'loan' ? ['Xác nhận hoàn thành'] : ['Xác nhận hoàn thành', 'Yêu cầu lại'];
+    return ['loan', 'membership', 'transfer'].includes(ticket.kind) ? ['Xác nhận hoàn thành'] : ['Xác nhận hoàn thành', 'Yêu cầu lại'];
   }
   if (!handlesTicket(account, ticket)) return [];
   if (ticket.kind === 'loan') {
@@ -523,9 +465,19 @@ export function transitionTicket(
       throw new Error('Hội viên đã thuộc đơn vị này.');
     const unit = state.units.find((entry) => entry.id === unitId);
     if (!unit || unit.archived) throw new Error('Đơn vị tiếp nhận không còn hoạt động.');
+    if (ticket.kind === 'transfer' && ticket.sourceUnitId) {
+      const current = activeBranches(state, memberId);
+      if (unit.kind !== 'branch' || current.length !== 1 || current[0].id !== ticket.sourceUnitId)
+        throw new Error('Chi hội sinh hoạt đã thay đổi. Kiểm tra lại đề nghị chuyển.');
+      if (state.unitRequests?.some(r => r.kind === 'core' && r.status === 'review' && r.memberId === memberId && r.unitId === ticket.sourceUnitId))
+        throw new Error('Xử lý đề nghị nòng cốt ở Chi hội cũ trước khi chuyển.');
+    }
+    if (unit.kind === 'branch' && ticket.kind !== 'transfer' && activeBranches(state, memberId).length)
+      throw new Error('Hội viên đã có Chi hội. Vui lòng gửi yêu cầu chuyển sinh hoạt Hội.');
     memberships = memberships.filter((row) => {
       if (row.memberId !== memberId) return true;
       if (row.unitId === unitId) return false;
+      if (ticket.sourceUnitId) return row.unitId !== ticket.sourceUnitId;
       return (
         ticket.kind !== 'transfer' ||
         !state.units.some((entry) => entry.id === row.unitId && entry.kind === 'branch')
@@ -689,8 +641,10 @@ export function checkInMember(
   );
   if (row?.status === 'present') throw new Error('Hội viên đã điểm danh cho sự kiện này.');
   if (!row || row.status !== 'registered') throw new Error('Cần có suất đăng ký đã xác nhận để điểm danh.');
+  const event = state.content.find(item => item.id === session.eventId);
+  const updated = awardPoints(state, memberId, session.eventId, event?.hsvPoints ?? 0);
   return {
-    ...state,
+    ...updated,
     registrations: state.registrations.map((entry) =>
       entry === row ? { ...entry, status: 'present' } : entry
     ),
@@ -741,6 +695,34 @@ export function notificationsForAccount(state: OperationsState, account: Account
     result.push(item);
   };
 
+  for (const row of state.unitRequests ?? []) {
+    const last = row.history.at(-1);
+    const review = row.status === 'review' && account.id === 'tcxdh';
+    if (!last || (!review && (account.unitId !== row.unitId || last.actor === account.id))) continue;
+    const person = state.members.find(m => m.id === row.memberId);
+    const unit = state.units.find(u => u.id === row.unitId);
+    const title = review ? 'Chờ duyệt ' + UNIT_REVIEW_LABELS[row.kind]
+      : row.status === 'waiting' ? 'Hồ sơ chờ tiếp nhận' : last.action + ' · ' + UNIT_REVIEW_LABELS[row.kind];
+    push({ id:'roster:'+row.id+':'+row.history.length, itemId:row.unitId, section:review?'organization':'unit',
+      category:review?'approval':'queue', title, priority:'important', at:last.at,
+      summary:[unit?.name, person?.name, last.note].filter(Boolean).join(' · ') });
+  }
+  for (const row of state.applications) {
+    if (row.unitId !== account.unitId || row.status !== 'new') continue;
+    push({ id:'join:'+row.id, itemId:row.unitId, section:'unit', category:'queue',
+      title:'Đơn ứng tuyển mới', summary:state.members.find(m=>m.id===row.memberId)?.name ?? row.description,
+      priority:'important', at:row.createdAt??'' });
+  }
+  for (const item of messageReviews(state, account)) {
+    push({ id:'quick:'+item.id, itemId:item.id, category:'approval', priority:item.priority,
+      title:'Duyệt thông báo nhanh · '+item.title, summary:item.memberIds.length+' người nhận', at:item.createdAt, section:'approval' });
+  }
+  for (const item of state.memberMessages ?? []) {
+    if (item.senderId === account.id && item.reviewedAt) push({
+      id:'quick-result:'+item.id, itemId:item.id, category:'update', priority:item.priority, title:item.title,
+      summary:item.status==='sent'?'Đã duyệt và gửi đến Hội viên.':'Từ chối · '+item.reason, at:item.reviewedAt, section:'quick'
+    });
+  }
   for (const b of state.broadcasts || []) {
     if (account.unitId && b.targetUnitIds.includes(account.unitId)) {
       push({
@@ -815,6 +797,7 @@ export function notificationsForAccount(state: OperationsState, account: Account
   }
 
   for (const item of state.dossiers) {
+    if (item.kind !== 'certificate') continue;
     const at = latestTimestamp(item.history);
     const last = item.history.at(-1);
     if (
@@ -842,7 +825,7 @@ export function notificationsForAccount(state: OperationsState, account: Account
         title: item.title,
         summary: last?.note ? `Cần bổ sung: ${last.note}` : `${DOSSIER_LABELS[item.kind]} · Cần bổ sung`,
         at,
-        section: 'dossiers',
+        section: 'certificates',
         itemId: item.id,
       });
     } else if (
@@ -856,7 +839,7 @@ export function notificationsForAccount(state: OperationsState, account: Account
         title: item.title,
         summary: `${DOSSIER_LABELS[item.kind]} · ${STATUS_LABELS[item.status]}`,
         at,
-        section: 'dossiers',
+        section: 'certificates',
         itemId: item.id,
       });
     }
@@ -954,6 +937,7 @@ export function notificationsForAccount(state: OperationsState, account: Account
   }
 
   for (const item of state.dossiers) {
+    if (item.kind !== 'certificate') continue;
     const last = item.history.at(-1);
     if (!covered.has(item.id) && canSeeDossier(state, account, item) && last && last.actor !== account.id) {
       push({
@@ -963,7 +947,7 @@ export function notificationsForAccount(state: OperationsState, account: Account
         title: item.title,
         summary: `${DOSSIER_LABELS[item.kind]} · ${last.action}${last.note ? `: ${last.note}` : ''}`,
         at: last.at,
-        section: 'dossiers',
+        section: 'certificates',
         itemId: item.id,
       });
     }
@@ -986,6 +970,23 @@ export function notificationsForAccount(state: OperationsState, account: Account
     }
   }
 
+  for (const request of state.reportRequests) {
+    if (!account.unitId || !request.unitIds.includes(account.unitId)) continue;
+    for (const [index, entry] of request.history.entries()) push({
+      id: 'report-request:' + request.id + ':' + index, category: 'queue', priority: 'important',
+      title: request.title, summary: entry.action + (entry.note ? ' · ' + entry.note : ''),
+      at: entry.at, section: 'reports', itemId: request.id,
+    });
+  }
+  for (const report of state.submittedReports) {
+    const entry = report.history.at(-1);
+    if (!entry || entry.actor === account.id) continue;
+    const incoming = report.status === 'submitted' && canOperate(account, 'tcxdh');
+    if (!incoming && (account.unitId !== report.unitId || report.status === 'submitted')) continue;
+    push({ id: 'report:' + report.id + ':' + report.history.length, category: report.status === 'returned' ? 'returned' : 'update',
+      priority: 'important', title: report.versions.at(-1)!.title, summary: entry.action + (entry.note ? ' · ' + entry.note : ''),
+      at: entry.at, section: 'reports', itemId: report.id });
+  }
   return result.sort((a, b) => b.at.localeCompare(a.at));
 }
 
@@ -1093,23 +1094,6 @@ export interface BroadcastAudienceFilter {
   faculties?: BranchFacultyShort[];
   clubCategories?: ClubCategory[];
   customUnitIds?: string[];
-}
-
-function inferBranchCohort(u: Unit): number {
-  if (u.cohort) return u.cohort;
-  const raw = (u.code || u.name.replace(/^Chi hội\s+/i, '')).trim();
-  const m = raw.match(/^(\d{2})/);
-  return m ? Number(m[1]) : 0;
-}
-
-function inferBranchFaculty(u: Unit): BranchFacultyShort | undefined {
-  if (u.facultyCode) return u.facultyCode;
-  const text = `${u.code || ''} ${u.name}`.toUpperCase();
-  if (text.includes('QTKD') || text.includes('BBS')) return 'QTKD';
-  if (text.includes('CNTT') || text.includes('CIT')) return 'CNTT';
-  if (text.includes('KHSK') || text.includes('SNS')) return 'KHSK';
-  if (text.includes('KT') || text.includes('SET')) return 'KT';
-  return undefined;
 }
 
 export function resolveBroadcastUnitIds(allUnits: Unit[], filter: BroadcastAudienceFilter): string[] {

@@ -57,6 +57,7 @@ export function publicEvents(state: OperationsState, retainedIds?: ReadonlySet<s
     .filter((item) => item.kind === 'event')
     .map((item) => ({
       ...eventTimes(item),
+      registrationDeadline: item.registrationDeadline,
       id: item.id,
       slug: item.id,
       title: item.title,
@@ -68,6 +69,7 @@ export function publicEvents(state: OperationsState, retainedIds?: ReadonlySet<s
       timeSlot: item.timeSlot || 'MORNING',
       category: 'Hoạt động Hội',
       volunteerCategory: '',
+      hsvPoints: item.hsvPoints ?? 0,
       baseVolunteerDays: confirmedVolunteerDays(item),
       hasTrainingPoints: Boolean(item.hasTrainingPoints),
       trainingPoints: item.hasTrainingPoints ? 1 : 0,
@@ -117,6 +119,7 @@ export function publicContests(state: OperationsState): OnlineContestItem[] {
         maxAttempts: item.maxAttempts ?? 1,
         hasTrainingPoints: false,
         trainingPoints: 0,
+        hsvPoints: item.hsvPoints ?? 0,
         baseVolunteerDays: item.volunteerDays ?? 0,
         statusTag:
           localDay() < item.date
@@ -170,8 +173,8 @@ export function publicDocuments(state: OperationsState): OfficialDocumentItem[] 
         title: item.title,
         documentNumber: item.decision || '',
         docType: 'QUYẾT ĐỊNH',
-        signedDate: dayLabel(item.history.at(-1)?.at || localDay()),
-        effectiveDate: dayLabel(item.history.at(-1)?.at || localDay()),
+        signedDate: item.certificates?.[0]?.decisionDate || dayLabel(item.history.at(-1)?.at || localDay()),
+        effectiveDate: item.certificates?.[0]?.decisionDate || dayLabel(item.history.at(-1)?.at || localDay()),
         field: 'Ngày tình nguyện và Giấy chứng nhận',
         status: 'Còn hiệu lực',
         signerName: 'Chủ tịch HSV trường',

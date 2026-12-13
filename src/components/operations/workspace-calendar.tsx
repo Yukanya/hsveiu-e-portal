@@ -1,8 +1,9 @@
 'use client';
 
+import { daySegments } from '@/lib/operations/calendar';
 import { FieldErrors } from '@/lib/operations/field-errors';
 
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { CalendarPlus, ChevronLeft, ChevronRight, Trash2 } from 'lucide-react';
 import { dayLabel, localDay } from '@/lib/operations/model';
 import type { Account, OperationsState } from '@/lib/operations/model';
@@ -31,7 +32,7 @@ export const CALENDAR_CATEGORY_LABELS: Record<CalendarCategory, string> = {
 };
 
 const WEEKDAY_NAMES = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
-const TIME_SLOTS = ['07:30', '09:30', '13:30', '15:30', '18:00'];
+const hours = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0') + ':00');
 
 function addDays(isoDate: string, delta: number) {
   const [y, m, d] = isoDate.split('-').map(Number);
@@ -146,6 +147,10 @@ export function WorkCalendar({ account, state }: { account: Account; state: Oper
     }
   }
 
+  const scroll = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (view === 'week' && scroll.current) scroll.current.scrollTop = 7 * 72;
+  }, [view]);
   const [anchorDate, setAnchorDate] = useState(today);
   const [catFilter, setCatFilter] = useState<'all' | CalendarCategory>('all');
   const [draftSlot, setDraftSlot] = useState<{ date: string; time?: string } | null>(null);
@@ -367,70 +372,39 @@ export function WorkCalendar({ account, state }: { account: Account; state: Oper
         )}
 
         {view === 'week' && (
-          <div className={styles.calMonthScroll}>
+          <div ref={scroll} className={styles.weekScroll} role="region" aria-label="Lịch tuần theo giờ Việt Nam" tabIndex={0}>
             <div className={styles.calWeekGrid}>
-              {weekDays.map((dayIso, idx) => {
-                const isToday = dayIso === today;
-                const dayEvents = items.filter((item) => item.date.slice(0, 10) === dayIso);
-                const allDayEvents = dayEvents.filter((item) => item.allDay || !item.date.includes('T'));
-                return (
-                  <div key={dayIso} className={styles.calWeekCol}>
-                    <div className={styles.calWeekHead} data-today={isToday ? 'true' : undefined}>
-                      {WEEKDAY_NAMES[idx]} · <span className={styles.serifNum}>{dayLabel(dayIso).slice(0, 5)}</span>
-                    </div>
-                    <div className={styles.calWeekSlot}>
-                      <button
-                        type="button"
-                        className={`${styles.calAddSlot} ${styles.calWeekHourLabel}`}
-                        aria-label={`Cả ngày · Thêm lịch ngày ${dayLabel(dayIso)}`}
-                        onClick={() => openCreate(dayIso)}
-                      >
-                        Cả ngày <CalendarPlus size={15} aria-hidden="true" />
-                      </button>
-                      {allDayEvents.map((ev) => (
-                        <button
-                          key={ev.id}
-                          type="button"
-                          data-cat={ev.category}
-                          className={styles.calEventChip}
-                          onClick={() => setSelectedItem(ev)}
-                        >
-                          {ev.title}
-                        </button>
-                      ))}
-                    </div>
-                    {TIME_SLOTS.map((slot) => {
-                      const hourPrefix = slot.slice(0, 2);
-                      const slotEvents = dayEvents.filter(
-                        (ev) => !ev.allDay && ev.date.includes('T') && ev.date.slice(11, 13) === hourPrefix
-                      );
-                      return (
-                        <div key={slot} className={styles.calWeekSlot}>
-                          <button
-                            type="button"
-                            className={`${styles.calAddSlot} ${styles.calWeekHourLabel}`}
-                            aria-label={`${slot} · Thêm lịch ngày ${dayLabel(dayIso)}`}
-                            onClick={() => openCreate(dayIso, slot)}
-                          >
-                            {slot} <CalendarPlus size={15} aria-hidden="true" />
-                          </button>
-                          {slotEvents.map((ev) => (
-                            <button
-                              key={ev.id}
-                              type="button"
-                              data-cat={ev.category}
-                              className={styles.calEventChip}
-                              onClick={() => setSelectedItem(ev)}
-                            >
-                              {ev.date.slice(11, 16)} {ev.title}
-                            </button>
-                          ))}
-                        </div>
-                      );
-                    })}
-                  </div>
-                );
-              })}
+              <div className={styles.weekHeader}>
+                <div className={styles.calWeekHead}>Giờ</div>
+                {weekDays.map((day, i) => <div key={day} className={styles.calWeekHead} data-today={day === today}>
+                  {WEEKDAY_NAMES[i]} · {dayLabel(day).slice(0, 5)}
+                </div>)}
+                <div className={styles.weekAll}>Cả ngày</div>
+                {weekDays.map(day => <div key={day} className={styles.calWeekSlot}>
+                  <button type="button" className={styles.calAddSlot} aria-label={'Thêm lịch cả ngày ' + dayLabel(day)}
+                    onClick={() => openCreate(day)}><CalendarPlus size={16} aria-hidden="true" /></button>
+                  {items.filter(ev => (ev.allDay || !ev.date.includes('T')) && ev.date.slice(0,10) <= day &&
+                    (ev.endDate || ev.date).slice(0,10) >= day).map(ev =>
+                    <button key={ev.id} type="button" className={styles.calEventChip} data-cat={ev.category}
+                      onClick={() => setSelectedItem(ev)}>{ev.title}</button>)}
+                </div>)}
+              </div>
+              <div className={styles.weekScale}>{hours.map(slot => <span key={slot}>{slot}</span>)}</div>
+              {weekDays.map(day => <div key={day} className={styles.calWeekCol} data-today={day === today}>
+                {hours.map(slot => <button key={slot} type="button" className={styles.hourTarget}
+                  aria-label={slot + ' · Thêm lịch ngày ' + dayLabel(day)} onClick={() => openCreate(day, slot)} />)}
+                {daySegments(items, day).map(({item, start, end, lane, columns}) => {
+                  const time = (start === 0 ? '00:00' : item.date.slice(11,16)) +
+                    (item.endDate ? ' – ' + (end === 1440 ? '24:00' : item.endDate.slice(11,16)) : '');
+                  return <button type="button" key={item.id} data-cat={item.category}
+                    title={time + ' · ' + item.title} onClick={() => setSelectedItem(item)}
+                    style={{ top: start / 14.4 + '%', height: (end - start) / 14.4 + '%',
+                      left: lane * 100 / columns + '%', width: 'calc(' + 100 / columns + '% - 2px)' }}
+                    className={styles.calEventChip}>
+                    <strong>{time}</strong> {item.title}
+                  </button>;
+                })}
+              </div>)}
             </div>
           </div>
         )}

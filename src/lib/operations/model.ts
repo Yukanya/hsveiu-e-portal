@@ -44,6 +44,8 @@ export interface Unit {
   cohort?: number;
   facultyCode?: BranchFacultyShort;
   clubCategory?: ClubCategory;
+  memberTotal?: number;
+  foundedOn?: string;
 }
 
 export function unitMemberRole(unit?: Unit) {
@@ -62,15 +64,31 @@ export interface Member {
   password?: Account['password'];
 }
 
-export const MEMBER_COHORTS = [21, 22, 23, 24, 25, 26, 27];
+export const MEMBER_COHORTS = [21, 22, 23, 24, 25, 26];
 export const MEMBER_FACULTIES = ['BBS', 'SET', 'CIT', 'SNS'] as const;
 
 export interface Membership {
   memberId: string;
   unitId: string;
   role: string;
-  group?: 'board' | 'core';
+  group?: 'board' | 'core' | 'regular';
   reference?: string;
+}
+
+export const UNIT_REVIEW_LABELS = {
+  admission: 'Từ chối tiếp nhận',
+  core: 'Hội viên nòng cốt',
+  join: 'Thêm thành viên',
+  remove: 'Xóa thành viên',
+};
+export interface UnitRequest {
+  id: string;
+  kind: keyof typeof UNIT_REVIEW_LABELS;
+  applicationId?: string;
+  memberId: string;
+  unitId: string;
+  status: 'waiting' | 'review' | 'approved' | 'rejected';
+  history: HistoryEntry[];
 }
 
 export interface HistoryEntry {
@@ -133,6 +151,7 @@ export interface ContestQuestionDraft {
 }
 
 export interface Content {
+  hsvPoints?: number;
   id: string;
   kind: ContentKind;
   title: string;
@@ -142,6 +161,7 @@ export interface Content {
   date: string;
   end?: string;
   location?: string;
+  registrationDeadline?: string;
   capacity?: number;
   number?: string;
   direction?: 'in' | 'out';
@@ -291,6 +311,7 @@ export interface Ticket {
   };
   quantity?: number;
   applicationId?: string;
+  sourceUnitId?: string;
   unitId?: string;
   memberId?: string;
   supplementNote?: string;
@@ -344,6 +365,13 @@ export interface BroadcastMessage {
   targetUnitIds: string[];
   createdAt: string;
 }
+export interface MemberMessage extends Omit<BroadcastMessage, 'targetUnitIds'> {
+  memberIds: string[];
+  status: 'review' | 'sent' | 'rejected';
+  reviewedBy?: string;
+  reviewedAt?: string;
+  reason?: string;
+}
 export interface Registration {
   eventId: string;
   memberId: string;
@@ -361,6 +389,62 @@ export interface Recruitment {
   end: string;
   open: boolean;
 }
+export type ReportQuestionKind = 'short' | 'long' | 'number' | 'date' | 'choice' | 'files';
+export interface ReportQuestion {
+  id: string;
+  label: string;
+  kind: ReportQuestionKind;
+  required: boolean;
+  choices: string[];
+}
+export interface ReportRequest {
+  id: string;
+  title: string;
+  description: string;
+  deadline: string;
+  unitIds: string[];
+  questions: ReportQuestion[];
+  attachments: Attachment[];
+  history: HistoryEntry[];
+}
+export interface ReportVersion {
+  title: string;
+  description: string;
+  period: string;
+  result: string;
+  suggestions: string;
+  attachments: Attachment[];
+  answers: Record<string, string | Attachment[]>;
+  at: string;
+  late: boolean;
+}
+export interface SubmittedReport {
+  id: string;
+  unitId: string;
+  requestId?: string;
+  status: 'submitted' | 'returned' | 'approved';
+  versions: ReportVersion[];
+  history: HistoryEntry[];
+}
+export interface ActivityEntry {
+  id: string;
+  type: number;
+  scale: number;
+  title: string;
+  organizer: string;
+  partner: string;
+  start: string;
+  end: string;
+  participants: number;
+  budget?: number;
+  documents: string[];
+  evidence: string[];
+  metrics: ({ name: string; value: number } | null)[];
+  summary: string;
+  evaluation: string;
+  updatedAt: string;
+}
+
 export interface ActivityReport {
   id: string;
   unitId: string;
@@ -369,6 +453,8 @@ export interface ActivityReport {
   description: string;
 }
 export interface Application {
+  createdAt?: string;
+  recruitmentTitle?: string;
   id: string;
   unitId: string;
   memberId: string;
@@ -385,6 +471,8 @@ export interface QuizResult {
 export type ContestAnswer = number[] | string;
 
 export interface ContestAttempt {
+  ownerPage?: string;
+  hsvPoints?: number;
   id: string;
   contestId: string;
   memberId: string;
@@ -398,11 +486,101 @@ export interface ContestAttempt {
   passed?: boolean;
 }
 
+export type Criterion = NonNullable<Content['sv5tCriterion']>;
+export type SharedField = 'avatar' | 'cover' | 'bio' | 'faculty' | 'cohort' | 'interests' | 'units' | 'highlights' | 'achievements' | 'positions';
+
+export interface Position {
+  id: string;
+  memberId: string;
+  unitId: string;
+  unitName: string;
+  role: string;
+  at: string;
+  status: 'pending' | 'approved' | 'rejected';
+  reviewer?: string;
+  reviewedAt?: string;
+  reason?: string;
+}
+
+export interface Achievement {
+  id: string;
+  title: string;
+  unit: string;
+  date: string;
+}
+
+export interface PersonalProfile {
+  achievements?: Achievement[];
+  savedEvents?: string[];
+  avatar?: string;
+  cover?: string;
+  coverPosition?: number;
+  bio?: string;
+  interests?: string;
+  highlights?: string[];
+  shareToken?: string;
+  fields?: SharedField[];
+}
+
+interface WallEntry {
+  id: string;
+  author: string;
+  text: string;
+  at: string;
+  hidden?: boolean;
+}
+
+export interface WallComment extends WallEntry {
+  hiddenByOwner?: boolean;
+}
+
+export interface WallPost extends WallEntry {
+  images: string[];
+  milestone?: string;
+  shared: boolean;
+  pinned?: boolean;
+  editedAt?: string;
+  likes: { author: string; at: string }[];
+  comments: WallComment[];
+}
+
+export interface ViolationReport {
+  id: string;
+  reporter: string;
+  postId: string;
+  commentId?: string;
+  author: string;
+  reason: string;
+  at: string;
+  snapshot: { text: string; images: string[]; milestone?: string };
+  history: HistoryEntry[];
+}
+
+export interface PrivateEvidence {
+  resultId?: string;
+  id: string;
+  memberId: string;
+  year: number;
+  criterion: Criterion;
+  title: string;
+  note: string;
+  files: Attachment[];
+}
+
 export interface OperationsState {
+  pointAwards?: { memberId: string; contentId: string; title: string; at: string; points: number }[];
+  profiles?: Record<string, PersonalProfile>;
+  positions?: Position[];
+  posts?: WallPost[];
+  violations?: ViolationReport[];
+  evidence?: PrivateEvidence[];
+  memberRead?: Record<string, string[]>;
   accounts: Account[];
   units: Unit[];
   members: Member[];
   memberships: Membership[];
+  unitRequests?: UnitRequest[];
+  addedCohorts?: number[];
   grants: Record<Area, ViceChair[]>;
   content: Content[];
   dossiers: Dossier[];
@@ -415,15 +593,20 @@ export interface OperationsState {
   recruitments: Recruitment[];
   applications: Application[];
   reports: ActivityReport[];
+  reportRequests: ReportRequest[];
+  submittedReports: SubmittedReport[];
+  activityRegister: ActivityEntry[];
   quizResults: QuizResult[];
   contestAttempts?: ContestAttempt[];
   broadcasts?: BroadcastMessage[];
+  memberMessages?: MemberMessage[];
   deletedPublicIds?: string[];
+  erasedNewsIds?: string[];
   publicationHistory?: Record<string, HistoryEntry[]>;
 }
 
 export function isPublicationHidden(state: OperationsState, id: string) {
-  return state.deletedPublicIds?.includes(id) ?? false;
+  return Boolean(state.deletedPublicIds?.includes(id) || state.erasedNewsIds?.includes(id));
 }
 
 export function contentHistory(item: Content) {
@@ -484,9 +667,19 @@ export const STATUS_LABELS = {
   forwarded: 'Đã trình Ban Tổ chức',
 } as const;
 
+export const validStudentId = (value: string) => /^\d{10}$/.test(value);
+
+export function activeBranches(state: OperationsState, memberId: string) {
+  const ids = new Set(state.memberships.filter(row => row.memberId === memberId).map(row => row.unitId));
+  return state.units.filter(unit => unit.kind === 'branch' && !unit.archived && ids.has(unit.id));
+}
+
 export function dayLabel(date: string) {
   if (!date) return 'Chưa đặt ngày';
-  const [year, month, day] = date.slice(0, 10).split('-');
+  const iso = /T.*(Z|[+-]\d\d:\d\d)$/.test(date) && Number.isFinite(Date.parse(date))
+    ? new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date(date))
+    : date.slice(0, 10);
+  const [year, month, day] = iso.split('-');
   return `${day}/${month}/${year}`;
 }
 

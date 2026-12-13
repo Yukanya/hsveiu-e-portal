@@ -1,6 +1,10 @@
 @import "tailwindcss";
 
 :root {
+  --hsv-motion-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --hsv-motion-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --hsv-motion-reduced: 120ms;
+
   /* --- EIU Ecosystem Heritage Tokens (KNOWLEDGE/eiu-styles/eiu-guideline.css) --- */
   --background: #F5F5F5;
   --foreground: #0F172A;
@@ -289,6 +293,67 @@ pre {
   animation: portalModalEnter 180ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
 }
 
+/* Public dialogs and registration feedback respond only to pointer actions. */
+.hsv-event-toast {
+  max-width: min(24rem, calc(100vw - 2.5rem));
+}
+
+.hsv-public-overlay[data-motion="pointer"],
+.hsv-event-toast[data-motion="pointer"] {
+  opacity: 1;
+  transition: opacity 220ms var(--hsv-motion-out);
+}
+
+.hsv-public-overlay[data-phase="closing"] {
+  opacity: 0;
+  transition-duration: 200ms;
+}
+
+.hsv-event-toast[data-motion="pointer"][data-leaving="true"] {
+  opacity: 0;
+  pointer-events: none;
+  transition-duration: 160ms;
+}
+
+@starting-style {
+  .hsv-public-overlay[data-motion="pointer"],
+  .hsv-event-toast[data-motion="pointer"] {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hsv-public-overlay[data-motion="pointer"] > .hsv-public-dialog {
+    transform-origin: center;
+    transform: translateY(0) scale(1);
+    transition: transform 220ms var(--hsv-motion-out);
+  }
+
+  .hsv-public-overlay[data-phase="closing"] > .hsv-public-dialog {
+    transform: translateY(6px) scale(0.97);
+    transition-duration: 200ms;
+  }
+
+  .hsv-event-toast[data-motion="pointer"] {
+    transform: translateY(0);
+    transition-property: opacity, transform;
+  }
+
+  .hsv-event-toast[data-leaving="true"] {
+    transform: translateY(100%);
+  }
+
+  @starting-style {
+    .hsv-public-overlay[data-motion="pointer"] > .hsv-public-dialog {
+      transform: translateY(6px) scale(0.97);
+    }
+
+    .hsv-event-toast[data-motion="pointer"] {
+      transform: translateY(100%);
+    }
+  }
+}
+
 @media (prefers-reduced-transparency: reduce) {
   .portal-glass-bar {
     background-color: #FFFFFF;
@@ -311,6 +376,11 @@ pre {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .hsv-public-overlay[data-motion="pointer"],
+  .hsv-event-toast[data-motion="pointer"][data-leaving] {
+    transition: opacity var(--hsv-motion-reduced) ease;
+  }
+
   html {
     scroll-behavior: auto;
   }

@@ -9,7 +9,6 @@ import {
   ONLINE_CONTESTS,
 } from '@/data/mock-data';
 import {
-  buildCertVerifyUrl,
   calculateEffectiveSv5tGpa,
   escapeCsvCell,
   getEventCardMeta,
@@ -18,7 +17,7 @@ import {
   normalizeDecisionCode,
   parseDdMmYyyy,
 } from '@/lib/domain-utils';
-import { encodeQrMatrix } from '@/lib/qr-code';
+
 import { SERVER_QUIZ_ANSWER_KEY } from '@/lib/server/quiz-answer-key';
 import type { EventItem } from '@/types';
 
@@ -90,7 +89,7 @@ test('normalizeDecisionCode khớp chính xác số Quyết định và chặn k
   assert.equal(looksLikeDecisionQuery('2/QĐ-HSV'), true);
 });
 
-test('getEventCardMeta lùi hạn đăng ký 2 ngày qua ranh giới đầu tháng và khóa khi đủ maxParticipants', () => {
+test('getEventCardMeta đóng đăng ký đầu ngày diễn ra và khóa khi đủ maxParticipants', () => {
   const janFirstEvent: EventItem = {
     id: 'evt-test-jan1',
     title: 'Sự kiện đầu năm',
@@ -115,7 +114,7 @@ test('getEventCardMeta lùi hạn đăng ký 2 ngày qua ranh giới đầu thá
   const nowBefore = new Date('2026-12-20T08:00:00+07:00').getTime();
   const openMeta = getEventCardMeta(janFirstEvent, { nowMs: nowBefore });
   assert.equal(openMeta.isOpen, true);
-  assert.equal(openMeta.deadline, '17:00 30/12/2026');
+  assert.equal(openMeta.deadline, '00:00 01/01/2027');
 
   // Chạm trần sĩ số -> tự động chuyển sang Đã đóng đăng ký
   const fullMeta = getEventCardMeta(janFirstEvent, {
@@ -124,6 +123,14 @@ test('getEventCardMeta lùi hạn đăng ký 2 ngày qua ranh giới đầu thá
   });
   assert.equal(fullMeta.isOpen, false);
   assert.equal(fullMeta.label, 'Đã đóng đăng ký');
+  assert.equal(fullMeta.fullBeforeDeadline, true);
+  const midnight = Date.parse('2027-01-01T00:00:00+07:00');
+  assert.equal(getEventCardMeta(janFirstEvent, { nowMs: midnight - 1 }).isOpen, true);
+  assert.equal(getEventCardMeta(janFirstEvent, { nowMs: midnight }).isOpen, false);
+  const custom = { ...janFirstEvent, registrationDeadline: '2026-12-30T15:40' };
+  const limit = Date.parse('2026-12-30T15:40:00+07:00');
+  assert.equal(getEventCardMeta(custom, { nowMs: limit - 1 }).deadline, '15:40 30/12/2026');
+  assert.equal(getEventCardMeta(custom, { nowMs: limit, dynamicRegisteredCount: 100 }).fullBeforeDeadline, false);
 
   // Sau thời điểm kết thúc -> tự động chuyển sang Đã kết thúc
   const afterEnd = new Date('2027-01-02T08:00:00+07:00').getTime();
@@ -142,24 +149,6 @@ test('getSignerAuthorityLines trả đúng thể thức Chủ tịch và KT. CH�
   );
   assert.equal(parseDdMmYyyy('31/02/2026'), 0);
   assert.ok(parseDdMmYyyy('19/10/2026') > 0);
-});
-
-test('encodeQrMatrix sinh ma trận chuẩn ISO/IEC 18004 có đủ 3 Finder Pattern và Dark Module', () => {
-  const url = buildCertVerifyUrl('32-001/GCN-HSV');
-  const matrix = encodeQrMatrix(url);
-  assert.equal(matrix.length, 33); // Version 4 = 17 + 4*4 = 33
-  assert.equal(matrix[0].length, 33);
-
-  // Kiểm tra góc định vị Finder trên-trái (7x7 viền ngoài đen, tâm 3x3 đen)
-  for (let i = 0; i < 7; i += 1) {
-    assert.equal(matrix[0][i], true);
-    assert.equal(matrix[6][i], true);
-    assert.equal(matrix[i][0], true);
-    assert.equal(matrix[i][6], true);
-  }
-  assert.equal(matrix[3][3], true);
-  // Dark module chuẩn tại (size - 8, 8)
-  assert.equal(matrix[matrix.length - 8][8], true);
 });
 
 test('Kho câu hỏi Client không lộ correctIndex và khớp 100% với SERVER_QUIZ_ANSWER_KEY + đồng bộ 25 Chi hội & 30 CLB', () => {

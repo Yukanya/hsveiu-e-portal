@@ -26,94 +26,27 @@ import {
   X,
 } from 'lucide-react';
 
-export interface ContestAttemptRecord {
-  contestId: string;
-  attemptsUsed: number;
-  bestScore: number;
-  correctCount: number;
-  totalQuestions: number;
-  passed: boolean;
-  answers: Record<string, number>;
-  feedbackByQuestion?: Record<string, GradedQuizFeedback>;
-  completedAt: string;
-}
-
-const CONTEST_ATTEMPTS_KEY = 'hsv-eiu-review-quiz-attempts';
-const CONTEST_CHANGE = 'hsv-eiu-review-quiz-change';
-const getContestDraftKey = (memberId: string, contestId: string) => `hsv-eiu-review-quiz:${memberId}:${contestId}`;
+import { ATTEMPTS, QUIZ_CHANGE, beginQuiz, finishQuiz, loadContestDraft, saveDraft, lastScore, type ContestAttemptRecord, type QuizDraft } from '@/lib/operations/quiz';
+import { ContestEvidence } from '@/components/operations/contest-evidence';
+import { pageId, useExamExit } from '@/components/operations/exam-session';
+export type { ContestAttemptRecord } from '@/lib/operations/quiz';
 
 function subscribeContest(callback: () => void) {
-  window.addEventListener(CONTEST_CHANGE, callback);
+  window.addEventListener(QUIZ_CHANGE, callback);
   window.addEventListener('storage', callback);
   return () => {
-    window.removeEventListener(CONTEST_CHANGE, callback);
+    window.removeEventListener(QUIZ_CHANGE, callback);
     window.removeEventListener('storage', callback);
   };
 }
 
-interface ContestDraftData {
-  answers: Record<string, number>;
-  endsAt: number;
-}
-
-function loadContestDraft(
-  memberId: string,
-  contestId: string
-): ContestDraftData | null {
-  if (typeof window === 'undefined') return null;
-  try {
-    const key = getContestDraftKey(memberId, contestId);
-    const raw = window.localStorage.getItem(key);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as ContestDraftData;
-    if (
-      parsed &&
-      typeof parsed === 'object' &&
-      typeof parsed.endsAt === 'number' &&
-      parsed.endsAt > Date.now() &&
-      parsed.answers &&
-      typeof parsed.answers === 'object'
-    ) {
-      return parsed;
-    }
-    return null;
-  } catch {
-    return null;
-  }
-}
-
 export function hasContestDraft(memberId: string, contestId: string) {
-  return Boolean(loadContestDraft(memberId, contestId));
-}
-
-function saveContestDraft(
-  memberId: string,
-  contestId: string,
-  draft: ContestDraftData
-) {
-  if (typeof window === 'undefined') return;
-  try {
-    window.localStorage.setItem(
-      getContestDraftKey(memberId, contestId),
-      JSON.stringify(draft)
-    );
-  } catch {
-    // Ignore storage quota errors cleanly
-  }
-}
-
-function clearContestDraft(memberId: string, contestId: string) {
-  if (typeof window === 'undefined') return;
-  try {
-    window.localStorage.removeItem(getContestDraftKey(memberId, contestId));
-  } catch {
-    // Ignore storage errors cleanly
-  }
+  try { return Boolean(loadContestDraft(memberId, contestId)); } catch { return false; }
 }
 
 function getContestAttemptsSnapshot(): string {
   try {
-    return window.localStorage.getItem(CONTEST_ATTEMPTS_KEY) || '';
+    return window.localStorage.getItem(ATTEMPTS) || '';
   } catch {
     return '';
   }
@@ -141,20 +74,7 @@ export function useContestAttempts() {
     }
   }, [rawMap, memberId]);
 
-  const saveAttempt = useCallback((record: ContestAttemptRecord) => {
-    if (!memberId) return;
-    const all = JSON.parse(getContestAttemptsSnapshot() || '{}') as Record<string, Record<string, ContestAttemptRecord>>;
-    const previous = all[memberId] || {};
-    const prior = previous[record.contestId];
-    const next = prior ? {
-      ...record, attemptsUsed: prior.attemptsUsed + 1,
-      bestScore: Math.max(prior.bestScore, record.bestScore), passed: prior.passed || record.passed,
-    } : record;
-    window.localStorage.setItem(CONTEST_ATTEMPTS_KEY, JSON.stringify({ ...all, [memberId]: { ...previous, [record.contestId]: next } }));
-    window.dispatchEvent(new Event(CONTEST_CHANGE));
-  }, [memberId]);
-
-  return { attempts, saveAttempt };
+  return { attempts };
 }
 
 export function formatContestTimeRange(
@@ -289,6 +209,8 @@ export function getContestCardMeta(
   }
 }
 
+const subscribeEmpty = () => () => {};
+
 export function ContestCard({
   contest,
   attempt,
@@ -298,7 +220,8 @@ export function ContestCard({
   attempt?: ContestAttemptRecord;
   onOpenModal: (c: OnlineContestItem) => void;
 }) {
-  const meta = getContestCardMeta(contest);
+  const mounted = useSyncExternalStore(subscribeEmpty, () => true, () => false);
+  const meta = getContestCardMeta(contest, mounted ? undefined : null);
   const maxParticipants = Number(contest.maxParticipants) || 1;
   const participantsCount =
     Number(contest.participantsCount) + (attempt ? 1 : 0);
@@ -360,6 +283,7 @@ export function ContestCard({
               {contest.title}
             </button>
           </h3>
+          {contest.hsvPoints ? <p className="text-xs font-semibold text-[#133F68]">+{contest.hsvPoints} HSVPoint khi đạt</p> : null}
 
           <p className="text-xs text-slate-600 flex items-center gap-1.5 min-w-0 font-sans font-normal">
             <ListChecks className="w-3.5 h-3.5 text-[#8E6D3E] shrink-0" />
@@ -439,7 +363,7 @@ export function ContestCard({
   );
 }
 
-type ModalStep = 'intro' | 'exam' | 'result';
+type ModalStep = 'intro' | 'exam' | 'pending' | 'result';
 type ExamConfirmMode = 'back' | 'submit' | null;
 
 export function ContestExamModal({
@@ -447,13 +371,11 @@ export function ContestExamModal({
   withdrawn = false,
   attempt,
   onClose,
-  onSaveAttempt,
 }: {
   contest: OnlineContestItem | null;
   withdrawn?: boolean;
   attempt?: ContestAttemptRecord;
   onClose: () => void;
-  onSaveAttempt: (record: ContestAttemptRecord) => void;
 }) {
   const member = useMember();
   if (!contest || !member) return null;
@@ -466,7 +388,6 @@ export function ContestExamModal({
       withdrawn={withdrawn}
       attempt={attempt}
       onClose={onClose}
-      onSaveAttempt={onSaveAttempt}
     />
   );
 }
@@ -477,134 +398,81 @@ function ContestExamModalInner({
   withdrawn,
   attempt,
   onClose,
-  onSaveAttempt,
 }: {
   member: Member;
   contest: OnlineContestItem;
   withdrawn: boolean;
   attempt?: ContestAttemptRecord;
   onClose: () => void;
-  onSaveAttempt: (record: ContestAttemptRecord) => void;
 }) {
   const meta = getContestCardMeta(contest);
   const initialShowStoredResult = Boolean(attempt && (!meta.isOpen || withdrawn));
 
-  const [initialDraft] = useState(() =>
-    loadContestDraft(member.id, contest.id)
-  );
-  const [step, setStep] = useState<ModalStep>(() =>
-    initialShowStoredResult && !initialDraft ? 'result' : 'intro'
-  );
-  const [answers, setAnswers] = useState<Record<string, number>>(() =>
-    initialShowStoredResult && attempt
-      ? attempt.answers
-      : initialDraft
-      ? initialDraft.answers
-      : {}
-  );
-  const [secondsLeft, setSecondsLeft] = useState<number>(() =>
-    initialDraft
-      ? Math.max(1, Math.round((initialDraft.endsAt - Date.now()) / 1000))
-      : contest.durationMinutes * 60
-  );
-  const [examEndsAt, setExamEndsAt] = useState<number | null>(() =>
-    initialDraft ? initialDraft.endsAt : null
-  );
-  const [hasSavedDraft, setHasSavedDraft] = useState<boolean>(() =>
-    Boolean(initialDraft)
-  );
+  const [step, setStep] = useState<ModalStep>(initialShowStoredResult ? 'result' : 'intro');
+  const [draft, setDraft] = useState<QuizDraft | null>(null);
+  const [answers, setAnswers] = useState<Record<string, number>>({});
+  const [secondsLeft, setSecondsLeft] = useState(0);
+  const [problem, setProblem] = useState('');
+  const inFlight = useRef(false);
+  const hasSavedDraft = !draft && hasContestDraft(member.id, contest.id);
   const [latestResult, setLatestResult] = useState<ContestAttemptRecord | null>(
     () => attempt || null
   );
   const [confirmMode, setConfirmMode] = useState<ExamConfirmMode>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const hasAutoSubmittedRef = useRef(false);
   const modalDialogRef = useRef<HTMLDivElement>(null);
   const confirmDialogRef = useRef<HTMLDivElement>(null);
 
-  // Lưu nháp tự động vào localStorage tách theo memberId mỗi khi chọn đáp án
+  const handleSubmitExam = useCallback(async (nextStep: ModalStep = 'result') => {
+    if (!draft || inFlight.current) return;
+    inFlight.current = true;
+    setIsSubmitting(true);
+    setConfirmMode(null);
+    setProblem('');
+    setStep('pending');
+    try {
+      const record = await finishQuiz(member.id, contest.id, draft);
+      setLatestResult(record);
+      setDraft(null);
+      setStep(nextStep);
+    } catch {
+      setProblem('Chờ nộp · Kiểm tra kết nối và dung lượng trình duyệt rồi thử lại.');
+    } finally {
+      inFlight.current = false;
+      setIsSubmitting(false);
+    }
+  }, [draft, member.id, contest.id]);
+
+  useExamExit(step === 'exam', () => void handleSubmitExam());
   useEffect(() => {
-    if (step !== 'exam' || !examEndsAt) return;
-    saveContestDraft(member.id, contest.id, {
-      answers,
-      endsAt: examEndsAt,
-    });
-  }, [contest.id, member.id, step, answers, examEndsAt]);
-
-  const handleSubmitExam = useCallback(
-    async (nextStep: ModalStep = 'result') => {
-      if (isSubmitting) return;
-      setIsSubmitting(true);
-      try {
-        const res = await fetch('/api/contests/grade', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contestId: contest.id,
-            answers,
-          }),
-        });
-        if (!res.ok) throw new Error('Không chấm được bài thi.');
-        const payload = (await res.json()) as {
-          success?: boolean;
-          correctCount?: number;
-          totalQuestions?: number;
-          scorePct?: number;
-          passed?: boolean;
-          feedbackByQuestion?: Record<string, GradedQuizFeedback>;
-        };
-
-        const totalQuestions =
-          payload.totalQuestions || contest.questions.length || 1;
-        const correctCount = payload.correctCount ?? 0;
-        const scorePct =
-          payload.scorePct ?? Math.round((correctCount / totalQuestions) * 100);
-        const passed = payload.passed ?? scorePct >= contest.passScore;
-
-        const record: ContestAttemptRecord = {
-          contestId: contest.id,
-          attemptsUsed: 1,
-          bestScore: scorePct,
-          correctCount,
-          totalQuestions,
-          passed,
-          answers,
-          feedbackByQuestion: payload.feedbackByQuestion,
-          completedAt: new Date().toISOString(),
-        };
-        clearContestDraft(member.id, contest.id);
-        setHasSavedDraft(false);
-        setExamEndsAt(null);
-        setLatestResult(record);
-        onSaveAttempt(record);
-        setConfirmMode(null);
-        setStep(nextStep);
-      } catch {
-        setConfirmMode(null);
-      } finally {
-        setIsSubmitting(false);
-      }
-    },
-    [contest, member.id, answers, onSaveAttempt, isSubmitting]
-  );
-
-  // Countdown Timer during active exam step
-  useEffect(() => {
-    if (step !== 'exam' || !examEndsAt) return;
+    if (!draft || step !== 'exam') return;
     const timer = setInterval(() => {
-      const remaining = Math.max(
-        0,
-        Math.ceil((examEndsAt - Date.now()) / 1000)
-      );
-      setSecondsLeft(remaining);
-      if (remaining <= 0 && !hasAutoSubmittedRef.current) {
-        hasAutoSubmittedRef.current = true;
-        clearInterval(timer);
-        handleSubmitExam('result');
-      }
-    }, 1000);
+      const left = Math.max(0, Math.ceil((draft.endsAt - Date.now()) / 1000));
+      setSecondsLeft(left);
+      if (!left) void handleSubmitExam();
+    }, 500);
     return () => clearInterval(timer);
-  }, [step, examEndsAt, handleSubmitExam]);
+  }, [step, draft, handleSubmitExam]);
+  useEffect(() => {
+    if (step !== 'pending') return;
+    const retry = () => void handleSubmitExam();
+    window.addEventListener('online', retry);
+    return () => window.removeEventListener('online', retry);
+  }, [step, handleSubmitExam]);
+
+  function choose(question: string, option: number, now: number) {
+    if (!draft || inFlight.current || step !== 'exam') return;
+    if (now >= draft.endsAt) { void handleSubmitExam(); return; }
+    try {
+      const current = loadContestDraft(member.id, contest.id);
+      if (!current || current.pending || current.attemptId !== draft.attemptId) throw new Error();
+      const next = { ...draft, answers: { ...answers, [question]: option } };
+      saveDraft(member.id, contest.id, next);
+      setAnswers(next.answers);
+      setDraft(next);
+      setProblem('');
+    } catch { setProblem('Không lưu được lựa chọn. Vui lòng kiểm tra dung lượng trình duyệt.'); }
+  }
 
   const handleDialogEscape = useCallback(() => {
     if (step === 'exam') {
@@ -618,7 +486,7 @@ function ContestExamModalInner({
     setConfirmMode(null);
   }, []);
 
-  const canOpen = !withdrawn || step === 'exam' || Boolean(latestResult || hasSavedDraft);
+  const canOpen = !withdrawn || step === 'exam' || step === 'pending' || Boolean(latestResult || hasSavedDraft);
   useFocusTrap(canOpen, modalDialogRef, handleDialogEscape);
   useFocusTrap(Boolean(confirmMode), confirmDialogRef, handleConfirmEscape);
 
@@ -626,27 +494,16 @@ function ContestExamModalInner({
   const canRetake =
     !withdrawn && meta.isOpen && attemptsUsed < contest.maxAttempts;
 
-  const startExam = () => {
-    const existingDraft = loadContestDraft(member.id, contest.id);
-    if (withdrawn && !existingDraft) return;
-    hasAutoSubmittedRef.current = false;
-    if (existingDraft) {
-      setAnswers(existingDraft.answers);
-      setExamEndsAt(existingDraft.endsAt);
-      setSecondsLeft(
-        Math.max(1, Math.round((existingDraft.endsAt - Date.now()) / 1000))
-      );
-    } else {
-      const nextEndsAt = Date.now() + contest.durationMinutes * 60 * 1000;
+  const startExam = async () => {
+    if (!canRetake || inFlight.current) return;
+    try {
+      const next = await beginQuiz(member.id, contest.id, contest.durationMinutes, contest.maxAttempts, pageId);
+      setProblem('');
+      setDraft(next);
       setAnswers({});
-      setExamEndsAt(nextEndsAt);
       setSecondsLeft(contest.durationMinutes * 60);
-      saveContestDraft(member.id, contest.id, {
-        answers: {},
-        endsAt: nextEndsAt,
-      });
-    }
-    setStep('exam');
+      setStep('exam');
+    } catch (error) { setProblem(error instanceof Error ? error.message : 'Không mở được lượt thi.'); }
   };
 
   if (!canOpen) return null;
@@ -702,6 +559,12 @@ function ContestExamModalInner({
           </button>
         </div>
 
+        <p className="bg-slate-50 px-5 py-2 text-xs text-slate-700">Thi mô phỏng · Đóng hoặc tải lại trang khi đang thi sẽ nộp bài và tính một lượt.</p>
+        {problem && <p role="alert" className="px-5 py-3 text-[#C10230]">{problem}</p>}
+        {step === 'pending' && <div className="p-5">
+          <p role="status">{isSubmitting ? 'Đang nộp bài…' : 'Đáp án đã khóa. Hệ thống sẽ thử lại khi có mạng.'}</p>
+          {!isSubmitting && <button className="mt-3 min-h-11 bg-[#0054A6] px-4 text-white" onClick={() => void handleSubmitExam()}>Thử nộp lại</button>}
+        </div>}
         {/* Sticky Countdown Bar + Thanh nhảy câu hỏi (1..N) khi đang thi */}
         {step === 'exam' && (
           <div className="bg-[#02294E] text-white px-5 sm:px-6 py-2.5 space-y-2 border-b border-white/15 text-xs">
@@ -880,18 +743,7 @@ function ContestExamModalInner({
                 </div>
               </div>
 
-              {/* Thông báo nếu đang có bài thi lưu nháp trong localStorage */}
-              {hasSavedDraft && (
-                <div className="p-3.5 bg-[#FFF9F0] border border-[#EEB31D] text-slate-900 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                  <div className="text-xs font-sans">
-                    <strong className="text-[#133F68] font-eiu-display uppercase">
-                      Đang lưu nháp bài thi chưa nộp:
-                    </strong>{' '}
-                    Hệ thống đã lưu tự động các đáp án đang chọn của bạn. Nhấn{' '}
-                    <strong>Tiếp tục làm bài đang dở</strong> để hoàn thành.
-                  </div>
-                </div>
-              )}
+              {hasSavedDraft && <p role="status">Lượt thi đang mở ở tab khác hoặc đang chờ nộp. Kết quả sẽ được cập nhật sau khi nộp.</p>}
 
               {/* Nếu đã có lịch sử thi */}
               {attempt && (
@@ -904,14 +756,9 @@ function ContestExamModalInner({
                 >
                   <div>
                     <div className="font-bold font-eiu-display uppercase">
-                      {attempt.passed
-                        ? `✓ Đã đạt chuẩn (${attempt.bestScore}%)`
-                        : `Lần thi gần nhất: ${attempt.bestScore}% (chưa đạt ${contest.passScore}%)`}
+                      Điểm cao nhất · {attempt.bestScore}% · {attempt.passed ? 'Đã đạt' : 'Chưa đạt'}
                     </div>
-                    <p className="text-[11px] mt-0.5 font-sans">
-                      {attempt.passed
-                        ? 'Kết quả đã được đồng bộ vào Sổ tay Kỹ thuật số Sinh viên 5 Tốt.'
-                        : 'Bạn vẫn có thể thi lại để cải thiện điểm số nếu còn lượt.'}
+                    <p className="text-sm">Lần thi gần nhất · {lastScore(attempt)}%
                     </p>
                   </div>
                   <button
@@ -995,7 +842,7 @@ function ContestExamModalInner({
                 >
                   Đóng
                 </button>
-                {(canRetake || (withdrawn && hasSavedDraft)) && (
+                {canRetake && !hasSavedDraft && (
                   <button
                     type="button"
                     onClick={startExam}
@@ -1003,9 +850,7 @@ function ContestExamModalInner({
                   >
                     <Play className="w-3.5 h-3.5" />
                     <span>
-                      {hasSavedDraft
-                        ? 'Tiếp tục làm bài đang dở'
-                        : attempt
+                      {attempt
                         ? 'Thi lại (Cải thiện điểm)'
                         : 'Bắt đầu làm bài thi'}
                     </span>
@@ -1041,12 +886,7 @@ function ContestExamModalInner({
                           <button
                             key={opt}
                             type="button"
-                            onClick={() =>
-                              setAnswers((prev) => ({
-                                ...prev,
-                                [q.id]: optIdx,
-                              }))
-                            }
+                            onClick={() => choose(q.id, optIdx, Date.now())}
                             className={`w-full text-left p-3 border transition-colors flex items-start gap-2.5 cursor-pointer font-sans ${
                               isPicked
                                 ? 'border-2 border-[#0054A6] bg-[#F0F6FC] text-[#133F68] font-semibold'
@@ -1089,7 +929,7 @@ function ContestExamModalInner({
             <div className="space-y-4">
               <div
                 className={`p-4 sm:p-5 border flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
-                  latestResult.passed
+                  lastScore(latestResult) >= contest.passScore
                     ? 'bg-emerald-50 border-emerald-300 text-emerald-950'
                     : 'bg-[#FFF9F0] border-amber-300 text-slate-900'
                 }`}
@@ -1099,18 +939,18 @@ function ContestExamModalInner({
                     <CheckCircle2 className="w-4 h-4 shrink-0" />
                     <span>
                       Kết quả: {latestResult.correctCount} /{' '}
-                      {latestResult.totalQuestions} câu ({latestResult.bestScore}
+                      {latestResult.totalQuestions} câu ({lastScore(latestResult)}
                       %)
                     </span>
                   </div>
                   <p className="text-xs leading-relaxed font-sans">
-                    {latestResult.passed
+                    {lastScore(latestResult) >= contest.passScore
                       ? `${member.name}, bạn đã hoàn thành cuộc thi với mức điểm đạt chuẩn ${contest.passScore}%.`
                       : `Bạn cần đạt tối thiểu ${contest.passScore}% để được công nhận hoàn thành cuộc thi. Hãy xem giải thích chi tiết bên dưới.`}
                   </p>
                 </div>
 
-                {canRetake && (
+                {canRetake && !hasSavedDraft && (
                   <button
                     type="button"
                     onClick={startExam}
@@ -1122,6 +962,9 @@ function ContestExamModalInner({
                 )}
               </div>
 
+              <p>Điểm cao nhất · {latestResult.bestScore}% · {latestResult.passed ? 'Đã đạt' : 'Chưa đạt'}</p>
+              {lastScore(latestResult) >= contest.passScore && <ContestEvidence memberId={member.id} title={contest.title}
+                resultId={'quiz:' + contest.id + ':' + (latestResult.attemptId ?? latestResult.completedAt)} score={lastScore(latestResult)} />}
               <div className="space-y-3">
                 {contest.questions.map((q, qIdx) => {
                   const chosen = latestResult.answers[q.id];
@@ -1211,14 +1054,14 @@ function ContestExamModalInner({
                   className="text-xs font-bold uppercase tracking-wider font-eiu-display"
                 >
                   {confirmMode === 'back'
-                    ? 'Tạm dừng hoặc Nộp bài thi'
+                    ? 'Nộp bài và rời cuộc thi?'
                     : 'Xác nhận nộp bài thi'}
                 </h4>
               </div>
               <div className="p-5 space-y-4">
                 <p className="text-sm text-slate-700 leading-relaxed font-sans">
                   {confirmMode === 'back'
-                    ? 'Bài làm hiện tại của bạn đã được lưu nháp an toàn trên trình duyệt. Bạn có thể đóng tạm cửa sổ để xem lại thể lệ (không mất lượt thi), tiếp tục làm bài, hoặc nộp bài ngay.'
+                    ? 'Nộp bài sẽ kết thúc lượt thi này. Bạn có thể chọn Làm tiếp để quay lại.'
                     : answeredCount < totalQ
                     ? `Bạn mới hoàn thành ${answeredCount}/${totalQ} câu hỏi. Bạn có chắc chắn muốn nộp bài thi ngay bây giờ?`
                     : `Bạn đã hoàn thành ${answeredCount}/${totalQ} câu hỏi. Xác nhận nộp bài để hệ thống chấm điểm?`}
@@ -1233,16 +1076,6 @@ function ContestExamModalInner({
                         className="min-h-[44px] px-3.5 py-2 border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs font-bold uppercase tracking-wider font-eiu-display cursor-pointer"
                       >
                         Làm tiếp
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setConfirmMode(null);
-                          onClose();
-                        }}
-                        className="min-h-[44px] px-3.5 py-2 bg-[#EAE3D2] hover:bg-[#DED1BE] text-[#133F68] text-xs font-bold uppercase tracking-wider font-eiu-display cursor-pointer transition-colors"
-                      >
-                        Đóng (giữ nháp)
                       </button>
                       <button
                         type="button"
