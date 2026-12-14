@@ -1,0 +1,464 @@
+{
+  "width": 1020,
+  "height": 600,
+  "shapes": [
+    {
+      "id": "ent_1",
+      "kind": "dfd_entity",
+      "bbox": [
+        24,
+        108,
+        180,
+        168
+      ],
+      "label": "Student Member",
+      "text_overflow": false
+    },
+    {
+      "id": "ent_2",
+      "kind": "dfd_entity",
+      "bbox": [
+        24,
+        304,
+        180,
+        364
+      ],
+      "label": "Movement Wing\n(pt_tgpt)",
+      "text_overflow": false
+    },
+    {
+      "id": "ent_3",
+      "kind": "dfd_entity",
+      "bbox": [
+        840,
+        124,
+        996,
+        184
+      ],
+      "label": "HSV Office (vphsv)\nand Delegated VC",
+      "text_overflow": false
+    },
+    {
+      "id": "ent_4",
+      "kind": "dfd_entity",
+      "bbox": [
+        840,
+        331,
+        996,
+        391
+      ],
+      "label": "President (ct)\nand Public Lookup",
+      "text_overflow": false
+    },
+    {
+      "id": "proc_5",
+      "kind": "dfd_process",
+      "bbox": [
+        256,
+        82,
+        454,
+        152
+      ],
+      "label": "3.1 Registration and Auto\nWaitlist Promotion",
+      "text_overflow": false
+    },
+    {
+      "id": "proc_6",
+      "kind": "dfd_process",
+      "bbox": [
+        256,
+        206,
+        454,
+        276
+      ],
+      "label": "3.2 Timed QR Check-In\nand Duplicate Guard",
+      "text_overflow": false
+    },
+    {
+      "id": "proc_7",
+      "kind": "dfd_process",
+      "bbox": [
+        534,
+        206,
+        732,
+        276
+      ],
+      "label": "3.3 HSVPoint Award\nand Seal Attendance",
+      "text_overflow": false
+    },
+    {
+      "id": "proc_8",
+      "kind": "dfd_process",
+      "bbox": [
+        534,
+        326,
+        732,
+        396
+      ],
+      "label": "3.4 Five-Stage Dossier\nand Decision Issuance",
+      "text_overflow": false
+    },
+    {
+      "id": "store_9",
+      "kind": "dfd_store",
+      "bbox": [
+        190,
+        466,
+        422,
+        510
+      ],
+      "label": "D4 Events, Regs and QR",
+      "text_overflow": false
+    },
+    {
+      "id": "store_10",
+      "kind": "dfd_store",
+      "bbox": [
+        474,
+        466,
+        718,
+        510
+      ],
+      "label": "D5 Dossiers and Issued GCN",
+      "text_overflow": false
+    },
+    {
+      "id": "store_11",
+      "kind": "dfd_store",
+      "bbox": [
+        766,
+        466,
+        996,
+        510
+      ],
+      "label": "D7 Point Awards Ledger",
+      "text_overflow": false
+    }
+  ],
+  "edges": [
+    {
+      "pts": [
+        [
+          180,
+          128.0
+        ],
+        [
+          256,
+          117.0
+        ]
+      ],
+      "label": "Register / Cancel",
+      "label_bbox": [
+        167.1,
+        114.4,
+        268.9,
+        130.6
+      ],
+      "marker": "arr",
+      "src_id": "ent_1",
+      "dst_id": "proc_5"
+    },
+    {
+      "pts": [
+        [
+          180,
+          152.0
+        ],
+        [
+          212,
+          152.0
+        ],
+        [
+          212,
+          229.0
+        ],
+        [
+          256,
+          229.0
+        ]
+      ],
+      "label": "Scan QR Code",
+      "label_bbox": [
+        170.6,
+        181.9,
+        245.4,
+        198.1
+      ],
+      "marker": "arr",
+      "src_id": "ent_1",
+      "dst_id": "proc_6"
+    },
+    {
+      "pts": [
+        [
+          180,
+          324.0
+        ],
+        [
+          212,
+          324.0
+        ],
+        [
+          212,
+          255.0
+        ],
+        [
+          256,
+          255.0
+        ]
+      ],
+      "label": "Open / Close QR",
+      "label_bbox": [
+        162.5,
+        277.9,
+        253.5,
+        294.1
+      ],
+      "marker": "arr",
+      "src_id": "ent_2",
+      "dst_id": "proc_6"
+    },
+    {
+      "pts": [
+        [
+          180,
+          346.0
+        ],
+        [
+          212,
+          346.0
+        ],
+        [
+          212,
+          361.0
+        ],
+        [
+          534,
+          361.0
+        ]
+      ],
+      "label": "Submit Sorted List",
+      "label_bbox": [
+        321.4,
+        351.9,
+        428.6,
+        368.1
+      ],
+      "marker": "arr",
+      "src_id": "ent_2",
+      "dst_id": "proc_8"
+    },
+    {
+      "pts": [
+        [
+          355.0,
+          152
+        ],
+        [
+          355.0,
+          206
+        ]
+      ],
+      "label": "Confirmed Seat",
+      "label_bbox": [
+        312.2,
+        170.9,
+        397.8,
+        187.1
+      ],
+      "marker": "arr",
+      "src_id": "proc_5",
+      "dst_id": "proc_6"
+    },
+    {
+      "pts": [
+        [
+          454,
+          241.0
+        ],
+        [
+          534,
+          241.0
+        ]
+      ],
+      "label": "Verified Present",
+      "label_bbox": [
+        445.8,
+        232.9,
+        542.2,
+        249.1
+      ],
+      "marker": "arr",
+      "src_id": "proc_6",
+      "dst_id": "proc_7"
+    },
+    {
+      "pts": [
+        [
+          633.0,
+          276
+        ],
+        [
+          633.0,
+          326
+        ]
+      ],
+      "label": "Sealed Roster",
+      "label_bbox": [
+        592.9,
+        292.9,
+        673.1,
+        309.1
+      ],
+      "marker": "arr",
+      "src_id": "proc_7",
+      "dst_id": "proc_8"
+    },
+    {
+      "pts": [
+        [
+          732,
+          349.0
+        ],
+        [
+          790,
+          349.0
+        ],
+        [
+          790,
+          154.0
+        ],
+        [
+          840,
+          154.0
+        ]
+      ],
+      "label": "Office and VC Review",
+      "label_bbox": [
+        731.0,
+        231.9,
+        849.0,
+        248.1
+      ],
+      "marker": "arr",
+      "src_id": "proc_8",
+      "dst_id": "ent_3"
+    },
+    {
+      "pts": [
+        [
+          840,
+          361.0
+        ],
+        [
+          732,
+          361.0
+        ]
+      ],
+      "label": "Record Decision",
+      "label_bbox": [
+        740.5,
+        352.9,
+        831.5,
+        369.1
+      ],
+      "marker": "arr",
+      "src_id": "ent_4",
+      "dst_id": "proc_8"
+    },
+    {
+      "pts": [
+        [
+          355.0,
+          276
+        ],
+        [
+          355.0,
+          424
+        ],
+        [
+          306.0,
+          424
+        ],
+        [
+          306.0,
+          466
+        ]
+      ],
+      "label": "Update Reg and QR",
+      "label_bbox": [
+        279.1,
+        415.9,
+        380.9,
+        432.1
+      ],
+      "marker": "arr",
+      "src_id": "proc_6",
+      "dst_id": "store_9"
+    },
+    {
+      "pts": [
+        [
+          633.0,
+          396
+        ],
+        [
+          633.0,
+          424
+        ],
+        [
+          596.0,
+          424
+        ],
+        [
+          596.0,
+          466
+        ]
+      ],
+      "label": "Persist GCN Snapshot",
+      "label_bbox": [
+        537.0,
+        415.9,
+        655.0,
+        432.1
+      ],
+      "marker": "arr",
+      "src_id": "proc_8",
+      "dst_id": "store_10"
+    },
+    {
+      "pts": [
+        [
+          732,
+          241.0
+        ],
+        [
+          756,
+          241.0
+        ],
+        [
+          756,
+          424
+        ],
+        [
+          881.0,
+          424
+        ],
+        [
+          881.0,
+          466
+        ]
+      ],
+      "label": "Award Points Once",
+      "label_bbox": [
+        769.1,
+        415.9,
+        870.9,
+        432.1
+      ],
+      "marker": "arr",
+      "src_id": "proc_7",
+      "dst_id": "store_11"
+    }
+  ]
+}

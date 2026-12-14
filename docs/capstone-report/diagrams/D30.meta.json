@@ -1,0 +1,287 @@
+{
+  "width": 1080,
+  "height": 728,
+  "shapes": [
+    {
+      "id": "s",
+      "kind": "start",
+      "bbox": [
+        212.67,
+        141.0,
+        232.67,
+        161.0
+      ],
+      "label": "start",
+      "text_overflow": false
+    },
+    {
+      "id": "sel",
+      "kind": "rect",
+      "bbox": [
+        123.67,
+        225.0,
+        321.67,
+        273.0
+      ],
+      "label": "Select Published Item and\nConfirm Name / Impact",
+      "text_overflow": false
+    },
+    {
+      "id": "hid",
+      "kind": "db",
+      "bbox": [
+        758.33,
+        225.0,
+        956.33,
+        273.0
+      ],
+      "label": "Mark Withdrawn from Public\n(Keep Regs, Attempts, GCN)",
+      "text_overflow": false
+    },
+    {
+      "id": "d1",
+      "kind": "decision",
+      "bbox": [
+        120.67,
+        315.0,
+        324.67,
+        379.0
+      ],
+      "label": "Restore or\nErase News?",
+      "text_overflow": false
+    },
+    {
+      "id": "res",
+      "kind": "db",
+      "bbox": [
+        758.33,
+        323.0,
+        956.33,
+        371.0
+      ],
+      "label": "Clear Withdrawn Flag\nand Restore Original Date",
+      "text_overflow": false
+    },
+    {
+      "id": "d2",
+      "kind": "decision",
+      "bbox": [
+        438.0,
+        413.0,
+        642.0,
+        477.0
+      ],
+      "label": "News Item and\nActor is tg_tgpt?",
+      "text_overflow": false
+    },
+    {
+      "id": "era",
+      "kind": "db",
+      "bbox": [
+        758.33,
+        519.0,
+        956.33,
+        567.0
+      ],
+      "label": "Delete Record, Tombstone\nand Keep Deletion Audit",
+      "text_overflow": false
+    },
+    {
+      "id": "end",
+      "kind": "end",
+      "bbox": [
+        528.0,
+        629.0,
+        552.0,
+        653.0
+      ],
+      "label": "end",
+      "text_overflow": false
+    }
+  ],
+  "edges": [
+    {
+      "pts": [
+        [
+          222.67,
+          161.0
+        ],
+        [
+          222.67,
+          225.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "s",
+      "dst_id": "sel"
+    },
+    {
+      "pts": [
+        [
+          321.67,
+          249.0
+        ],
+        [
+          758.33,
+          249.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "sel",
+      "dst_id": "hid"
+    },
+    {
+      "pts": [
+        [
+          857.33,
+          273.0
+        ],
+        [
+          857.33,
+          298.0
+        ],
+        [
+          222.67,
+          298.0
+        ],
+        [
+          222.67,
+          315.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "hid",
+      "dst_id": "d1"
+    },
+    {
+      "pts": [
+        [
+          324.67,
+          347.0
+        ],
+        [
+          758.33,
+          347.0
+        ]
+      ],
+      "label": "[Restore]",
+      "label_bbox": [
+        512.2,
+        338.9,
+        570.8,
+        355.1
+      ],
+      "marker": "arr",
+      "src_id": "d1",
+      "dst_id": "res"
+    },
+    {
+      "pts": [
+        [
+          857.33,
+          371.0
+        ],
+        [
+          857.33,
+          396.0
+        ],
+        [
+          678.67,
+          396.0
+        ],
+        [
+          678.67,
+          641.0
+        ],
+        [
+          552.0,
+          641.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "res",
+      "dst_id": "end"
+    },
+    {
+      "pts": [
+        [
+          222.67,
+          379.0
+        ],
+        [
+          222.67,
+          445.0
+        ],
+        [
+          438.0,
+          445.0
+        ]
+      ],
+      "label": "[Erase]",
+      "label_bbox": [
+        306.43,
+        436.9,
+        354.23,
+        453.1
+      ],
+      "marker": "arr",
+      "src_id": "d1",
+      "dst_id": "d2"
+    },
+    {
+      "pts": [
+        [
+          540.0,
+          477.0
+        ],
+        [
+          540.0,
+          543.0
+        ],
+        [
+          758.33,
+          543.0
+        ]
+      ],
+      "label": "[Yes]",
+      "label_bbox": [
+        630.67,
+        534.9,
+        667.67,
+        551.1
+      ],
+      "marker": "arr",
+      "src_id": "d2",
+      "dst_id": "era"
+    },
+    {
+      "pts": [
+        [
+          857.33,
+          567.0
+        ],
+        [
+          857.33,
+          641.0
+        ],
+        [
+          552.0,
+          641.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "era",
+      "dst_id": "end"
+    }
+  ]
+}

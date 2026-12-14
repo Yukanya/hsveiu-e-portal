@@ -1,0 +1,359 @@
+{
+  "width": 1080,
+  "height": 826,
+  "shapes": [
+    {
+      "id": "s",
+      "kind": "start",
+      "bbox": [
+        212.67,
+        141.0,
+        232.67,
+        161.0
+      ],
+      "label": "start",
+      "text_overflow": false
+    },
+    {
+      "id": "m",
+      "kind": "rect",
+      "bbox": [
+        123.67,
+        225.0,
+        321.67,
+        273.0
+      ],
+      "label": "Select Portal Mode\n(Member vs E-Office)",
+      "text_overflow": false
+    },
+    {
+      "id": "d1",
+      "kind": "decision",
+      "bbox": [
+        438.0,
+        217.0,
+        642.0,
+        281.0
+      ],
+      "label": "Google OAuth\nor Credentials?",
+      "text_overflow": false
+    },
+    {
+      "id": "oa",
+      "kind": "rect",
+      "bbox": [
+        441.0,
+        323.0,
+        639.0,
+        371.0
+      ],
+      "label": "Verify Google ID Token\nand @eiu.edu.vn Domain",
+      "text_overflow": false
+    },
+    {
+      "id": "pw",
+      "kind": "db",
+      "bbox": [
+        758.33,
+        323.0,
+        956.33,
+        371.0
+      ],
+      "label": "Verify Salted PBKDF2 or\nScoped E-Office Account",
+      "text_overflow": false
+    },
+    {
+      "id": "d2",
+      "kind": "decision",
+      "bbox": [
+        438.0,
+        413.0,
+        642.0,
+        477.0
+      ],
+      "label": "Credentials and\nRole Valid?",
+      "text_overflow": false
+    },
+    {
+      "id": "err",
+      "kind": "rect",
+      "bbox": [
+        123.67,
+        421.0,
+        321.67,
+        469.0
+      ],
+      "label": "Show Generic Auth\nFailure Message",
+      "text_overflow": false
+    },
+    {
+      "id": "tok",
+      "kind": "db",
+      "bbox": [
+        758.33,
+        519.0,
+        956.33,
+        567.0
+      ],
+      "label": "Issue Isolated Member or\nOffice HTTP-Only Session",
+      "text_overflow": false
+    },
+    {
+      "id": "red",
+      "kind": "rect",
+      "bbox": [
+        123.67,
+        617.0,
+        321.67,
+        665.0
+      ],
+      "label": "Redirect to /portal\nor /workspace + ?next",
+      "text_overflow": false
+    },
+    {
+      "id": "end",
+      "kind": "end",
+      "bbox": [
+        210.67,
+        727.0,
+        234.67,
+        751.0
+      ],
+      "label": "end",
+      "text_overflow": false
+    }
+  ],
+  "edges": [
+    {
+      "pts": [
+        [
+          222.67,
+          161.0
+        ],
+        [
+          222.67,
+          225.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "s",
+      "dst_id": "m"
+    },
+    {
+      "pts": [
+        [
+          321.67,
+          249.0
+        ],
+        [
+          438.0,
+          249.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "m",
+      "dst_id": "d1"
+    },
+    {
+      "pts": [
+        [
+          540.0,
+          281.0
+        ],
+        [
+          540.0,
+          323.0
+        ]
+      ],
+      "label": "[Google]",
+      "label_bbox": [
+        513.4,
+        293.9,
+        566.6,
+        310.1
+      ],
+      "marker": "arr",
+      "src_id": "d1",
+      "dst_id": "oa"
+    },
+    {
+      "pts": [
+        [
+          642.0,
+          249.0
+        ],
+        [
+          857.33,
+          249.0
+        ],
+        [
+          857.33,
+          323.0
+        ]
+      ],
+      "label": "[Password]",
+      "label_bbox": [
+        717.67,
+        240.9,
+        781.67,
+        257.1
+      ],
+      "marker": "arr",
+      "src_id": "d1",
+      "dst_id": "pw"
+    },
+    {
+      "pts": [
+        [
+          540.0,
+          371.0
+        ],
+        [
+          540.0,
+          413.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "oa",
+      "dst_id": "d2"
+    },
+    {
+      "pts": [
+        [
+          857.33,
+          371.0
+        ],
+        [
+          857.33,
+          445.0
+        ],
+        [
+          642.0,
+          445.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "pw",
+      "dst_id": "d2"
+    },
+    {
+      "pts": [
+        [
+          438.0,
+          445.0
+        ],
+        [
+          321.67,
+          445.0
+        ]
+      ],
+      "label": "[Invalid]",
+      "label_bbox": [
+        350.53,
+        436.9,
+        409.13,
+        453.1
+      ],
+      "marker": "arr",
+      "src_id": "d2",
+      "dst_id": "err"
+    },
+    {
+      "pts": [
+        [
+          123.67,
+          445.0
+        ],
+        [
+          48.0,
+          445.0
+        ],
+        [
+          48.0,
+          739.0
+        ],
+        [
+          210.67,
+          739.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "err",
+      "dst_id": "end"
+    },
+    {
+      "pts": [
+        [
+          540.0,
+          477.0
+        ],
+        [
+          540.0,
+          543.0
+        ],
+        [
+          758.33,
+          543.0
+        ]
+      ],
+      "label": "[Valid]",
+      "label_bbox": [
+        625.27,
+        534.9,
+        673.07,
+        551.1
+      ],
+      "marker": "arr",
+      "src_id": "d2",
+      "dst_id": "tok"
+    },
+    {
+      "pts": [
+        [
+          857.33,
+          567.0
+        ],
+        [
+          857.33,
+          641.0
+        ],
+        [
+          321.67,
+          641.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "tok",
+      "dst_id": "red"
+    },
+    {
+      "pts": [
+        [
+          222.67,
+          665.0
+        ],
+        [
+          222.67,
+          727.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "red",
+      "dst_id": "end"
+    }
+  ]
+}

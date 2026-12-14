@@ -1,0 +1,968 @@
+{
+  "width": 1160,
+  "height": 780,
+  "shapes": [
+    {
+      "id": "ent_1",
+      "kind": "dfd_entity",
+      "bbox": [
+        20,
+        86,
+        164,
+        148
+      ],
+      "label": "Student Member",
+      "text_overflow": false
+    },
+    {
+      "id": "ent_2",
+      "kind": "dfd_entity",
+      "bbox": [
+        20,
+        224,
+        164,
+        286
+      ],
+      "label": "Public Visitor /\nGoogle OAuth",
+      "text_overflow": false
+    },
+    {
+      "id": "ent_3",
+      "kind": "dfd_entity",
+      "bbox": [
+        20,
+        356,
+        164,
+        418
+      ],
+      "label": "Grassroots Units\n(Branch / Club)",
+      "text_overflow": false
+    },
+    {
+      "id": "proc_4",
+      "kind": "dfd_process",
+      "bbox": [
+        220,
+        80,
+        388,
+        146
+      ],
+      "label": "1.0 Identity, Onboarding\nand Unit Roster",
+      "text_overflow": false
+    },
+    {
+      "id": "proc_5",
+      "kind": "dfd_process",
+      "bbox": [
+        412,
+        80,
+        580,
+        146
+      ],
+      "label": "2.0 Content Editorial,\nReview and Publish",
+      "text_overflow": false
+    },
+    {
+      "id": "proc_6",
+      "kind": "dfd_process",
+      "bbox": [
+        604,
+        80,
+        772,
+        146
+      ],
+      "label": "3.0 Events, QR Check-In\nand Certificate Flow",
+      "text_overflow": false
+    },
+    {
+      "id": "proc_7",
+      "kind": "dfd_process",
+      "bbox": [
+        796,
+        80,
+        964,
+        146
+      ],
+      "label": "4.0 Online Contests\nand Hybrid Grading",
+      "text_overflow": false
+    },
+    {
+      "id": "proc_8",
+      "kind": "dfd_process",
+      "bbox": [
+        220,
+        228,
+        388,
+        294
+      ],
+      "label": "5.0 Social Wall, Sharing\nand SV5T Notebook",
+      "text_overflow": false
+    },
+    {
+      "id": "proc_9",
+      "kind": "dfd_process",
+      "bbox": [
+        412,
+        228,
+        580,
+        294
+      ],
+      "label": "6.0 Digital Member Card\nand HSVPoint",
+      "text_overflow": false
+    },
+    {
+      "id": "proc_10",
+      "kind": "dfd_process",
+      "bbox": [
+        604,
+        228,
+        772,
+        294
+      ],
+      "label": "7.0 Facilities, Tickets\nand Consultations",
+      "text_overflow": false
+    },
+    {
+      "id": "proc_11",
+      "kind": "dfd_process",
+      "bbox": [
+        796,
+        228,
+        964,
+        294
+      ],
+      "label": "8.0 Reporting, Calendar\nand Activity Register",
+      "text_overflow": false
+    },
+    {
+      "id": "ent_12",
+      "kind": "dfd_entity",
+      "bbox": [
+        996,
+        108,
+        1140,
+        172
+      ],
+      "label": "Standing Leadership\n(ct / pct* Accounts)",
+      "text_overflow": false
+    },
+    {
+      "id": "ent_13",
+      "kind": "dfd_entity",
+      "bbox": [
+        996,
+        272,
+        1140,
+        336
+      ],
+      "label": "Specialized Depts\n(VP / TG / PT / TCXDH)",
+      "text_overflow": false
+    },
+    {
+      "id": "store_14",
+      "kind": "dfd_store",
+      "bbox": [
+        212,
+        520,
+        432,
+        564
+      ],
+      "label": "D1 Users, Members and RBAC",
+      "text_overflow": false
+    },
+    {
+      "id": "store_15",
+      "kind": "dfd_store",
+      "bbox": [
+        488,
+        520,
+        708,
+        564
+      ],
+      "label": "D2 Units, Rosters and Requests",
+      "text_overflow": false
+    },
+    {
+      "id": "store_16",
+      "kind": "dfd_store",
+      "bbox": [
+        764,
+        520,
+        984,
+        564
+      ],
+      "label": "D3 Published and Draft Content",
+      "text_overflow": false
+    },
+    {
+      "id": "store_17",
+      "kind": "dfd_store",
+      "bbox": [
+        212,
+        594,
+        432,
+        638
+      ],
+      "label": "D4 Events, Regs and QR Sessions",
+      "text_overflow": false
+    },
+    {
+      "id": "store_18",
+      "kind": "dfd_store",
+      "bbox": [
+        488,
+        594,
+        708,
+        638
+      ],
+      "label": "D5 Certificate Dossiers and GCN",
+      "text_overflow": false
+    },
+    {
+      "id": "store_19",
+      "kind": "dfd_store",
+      "bbox": [
+        764,
+        594,
+        984,
+        638
+      ],
+      "label": "D6 Contests and Exam Attempts",
+      "text_overflow": false
+    },
+    {
+      "id": "store_20",
+      "kind": "dfd_store",
+      "bbox": [
+        212,
+        668,
+        432,
+        712
+      ],
+      "label": "D7 Profiles, Wall, Mod and SV5T",
+      "text_overflow": false
+    },
+    {
+      "id": "store_21",
+      "kind": "dfd_store",
+      "bbox": [
+        488,
+        668,
+        708,
+        712
+      ],
+      "label": "D8 Tickets, Assets and Room Slots",
+      "text_overflow": false
+    },
+    {
+      "id": "store_22",
+      "kind": "dfd_store",
+      "bbox": [
+        764,
+        668,
+        984,
+        712
+      ],
+      "label": "D9 Reports, Calendar and Audit",
+      "text_overflow": false
+    }
+  ],
+  "edges": [
+    {
+      "pts": [
+        [
+          164,
+          107.0
+        ],
+        [
+          220,
+          107.0
+        ]
+      ],
+      "label": "Reg / Login",
+      "label_bbox": [
+        157.3,
+        98.9,
+        226.7,
+        115.1
+      ],
+      "marker": "arr",
+      "src_id": "ent_1",
+      "dst_id": "proc_4"
+    },
+    {
+      "pts": [
+        [
+          164,
+          131.0
+        ],
+        [
+          186,
+          131.0
+        ],
+        [
+          186,
+          251.0
+        ],
+        [
+          220,
+          251.0
+        ]
+      ],
+      "label": "Wall / SV5T",
+      "label_bbox": [
+        147.3,
+        157.9,
+        216.7,
+        174.1
+      ],
+      "marker": "arr",
+      "src_id": "ent_1",
+      "dst_id": "proc_8"
+    },
+    {
+      "pts": [
+        [
+          164,
+          243.0
+        ],
+        [
+          196,
+          243.0
+        ],
+        [
+          196,
+          184
+        ],
+        [
+          496,
+          184
+        ],
+        [
+          496.0,
+          146
+        ]
+      ],
+      "label": "Read Public",
+      "label_bbox": [
+        295.3,
+        175.9,
+        364.7,
+        192.1
+      ],
+      "marker": "arr",
+      "src_id": "ent_2",
+      "dst_id": "proc_5"
+    },
+    {
+      "pts": [
+        [
+          164,
+          267.0
+        ],
+        [
+          206,
+          267.0
+        ],
+        [
+          206,
+          200
+        ],
+        [
+          688,
+          200
+        ],
+        [
+          682.0,
+          146
+        ]
+      ],
+      "label": "Verify Card/GCN",
+      "label_bbox": [
+        494.5,
+        191.9,
+        585.5,
+        208.1
+      ],
+      "marker": "arr",
+      "src_id": "ent_2",
+      "dst_id": "proc_6"
+    },
+    {
+      "pts": [
+        [
+          164,
+          377.0
+        ],
+        [
+          192,
+          377.0
+        ],
+        [
+          192,
+          326
+        ],
+        [
+          688,
+          326
+        ],
+        [
+          688.0,
+          294
+        ]
+      ],
+      "label": "Loan / Room",
+      "label_bbox": [
+        425.3,
+        317.9,
+        494.7,
+        334.1
+      ],
+      "marker": "arr",
+      "src_id": "ent_3",
+      "dst_id": "proc_10"
+    },
+    {
+      "pts": [
+        [
+          164,
+          399.0
+        ],
+        [
+          182,
+          399.0
+        ],
+        [
+          182,
+          344
+        ],
+        [
+          880,
+          344
+        ],
+        [
+          880.0,
+          294
+        ]
+      ],
+      "label": "Unit Reports",
+      "label_bbox": [
+        567.6,
+        335.9,
+        642.4,
+        352.1
+      ],
+      "marker": "arr",
+      "src_id": "ent_3",
+      "dst_id": "proc_11"
+    },
+    {
+      "pts": [
+        [
+          996,
+          128.0
+        ],
+        [
+          976,
+          128.0
+        ],
+        [
+          976,
+          56
+        ],
+        [
+          496,
+          56
+        ],
+        [
+          496.0,
+          80
+        ]
+      ],
+      "label": "Approve / Delegate",
+      "label_bbox": [
+        676.4,
+        52.0,
+        783.6,
+        68.2
+      ],
+      "marker": "arr",
+      "src_id": "ent_12",
+      "dst_id": "proc_5"
+    },
+    {
+      "pts": [
+        [
+          996,
+          152.0
+        ],
+        [
+          968,
+          152.0
+        ],
+        [
+          968,
+          174
+        ],
+        [
+          710,
+          174
+        ],
+        [
+          710.0,
+          146
+        ]
+      ],
+      "label": "Sign Decision",
+      "label_bbox": [
+        797.9,
+        165.9,
+        878.1,
+        182.1
+      ],
+      "marker": "arr",
+      "src_id": "ent_12",
+      "dst_id": "proc_6"
+    },
+    {
+      "pts": [
+        [
+          996,
+          294.0
+        ],
+        [
+          978,
+          294.0
+        ],
+        [
+          978,
+          188
+        ],
+        [
+          880,
+          188
+        ],
+        [
+          880.0,
+          146
+        ]
+      ],
+      "label": "Grade / QR",
+      "label_bbox": [
+        894.0,
+        179.9,
+        958.0,
+        196.1
+      ],
+      "marker": "arr",
+      "src_id": "ent_13",
+      "dst_id": "proc_7"
+    },
+    {
+      "pts": [
+        [
+          996,
+          316.0
+        ],
+        [
+          978,
+          316.0
+        ],
+        [
+          978,
+          314
+        ],
+        [
+          904,
+          314
+        ],
+        [
+          904.0,
+          294
+        ]
+      ],
+      "label": "Forms / Register",
+      "label_bbox": [
+        883.8,
+        305.9,
+        980.2,
+        322.1
+      ],
+      "marker": "arr",
+      "src_id": "ent_13",
+      "dst_id": "proc_11"
+    },
+    {
+      "pts": [
+        [
+          288.0,
+          146
+        ],
+        [
+          288.0,
+          162
+        ],
+        [
+          400.0,
+          162
+        ],
+        [
+          400.0,
+          420.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "proc_4",
+      "dst_id": "dbus"
+    },
+    {
+      "pts": [
+        [
+          480.0,
+          146
+        ],
+        [
+          480.0,
+          162
+        ],
+        [
+          592.0,
+          162
+        ],
+        [
+          592.0,
+          420.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "proc_5",
+      "dst_id": "dbus"
+    },
+    {
+      "pts": [
+        [
+          672.0,
+          146
+        ],
+        [
+          672.0,
+          162
+        ],
+        [
+          784.0,
+          162
+        ],
+        [
+          784.0,
+          420.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "proc_6",
+      "dst_id": "dbus"
+    },
+    {
+      "pts": [
+        [
+          864.0,
+          146
+        ],
+        [
+          864.0,
+          162
+        ],
+        [
+          974.0,
+          162
+        ],
+        [
+          974.0,
+          420.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "proc_7",
+      "dst_id": "dbus"
+    },
+    {
+      "pts": [
+        [
+          288.0,
+          294
+        ],
+        [
+          288.0,
+          420.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "proc_8",
+      "dst_id": "dbus"
+    },
+    {
+      "pts": [
+        [
+          480.0,
+          294
+        ],
+        [
+          480.0,
+          420.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "proc_9",
+      "dst_id": "dbus"
+    },
+    {
+      "pts": [
+        [
+          672.0,
+          294
+        ],
+        [
+          672.0,
+          420.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "proc_10",
+      "dst_id": "dbus"
+    },
+    {
+      "pts": [
+        [
+          864.0,
+          294
+        ],
+        [
+          864.0,
+          420.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "proc_11",
+      "dst_id": "dbus"
+    },
+    {
+      "pts": [
+        [
+          194.0,
+          444.0
+        ],
+        [
+          194.0,
+          690
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "line",
+      "src_id": "dbus",
+      "dst_id": "trunk_0"
+    },
+    {
+      "pts": [
+        [
+          194.0,
+          542.0
+        ],
+        [
+          212,
+          542.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "trunk_0",
+      "dst_id": "store_14"
+    },
+    {
+      "pts": [
+        [
+          194.0,
+          616.0
+        ],
+        [
+          212,
+          616.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "trunk_0",
+      "dst_id": "store_17"
+    },
+    {
+      "pts": [
+        [
+          194.0,
+          690.0
+        ],
+        [
+          212,
+          690.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "trunk_0",
+      "dst_id": "store_20"
+    },
+    {
+      "pts": [
+        [
+          470.0,
+          444.0
+        ],
+        [
+          470.0,
+          690
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "line",
+      "src_id": "dbus",
+      "dst_id": "trunk_1"
+    },
+    {
+      "pts": [
+        [
+          470.0,
+          542.0
+        ],
+        [
+          488,
+          542.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "trunk_1",
+      "dst_id": "store_15"
+    },
+    {
+      "pts": [
+        [
+          470.0,
+          616.0
+        ],
+        [
+          488,
+          616.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "trunk_1",
+      "dst_id": "store_18"
+    },
+    {
+      "pts": [
+        [
+          470.0,
+          690.0
+        ],
+        [
+          488,
+          690.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "trunk_1",
+      "dst_id": "store_21"
+    },
+    {
+      "pts": [
+        [
+          746.0,
+          444.0
+        ],
+        [
+          746.0,
+          690
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "line",
+      "src_id": "dbus",
+      "dst_id": "trunk_2"
+    },
+    {
+      "pts": [
+        [
+          746.0,
+          542.0
+        ],
+        [
+          764,
+          542.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "trunk_2",
+      "dst_id": "store_16"
+    },
+    {
+      "pts": [
+        [
+          746.0,
+          616.0
+        ],
+        [
+          764,
+          616.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "trunk_2",
+      "dst_id": "store_19"
+    },
+    {
+      "pts": [
+        [
+          746.0,
+          690.0
+        ],
+        [
+          764,
+          690.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "trunk_2",
+      "dst_id": "store_22"
+    }
+  ]
+}

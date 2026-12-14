@@ -1,0 +1,332 @@
+{
+  "width": 1080,
+  "height": 826,
+  "shapes": [
+    {
+      "id": "s",
+      "kind": "start",
+      "bbox": [
+        212.67,
+        141.0,
+        232.67,
+        161.0
+      ],
+      "label": "start",
+      "text_overflow": false
+    },
+    {
+      "id": "req",
+      "kind": "rect",
+      "bbox": [
+        123.67,
+        225.0,
+        321.67,
+        273.0
+      ],
+      "label": "Open Digital Member\nCard View",
+      "text_overflow": false
+    },
+    {
+      "id": "chk",
+      "kind": "db",
+      "bbox": [
+        758.33,
+        225.0,
+        956.33,
+        273.0
+      ],
+      "label": "Query Active Branch\nand Sum pointAwards",
+      "text_overflow": false
+    },
+    {
+      "id": "d1",
+      "kind": "decision",
+      "bbox": [
+        438.0,
+        315.0,
+        642.0,
+        379.0
+      ],
+      "label": "Active Branch and\n10-Digit MSSV?",
+      "text_overflow": false
+    },
+    {
+      "id": "no",
+      "kind": "rect",
+      "bbox": [
+        123.67,
+        323.0,
+        321.67,
+        371.0
+      ],
+      "label": "Display Branch\nConfirmation Required",
+      "text_overflow": false
+    },
+    {
+      "id": "rk",
+      "kind": "rect",
+      "bbox": [
+        441.0,
+        421.0,
+        639.0,
+        469.0
+      ],
+      "label": "Compute Tier Rank\n(Standard to Diamond >200)",
+      "text_overflow": false
+    },
+    {
+      "id": "sig",
+      "kind": "db",
+      "bbox": [
+        758.33,
+        421.0,
+        956.33,
+        469.0
+      ],
+      "label": "Base64URL Payload +\nHMAC-SHA256 Signature",
+      "text_overflow": false
+    },
+    {
+      "id": "qr",
+      "kind": "rect",
+      "bbox": [
+        123.67,
+        519.0,
+        321.67,
+        567.0
+      ],
+      "label": "Render Card HSV-<MSSV>\nand Cross-Device QR Code",
+      "text_overflow": false
+    },
+    {
+      "id": "ver",
+      "kind": "rect",
+      "bbox": [
+        441.0,
+        617.0,
+        639.0,
+        665.0
+      ],
+      "label": "Verify /the-hoi-vien/[token]\nin Constant Time",
+      "text_overflow": false
+    },
+    {
+      "id": "end",
+      "kind": "end",
+      "bbox": [
+        210.67,
+        727.0,
+        234.67,
+        751.0
+      ],
+      "label": "end",
+      "text_overflow": false
+    }
+  ],
+  "edges": [
+    {
+      "pts": [
+        [
+          222.67,
+          161.0
+        ],
+        [
+          222.67,
+          225.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "s",
+      "dst_id": "req"
+    },
+    {
+      "pts": [
+        [
+          321.67,
+          249.0
+        ],
+        [
+          758.33,
+          249.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "req",
+      "dst_id": "chk"
+    },
+    {
+      "pts": [
+        [
+          857.33,
+          273.0
+        ],
+        [
+          857.33,
+          347.0
+        ],
+        [
+          642.0,
+          347.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "chk",
+      "dst_id": "d1"
+    },
+    {
+      "pts": [
+        [
+          438.0,
+          347.0
+        ],
+        [
+          321.67,
+          347.0
+        ]
+      ],
+      "label": "[No]",
+      "label_bbox": [
+        364.03,
+        338.9,
+        395.63,
+        355.1
+      ],
+      "marker": "arr",
+      "src_id": "d1",
+      "dst_id": "no"
+    },
+    {
+      "pts": [
+        [
+          123.67,
+          347.0
+        ],
+        [
+          48.0,
+          347.0
+        ],
+        [
+          48.0,
+          739.0
+        ],
+        [
+          210.67,
+          739.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "no",
+      "dst_id": "end"
+    },
+    {
+      "pts": [
+        [
+          540.0,
+          379.0
+        ],
+        [
+          540.0,
+          421.0
+        ]
+      ],
+      "label": "[Yes]",
+      "label_bbox": [
+        521.5,
+        391.9,
+        558.5,
+        408.1
+      ],
+      "marker": "arr",
+      "src_id": "d1",
+      "dst_id": "rk"
+    },
+    {
+      "pts": [
+        [
+          639.0,
+          445.0
+        ],
+        [
+          758.33,
+          445.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "rk",
+      "dst_id": "sig"
+    },
+    {
+      "pts": [
+        [
+          857.33,
+          469.0
+        ],
+        [
+          857.33,
+          543.0
+        ],
+        [
+          321.67,
+          543.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "sig",
+      "dst_id": "qr"
+    },
+    {
+      "pts": [
+        [
+          222.67,
+          567.0
+        ],
+        [
+          222.67,
+          641.0
+        ],
+        [
+          441.0,
+          641.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "qr",
+      "dst_id": "ver"
+    },
+    {
+      "pts": [
+        [
+          540.0,
+          665.0
+        ],
+        [
+          540.0,
+          739.0
+        ],
+        [
+          234.67,
+          739.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "ver",
+      "dst_id": "end"
+    }
+  ]
+}

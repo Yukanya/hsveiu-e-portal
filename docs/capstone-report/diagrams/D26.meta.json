@@ -1,0 +1,240 @@
+{
+  "width": 1080,
+  "height": 826,
+  "shapes": [
+    {
+      "id": "s",
+      "kind": "start",
+      "bbox": [
+        212.67,
+        141.0,
+        232.67,
+        161.0
+      ],
+      "label": "start",
+      "text_overflow": false
+    },
+    {
+      "id": "pub",
+      "kind": "rect",
+      "bbox": [
+        123.67,
+        225.0,
+        321.67,
+        273.0
+      ],
+      "label": "Publish Shared Post or Comment\non Member Wall",
+      "text_overflow": false
+    },
+    {
+      "id": "rep",
+      "kind": "rect",
+      "bbox": [
+        123.67,
+        323.0,
+        321.67,
+        371.0
+      ],
+      "label": "Logged-In Peer Submits\nViolation Report and Reason",
+      "text_overflow": false
+    },
+    {
+      "id": "snp",
+      "kind": "rect",
+      "bbox": [
+        441.0,
+        323.0,
+        639.0,
+        371.0
+      ],
+      "label": "Capture Content Snapshot\nand Unlock Moderation Panel",
+      "text_overflow": false
+    },
+    {
+      "id": "rev",
+      "kind": "rect",
+      "bbox": [
+        758.33,
+        421.0,
+        956.33,
+        469.0
+      ],
+      "label": "Review Snapshot in\nModeration Queue",
+      "text_overflow": false
+    },
+    {
+      "id": "d1",
+      "kind": "decision",
+      "bbox": [
+        755.33,
+        511.0,
+        959.33,
+        575.0
+      ],
+      "label": "Hide, Restore,\nor Keep?",
+      "text_overflow": false
+    },
+    {
+      "id": "act",
+      "kind": "rect",
+      "bbox": [
+        441.0,
+        617.0,
+        639.0,
+        665.0
+      ],
+      "label": "Update Officer Hidden Flag\nand Notify Author / Reporter",
+      "text_overflow": false
+    },
+    {
+      "id": "end",
+      "kind": "end",
+      "bbox": [
+        210.67,
+        727.0,
+        234.67,
+        751.0
+      ],
+      "label": "end",
+      "text_overflow": false
+    }
+  ],
+  "edges": [
+    {
+      "pts": [
+        [
+          222.67,
+          161.0
+        ],
+        [
+          222.67,
+          225.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "s",
+      "dst_id": "pub"
+    },
+    {
+      "pts": [
+        [
+          222.67,
+          273.0
+        ],
+        [
+          222.67,
+          323.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "pub",
+      "dst_id": "rep"
+    },
+    {
+      "pts": [
+        [
+          321.67,
+          347.0
+        ],
+        [
+          441.0,
+          347.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "rep",
+      "dst_id": "snp"
+    },
+    {
+      "pts": [
+        [
+          540.0,
+          371.0
+        ],
+        [
+          540.0,
+          445.0
+        ],
+        [
+          758.33,
+          445.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "snp",
+      "dst_id": "rev"
+    },
+    {
+      "pts": [
+        [
+          857.33,
+          469.0
+        ],
+        [
+          857.33,
+          511.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "rev",
+      "dst_id": "d1"
+    },
+    {
+      "pts": [
+        [
+          857.33,
+          575.0
+        ],
+        [
+          857.33,
+          641.0
+        ],
+        [
+          639.0,
+          641.0
+        ]
+      ],
+      "label": "[Log Decision]",
+      "label_bbox": [
+        705.37,
+        632.9,
+        790.97,
+        649.1
+      ],
+      "marker": "arr",
+      "src_id": "d1",
+      "dst_id": "act"
+    },
+    {
+      "pts": [
+        [
+          540.0,
+          665.0
+        ],
+        [
+          540.0,
+          739.0
+        ],
+        [
+          234.67,
+          739.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "act",
+      "dst_id": "end"
+    }
+  ]
+}

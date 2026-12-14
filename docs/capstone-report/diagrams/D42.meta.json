@@ -1,0 +1,274 @@
+{
+  "width": 1080,
+  "height": 728,
+  "shapes": [
+    {
+      "id": "s",
+      "kind": "start",
+      "bbox": [
+        212.67,
+        141.0,
+        232.67,
+        161.0
+      ],
+      "label": "start",
+      "text_overflow": false
+    },
+    {
+      "id": "pub",
+      "kind": "rect",
+      "bbox": [
+        123.67,
+        222.1,
+        321.67,
+        275.9
+      ],
+      "label": "Build Report Request\n(6 Field Types, Target Units, Due)",
+      "text_overflow": false
+    },
+    {
+      "id": "sub",
+      "kind": "rect",
+      "bbox": [
+        441.0,
+        225.0,
+        639.0,
+        273.0
+      ],
+      "label": "Fill Form, Attach Files\nand Submit Report Version",
+      "text_overflow": false
+    },
+    {
+      "id": "db",
+      "kind": "db",
+      "bbox": [
+        758.33,
+        323.0,
+        956.33,
+        371.0
+      ],
+      "label": "Store Version Snapshot and\nCompute Late Flag vs. Due",
+      "text_overflow": false
+    },
+    {
+      "id": "d1",
+      "kind": "decision",
+      "bbox": [
+        120.67,
+        413.0,
+        324.67,
+        477.0
+      ],
+      "label": "TCXDH Approves\nor Returns?",
+      "text_overflow": false
+    },
+    {
+      "id": "ret",
+      "kind": "rect",
+      "bbox": [
+        441.0,
+        421.0,
+        639.0,
+        469.0
+      ],
+      "label": "Edit and Resubmit New\nReport Version",
+      "text_overflow": false
+    },
+    {
+      "id": "ap",
+      "kind": "db",
+      "bbox": [
+        758.33,
+        519.0,
+        956.33,
+        567.0
+      ],
+      "label": "Mark Report Approved and\nRetain All Versions",
+      "text_overflow": false
+    },
+    {
+      "id": "end",
+      "kind": "end",
+      "bbox": [
+        210.67,
+        629.0,
+        234.67,
+        653.0
+      ],
+      "label": "end",
+      "text_overflow": false
+    }
+  ],
+  "edges": [
+    {
+      "pts": [
+        [
+          222.67,
+          161.0
+        ],
+        [
+          222.67,
+          222.1
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "s",
+      "dst_id": "pub"
+    },
+    {
+      "pts": [
+        [
+          321.67,
+          249.0
+        ],
+        [
+          441.0,
+          249.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "pub",
+      "dst_id": "sub"
+    },
+    {
+      "pts": [
+        [
+          540.0,
+          273.0
+        ],
+        [
+          540.0,
+          347.0
+        ],
+        [
+          758.33,
+          347.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "sub",
+      "dst_id": "db"
+    },
+    {
+      "pts": [
+        [
+          758.33,
+          347.0
+        ],
+        [
+          222.67,
+          347.0
+        ],
+        [
+          222.67,
+          413.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "db",
+      "dst_id": "d1"
+    },
+    {
+      "pts": [
+        [
+          324.67,
+          445.0
+        ],
+        [
+          441.0,
+          445.0
+        ]
+      ],
+      "label": "[Return]",
+      "label_bbox": [
+        356.23,
+        436.9,
+        409.43,
+        453.1
+      ],
+      "marker": "arr",
+      "src_id": "d1",
+      "dst_id": "ret"
+    },
+    {
+      "pts": [
+        [
+          639.0,
+          445.0
+        ],
+        [
+          718.67,
+          445.0
+        ],
+        [
+          718.67,
+          347.0
+        ],
+        [
+          758.33,
+          347.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "ret",
+      "dst_id": "db"
+    },
+    {
+      "pts": [
+        [
+          222.67,
+          477.0
+        ],
+        [
+          222.67,
+          543.0
+        ],
+        [
+          758.33,
+          543.0
+        ]
+      ],
+      "label": "[Approve]",
+      "label_bbox": [
+        461.2,
+        534.9,
+        519.8,
+        551.1
+      ],
+      "marker": "arr",
+      "src_id": "d1",
+      "dst_id": "ap"
+    },
+    {
+      "pts": [
+        [
+          857.33,
+          567.0
+        ],
+        [
+          857.33,
+          641.0
+        ],
+        [
+          234.67,
+          641.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "ap",
+      "dst_id": "end"
+    }
+  ]
+}

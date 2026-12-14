@@ -1,0 +1,303 @@
+{
+  "width": 1080,
+  "height": 924,
+  "shapes": [
+    {
+      "id": "s",
+      "kind": "start",
+      "bbox": [
+        212.67,
+        141.0,
+        232.67,
+        161.0
+      ],
+      "label": "start",
+      "text_overflow": false
+    },
+    {
+      "id": "cl",
+      "kind": "rect",
+      "bbox": [
+        123.67,
+        225.0,
+        321.67,
+        273.0
+      ],
+      "label": "Select Unit, Role Title and\nSubmit Position Claim",
+      "text_overflow": false
+    },
+    {
+      "id": "db1",
+      "kind": "db",
+      "bbox": [
+        758.33,
+        225.0,
+        956.33,
+        273.0
+      ],
+      "label": "Insert Position Record\n(status = pending)",
+      "text_overflow": false
+    },
+    {
+      "id": "q",
+      "kind": "rect",
+      "bbox": [
+        441.0,
+        323.0,
+        639.0,
+        371.0
+      ],
+      "label": "Inspect Pending Claim\nin Positions Queue",
+      "text_overflow": false
+    },
+    {
+      "id": "d1",
+      "kind": "decision",
+      "bbox": [
+        438.0,
+        413.0,
+        642.0,
+        477.0
+      ],
+      "label": "Approve Claim?",
+      "text_overflow": false
+    },
+    {
+      "id": "ap",
+      "kind": "db",
+      "bbox": [
+        758.33,
+        519.0,
+        956.33,
+        567.0
+      ],
+      "label": "Set Approved (No RBAC\nChange; Private by Default)",
+      "text_overflow": false
+    },
+    {
+      "id": "rj",
+      "kind": "db",
+      "bbox": [
+        758.33,
+        617.0,
+        956.33,
+        665.0
+      ],
+      "label": "Set Rejected with\nMandatory Feedback",
+      "text_overflow": false
+    },
+    {
+      "id": "nt",
+      "kind": "rect",
+      "bbox": [
+        123.67,
+        715.0,
+        321.67,
+        763.0
+      ],
+      "label": "Receive Outcome Notice and\nToggle Display Visibility",
+      "text_overflow": false
+    },
+    {
+      "id": "end",
+      "kind": "end",
+      "bbox": [
+        210.67,
+        825.0,
+        234.67,
+        849.0
+      ],
+      "label": "end",
+      "text_overflow": false
+    }
+  ],
+  "edges": [
+    {
+      "pts": [
+        [
+          222.67,
+          161.0
+        ],
+        [
+          222.67,
+          225.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "s",
+      "dst_id": "cl"
+    },
+    {
+      "pts": [
+        [
+          321.67,
+          249.0
+        ],
+        [
+          758.33,
+          249.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "cl",
+      "dst_id": "db1"
+    },
+    {
+      "pts": [
+        [
+          857.33,
+          273.0
+        ],
+        [
+          857.33,
+          347.0
+        ],
+        [
+          639.0,
+          347.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "db1",
+      "dst_id": "q"
+    },
+    {
+      "pts": [
+        [
+          540.0,
+          371.0
+        ],
+        [
+          540.0,
+          413.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "q",
+      "dst_id": "d1"
+    },
+    {
+      "pts": [
+        [
+          540.0,
+          477.0
+        ],
+        [
+          540.0,
+          543.0
+        ],
+        [
+          758.33,
+          543.0
+        ]
+      ],
+      "label": "[Approve]",
+      "label_bbox": [
+        619.87,
+        534.9,
+        678.47,
+        551.1
+      ],
+      "marker": "arr",
+      "src_id": "d1",
+      "dst_id": "ap"
+    },
+    {
+      "pts": [
+        [
+          642.0,
+          445.0
+        ],
+        [
+          1032.0,
+          445.0
+        ],
+        [
+          1032.0,
+          641.0
+        ],
+        [
+          956.33,
+          641.0
+        ]
+      ],
+      "label": "[Reject]",
+      "label_bbox": [
+        1005.4,
+        534.9,
+        1058.6,
+        551.1
+      ],
+      "marker": "arr",
+      "src_id": "d1",
+      "dst_id": "rj"
+    },
+    {
+      "pts": [
+        [
+          758.33,
+          543.0
+        ],
+        [
+          222.67,
+          543.0
+        ],
+        [
+          222.67,
+          715.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "ap",
+      "dst_id": "nt"
+    },
+    {
+      "pts": [
+        [
+          857.33,
+          665.0
+        ],
+        [
+          857.33,
+          739.0
+        ],
+        [
+          321.67,
+          739.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "rj",
+      "dst_id": "nt"
+    },
+    {
+      "pts": [
+        [
+          222.67,
+          763.0
+        ],
+        [
+          222.67,
+          825.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "nt",
+      "dst_id": "end"
+    }
+  ]
+}

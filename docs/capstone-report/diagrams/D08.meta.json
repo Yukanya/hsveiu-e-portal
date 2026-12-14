@@ -1,0 +1,346 @@
+{
+  "width": 1020,
+  "height": 580,
+  "shapes": [
+    {
+      "id": "ent_1",
+      "kind": "dfd_entity",
+      "bbox": [
+        24,
+        118,
+        184,
+        180
+      ],
+      "label": "Requester Unit or\nSpecialized Dept",
+      "text_overflow": false
+    },
+    {
+      "id": "ent_2",
+      "kind": "dfd_entity",
+      "bbox": [
+        836,
+        118,
+        996,
+        180
+      ],
+      "label": "HSV Office\n(vphsv)",
+      "text_overflow": false
+    },
+    {
+      "id": "ent_3",
+      "kind": "dfd_entity",
+      "bbox": [
+        836,
+        304,
+        996,
+        366
+      ],
+      "label": "Standing Leadership\n(VC / President)",
+      "text_overflow": false
+    },
+    {
+      "id": "proc_4",
+      "kind": "dfd_process",
+      "bbox": [
+        256,
+        84,
+        462,
+        156
+      ],
+      "label": "7.1 Peak Daily Stock\nCheck and Asset Loan",
+      "text_overflow": false
+    },
+    {
+      "id": "proc_5",
+      "kind": "dfd_process",
+      "bbox": [
+        256,
+        240,
+        462,
+        312
+      ],
+      "label": "7.2 Room Schedule\nOverlap Validation",
+      "text_overflow": false
+    },
+    {
+      "id": "proc_6",
+      "kind": "dfd_process",
+      "bbox": [
+        548,
+        110,
+        754,
+        182
+      ],
+      "label": "7.3 Handover, Return and\nPhysical Stock Guard",
+      "text_overflow": false
+    },
+    {
+      "id": "proc_7",
+      "kind": "dfd_process",
+      "bbox": [
+        548,
+        286,
+        754,
+        358
+      ],
+      "label": "7.4 Standing Consultation\nand Chair Escalation",
+      "text_overflow": false
+    },
+    {
+      "id": "store_8",
+      "kind": "dfd_store",
+      "bbox": [
+        238,
+        444,
+        478,
+        488
+      ],
+      "label": "D8 Assets, Loans and Rooms",
+      "text_overflow": false
+    },
+    {
+      "id": "store_9",
+      "kind": "dfd_store",
+      "bbox": [
+        538,
+        444,
+        782,
+        488
+      ],
+      "label": "D9 Ticket Thread and History",
+      "text_overflow": false
+    }
+  ],
+  "edges": [
+    {
+      "pts": [
+        [
+          184,
+          139.0
+        ],
+        [
+          256,
+          120.0
+        ]
+      ],
+      "label": "Loan Qty + Dates",
+      "label_bbox": [
+        171.8,
+        121.4,
+        268.2,
+        137.6
+      ],
+      "marker": "arr",
+      "src_id": "ent_1",
+      "dst_id": "proc_4"
+    },
+    {
+      "pts": [
+        [
+          184,
+          163.0
+        ],
+        [
+          212,
+          163.0
+        ],
+        [
+          212,
+          276.0
+        ],
+        [
+          256,
+          276.0
+        ]
+      ],
+      "label": "Room + Time Range",
+      "label_bbox": [
+        157.1,
+        215.9,
+        258.9,
+        232.1
+      ],
+      "marker": "arr",
+      "src_id": "ent_1",
+      "dst_id": "proc_5"
+    },
+    {
+      "pts": [
+        [
+          104.0,
+          180
+        ],
+        [
+          104.0,
+          354
+        ],
+        [
+          504,
+          354
+        ],
+        [
+          504,
+          336.0
+        ],
+        [
+          548,
+          336.0
+        ]
+      ],
+      "label": "Consultation Brief",
+      "label_bbox": [
+        276.4,
+        345.9,
+        383.6,
+        362.1
+      ],
+      "marker": "arr",
+      "src_id": "ent_1",
+      "dst_id": "proc_7"
+    },
+    {
+      "pts": [
+        [
+          462,
+          120.0
+        ],
+        [
+          548,
+          138.0
+        ]
+      ],
+      "label": "Approved Loan",
+      "label_bbox": [
+        464.9,
+        120.9,
+        545.1,
+        137.1
+      ],
+      "marker": "arr",
+      "src_id": "proc_4",
+      "dst_id": "proc_6"
+    },
+    {
+      "pts": [
+        [
+          836,
+          149.0
+        ],
+        [
+          754,
+          146.0
+        ]
+      ],
+      "label": "Approve / Handover",
+      "label_bbox": [
+        741.4,
+        139.4,
+        848.6,
+        155.6
+      ],
+      "marker": "arr",
+      "src_id": "ent_2",
+      "dst_id": "proc_6"
+    },
+    {
+      "pts": [
+        [
+          916.0,
+          180
+        ],
+        [
+          916.0,
+          212
+        ],
+        [
+          496,
+          212
+        ],
+        [
+          496,
+          266.0
+        ],
+        [
+          462,
+          266.0
+        ]
+      ],
+      "label": "Approve Room",
+      "label_bbox": [
+        622.6,
+        203.9,
+        697.4,
+        220.1
+      ],
+      "marker": "arr",
+      "src_id": "ent_2",
+      "dst_id": "proc_5"
+    },
+    {
+      "pts": [
+        [
+          836,
+          335.0
+        ],
+        [
+          754,
+          322.0
+        ]
+      ],
+      "label": "Opinion / Escalate",
+      "label_bbox": [
+        741.4,
+        320.4,
+        848.6,
+        336.6
+      ],
+      "marker": "arr",
+      "src_id": "ent_3",
+      "dst_id": "proc_7"
+    },
+    {
+      "pts": [
+        [
+          359.0,
+          312
+        ],
+        [
+          358.0,
+          444
+        ]
+      ],
+      "label": "Lock and Persist",
+      "label_bbox": [
+        310.3,
+        369.9,
+        406.7,
+        386.1
+      ],
+      "marker": "arr",
+      "src_id": "proc_5",
+      "dst_id": "store_8"
+    },
+    {
+      "pts": [
+        [
+          651.0,
+          358
+        ],
+        [
+          660.0,
+          444
+        ]
+      ],
+      "label": "Append History",
+      "label_bbox": [
+        612.7,
+        392.9,
+        698.3,
+        409.1
+      ],
+      "marker": "arr",
+      "src_id": "proc_7",
+      "dst_id": "store_9"
+    }
+  ]
+}

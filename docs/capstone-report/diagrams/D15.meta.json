@@ -1,0 +1,351 @@
+{
+  "width": 1140,
+  "height": 540,
+  "shapes": [
+    {
+      "id": "actor_1",
+      "kind": "actor",
+      "bbox": [
+        50,
+        218,
+        146,
+        296.17
+      ],
+      "label": "Student Member",
+      "text_overflow": false,
+      "cx": 98,
+      "cy": 250,
+      "fig_bbox": [
+        80.0,
+        218.0,
+        116.0,
+        272.0
+      ]
+    },
+    {
+      "id": "actor_2",
+      "kind": "actor",
+      "bbox": [
+        994,
+        278,
+        1090,
+        362.35
+      ],
+      "label": "Movement Wing\n(pt_tgpt)",
+      "text_overflow": false,
+      "cx": 1042,
+      "cy": 310,
+      "fig_bbox": [
+        1024.0,
+        278.0,
+        1060.0,
+        332.0
+      ]
+    },
+    {
+      "id": "uc_3",
+      "kind": "usecase",
+      "bbox": [
+        274,
+        103,
+        530,
+        157
+      ],
+      "label": "Start Timed Contest\n(Single Active Tab)",
+      "text_overflow": false,
+      "cx": 402,
+      "cy": 130,
+      "rx": 128,
+      "ry": 27
+    },
+    {
+      "id": "uc_4",
+      "kind": "usecase",
+      "bbox": [
+        618,
+        103,
+        866,
+        157
+      ],
+      "label": "Auto-Save Answers\nand Enforce Max Attempts",
+      "text_overflow": false,
+      "cx": 742,
+      "cy": 130,
+      "rx": 124,
+      "ry": 27
+    },
+    {
+      "id": "uc_5",
+      "kind": "usecase",
+      "bbox": [
+        274,
+        205,
+        530,
+        259
+      ],
+      "label": "Submit Attempt or\nAuto-Submit on Timeout",
+      "text_overflow": false,
+      "cx": 402,
+      "cy": 232,
+      "rx": 128,
+      "ry": 27
+    },
+    {
+      "id": "uc_6",
+      "kind": "usecase",
+      "bbox": [
+        618,
+        205,
+        866,
+        259
+      ],
+      "label": "Auto-Grade Objective\nQuestions (Server API)",
+      "text_overflow": false,
+      "cx": 742,
+      "cy": 232,
+      "rx": 124,
+      "ry": 27
+    },
+    {
+      "id": "uc_7",
+      "kind": "usecase",
+      "bbox": [
+        274,
+        311,
+        530,
+        365
+      ],
+      "label": "View Score, Best Mark\nand Save Pass to SV5T",
+      "text_overflow": false,
+      "cx": 402,
+      "cy": 338,
+      "rx": 128,
+      "ry": 27
+    },
+    {
+      "id": "uc_8",
+      "kind": "usecase",
+      "bbox": [
+        618,
+        311,
+        866,
+        365
+      ],
+      "label": "Manually Grade Essay\nItems (0-100 Scale)",
+      "text_overflow": false,
+      "cx": 742,
+      "cy": 338,
+      "rx": 124,
+      "ry": 27
+    },
+    {
+      "id": "uc_9",
+      "kind": "usecase",
+      "bbox": [
+        618,
+        413,
+        866,
+        467
+      ],
+      "label": "Build 4-Type Contest\nand Validate Questions",
+      "text_overflow": false,
+      "cx": 742,
+      "cy": 440,
+      "rx": 124,
+      "ry": 27
+    }
+  ],
+  "edges": [
+    {
+      "pts": [
+        [
+          116.0,
+          250.0
+        ],
+        [
+          244,
+          250.0
+        ],
+        [
+          244,
+          130
+        ],
+        [
+          274,
+          130
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "none",
+      "src_id": "actor_1",
+      "dst_id": "uc_3"
+    },
+    {
+      "pts": [
+        [
+          116.0,
+          250.0
+        ],
+        [
+          244,
+          250.0
+        ],
+        [
+          244,
+          232
+        ],
+        [
+          274,
+          232
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "none",
+      "src_id": "actor_1",
+      "dst_id": "uc_5"
+    },
+    {
+      "pts": [
+        [
+          116.0,
+          250.0
+        ],
+        [
+          244,
+          250.0
+        ],
+        [
+          244,
+          338
+        ],
+        [
+          274,
+          338
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "none",
+      "src_id": "actor_1",
+      "dst_id": "uc_7"
+    },
+    {
+      "pts": [
+        [
+          1024.0,
+          310.0
+        ],
+        [
+          898,
+          310.0
+        ],
+        [
+          898,
+          440
+        ],
+        [
+          866,
+          440
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "none",
+      "src_id": "actor_2",
+      "dst_id": "uc_9"
+    },
+    {
+      "pts": [
+        [
+          1024.0,
+          310.0
+        ],
+        [
+          898,
+          310.0
+        ],
+        [
+          898,
+          338
+        ],
+        [
+          866,
+          338
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "none",
+      "src_id": "actor_2",
+      "dst_id": "uc_8"
+    },
+    {
+      "pts": [
+        [
+          530.0,
+          130.0
+        ],
+        [
+          618.0,
+          130.0
+        ]
+      ],
+      "label": "<<include>>",
+      "label_bbox": [
+        539.3,
+        121.9,
+        608.7,
+        138.1
+      ],
+      "marker": "vee",
+      "src_id": "uc_3",
+      "dst_id": "uc_4"
+    },
+    {
+      "pts": [
+        [
+          530.0,
+          232.0
+        ],
+        [
+          618.0,
+          232.0
+        ]
+      ],
+      "label": "<<include>>",
+      "label_bbox": [
+        539.3,
+        223.9,
+        608.7,
+        240.1
+      ],
+      "marker": "vee",
+      "src_id": "uc_5",
+      "dst_id": "uc_6"
+    },
+    {
+      "pts": [
+        [
+          742.0,
+          311.0
+        ],
+        [
+          742.0,
+          259.0
+        ]
+      ],
+      "label": "<<extend>>",
+      "label_bbox": [
+        710.0,
+        276.9,
+        774.0,
+        293.1
+      ],
+      "marker": "vee",
+      "src_id": "uc_8",
+      "dst_id": "uc_6"
+    }
+  ]
+}

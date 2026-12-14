@@ -1,0 +1,431 @@
+{
+  "width": 1080,
+  "height": 1042,
+  "shapes": [
+    {
+      "id": "s",
+      "kind": "start",
+      "bbox": [
+        212.67,
+        148.36,
+        232.67,
+        168.36
+      ],
+      "label": "start",
+      "text_overflow": false
+    },
+    {
+      "id": "f",
+      "kind": "rect",
+      "bbox": [
+        123.67,
+        247.07,
+        321.67,
+        295.07
+      ],
+      "label": "Fill @eiu.edu.vn, Name,\n10-Digit MSSV, Cohort, Faculty",
+      "text_overflow": false
+    },
+    {
+      "id": "v",
+      "kind": "decision",
+      "bbox": [
+        438.0,
+        239.07,
+        642.0,
+        303.07
+      ],
+      "label": "Valid Format and\nPwd >= 8 chars?",
+      "text_overflow": false
+    },
+    {
+      "id": "e1",
+      "kind": "rect",
+      "bbox": [
+        123.67,
+        359.78,
+        321.67,
+        407.78
+      ],
+      "label": "Display Validation\nField Error",
+      "text_overflow": false
+    },
+    {
+      "id": "dup",
+      "kind": "db",
+      "bbox": [
+        758.33,
+        359.78,
+        956.33,
+        407.78
+      ],
+      "label": "Check Unique Email\nand MSSV in members",
+      "text_overflow": false
+    },
+    {
+      "id": "d2",
+      "kind": "decision",
+      "bbox": [
+        438.0,
+        464.49,
+        642.0,
+        528.49
+      ],
+      "label": "Email or MSSV\nAlready Exists?",
+      "text_overflow": false
+    },
+    {
+      "id": "br",
+      "kind": "decision",
+      "bbox": [
+        438.0,
+        568.85,
+        642.0,
+        649.56
+      ],
+      "label": "Branch 01 Active\nfor Cohort and Faculty?",
+      "text_overflow": false
+    },
+    {
+      "id": "e2",
+      "kind": "rect",
+      "bbox": [
+        123.67,
+        585.2,
+        321.67,
+        633.2
+      ],
+      "label": "Display Conflict or\nMissing Branch Error",
+      "text_overflow": false
+    },
+    {
+      "id": "ins",
+      "kind": "db",
+      "bbox": [
+        758.33,
+        697.91,
+        956.33,
+        745.91
+      ],
+      "label": "Insert Member, Profile and\nWaiting Admission Request",
+      "text_overflow": false
+    },
+    {
+      "id": "ok",
+      "kind": "rect",
+      "bbox": [
+        123.67,
+        810.62,
+        321.67,
+        858.62
+      ],
+      "label": "Notify Success and\nRedirect to /dang-nhap",
+      "text_overflow": false
+    },
+    {
+      "id": "end",
+      "kind": "end",
+      "bbox": [
+        210.67,
+        935.34,
+        234.67,
+        959.34
+      ],
+      "label": "end",
+      "text_overflow": false
+    }
+  ],
+  "edges": [
+    {
+      "pts": [
+        [
+          222.67,
+          168.36
+        ],
+        [
+          222.67,
+          247.07
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "s",
+      "dst_id": "f"
+    },
+    {
+      "pts": [
+        [
+          321.67,
+          271.07
+        ],
+        [
+          438.0,
+          271.07
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "f",
+      "dst_id": "v"
+    },
+    {
+      "pts": [
+        [
+          540.0,
+          303.07
+        ],
+        [
+          540.0,
+          383.78
+        ],
+        [
+          321.67,
+          383.78
+        ]
+      ],
+      "label": "[Invalid]",
+      "label_bbox": [
+        401.53,
+        375.68,
+        460.13,
+        391.88
+      ],
+      "marker": "arr",
+      "src_id": "v",
+      "dst_id": "e1"
+    },
+    {
+      "pts": [
+        [
+          123.67,
+          383.78
+        ],
+        [
+          48.0,
+          383.78
+        ],
+        [
+          48.0,
+          947.34
+        ],
+        [
+          210.67,
+          947.34
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "e1",
+      "dst_id": "end"
+    },
+    {
+      "pts": [
+        [
+          540.0,
+          303.07
+        ],
+        [
+          540.0,
+          383.78
+        ],
+        [
+          758.33,
+          383.78
+        ]
+      ],
+      "label": "[Valid]",
+      "label_bbox": [
+        625.27,
+        375.68,
+        673.07,
+        391.88
+      ],
+      "marker": "arr",
+      "src_id": "v",
+      "dst_id": "dup"
+    },
+    {
+      "pts": [
+        [
+          857.33,
+          407.78
+        ],
+        [
+          857.33,
+          496.49
+        ],
+        [
+          642.0,
+          496.49
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "dup",
+      "dst_id": "d2"
+    },
+    {
+      "pts": [
+        [
+          438.0,
+          496.49
+        ],
+        [
+          222.67,
+          496.49
+        ],
+        [
+          222.67,
+          585.2
+        ]
+      ],
+      "label": "[Duplicate]",
+      "label_bbox": [
+        295.63,
+        488.39,
+        365.03,
+        504.59
+      ],
+      "marker": "arr",
+      "src_id": "d2",
+      "dst_id": "e2"
+    },
+    {
+      "pts": [
+        [
+          540.0,
+          528.49
+        ],
+        [
+          540.0,
+          568.85
+        ]
+      ],
+      "label": "[Unique]",
+      "label_bbox": [
+        513.4,
+        540.57,
+        566.6,
+        556.77
+      ],
+      "marker": "arr",
+      "src_id": "d2",
+      "dst_id": "br"
+    },
+    {
+      "pts": [
+        [
+          438.0,
+          609.2
+        ],
+        [
+          321.67,
+          609.2
+        ]
+      ],
+      "label": "[Inactive]",
+      "label_bbox": [
+        347.83,
+        601.1,
+        411.83,
+        617.3
+      ],
+      "marker": "arr",
+      "src_id": "br",
+      "dst_id": "e2"
+    },
+    {
+      "pts": [
+        [
+          123.67,
+          609.2
+        ],
+        [
+          38.0,
+          609.2
+        ],
+        [
+          38.0,
+          947.34
+        ],
+        [
+          210.67,
+          947.34
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "e2",
+      "dst_id": "end"
+    },
+    {
+      "pts": [
+        [
+          540.0,
+          649.56
+        ],
+        [
+          540.0,
+          721.91
+        ],
+        [
+          758.33,
+          721.91
+        ]
+      ],
+      "label": "[Active]",
+      "label_bbox": [
+        622.57,
+        713.81,
+        675.77,
+        730.01
+      ],
+      "marker": "arr",
+      "src_id": "br",
+      "dst_id": "ins"
+    },
+    {
+      "pts": [
+        [
+          857.33,
+          745.91
+        ],
+        [
+          857.33,
+          834.62
+        ],
+        [
+          321.67,
+          834.62
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "ins",
+      "dst_id": "ok"
+    },
+    {
+      "pts": [
+        [
+          222.67,
+          858.62
+        ],
+        [
+          222.67,
+          935.34
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "ok",
+      "dst_id": "end"
+    }
+  ]
+}

@@ -1,0 +1,404 @@
+{
+  "width": 1040,
+  "height": 660,
+  "shapes": [
+    {
+      "id": "rect_1",
+      "kind": "rect",
+      "bbox": [
+        392,
+        82,
+        682,
+        130
+      ],
+      "label": "President (ct)\nFull Four-Area Approval, Delegation,\nand Signed Decision Recording",
+      "text_overflow": false
+    },
+    {
+      "id": "rect_2",
+      "kind": "rect",
+      "bbox": [
+        76,
+        144,
+        362,
+        186
+      ],
+      "label": "Standing Vice-Chair (pcttt)\nDelegated Approval and Doc Archive",
+      "text_overflow": false
+    },
+    {
+      "id": "rect_3",
+      "kind": "rect",
+      "bbox": [
+        704,
+        144,
+        990,
+        186
+      ],
+      "label": "Vice-Chair / Inspection Head (pct_tbkt)\nDelegated Approval and Petitions",
+      "text_overflow": false
+    },
+    {
+      "id": "rect_4",
+      "kind": "rect",
+      "bbox": [
+        72,
+        260,
+        284,
+        368
+      ],
+      "label": "HSV Office (vphsv)\nRoom 206.B06\nDocument Registry (In/Out),\nCertificate SLA Review,\nAsset Inventory and Loans,\nMeeting Room Booking",
+      "text_overflow": false
+    },
+    {
+      "id": "rect_5",
+      "kind": "rect",
+      "bbox": [
+        306,
+        260,
+        522,
+        368
+      ],
+      "label": "Propaganda Wing (tg_tgpt)\nNews 4-Column Kanban,\nWYSIWYG Editorial Studio,\nQuick Member Broadcasts,\nViolation Moderation",
+      "text_overflow": false
+    },
+    {
+      "id": "rect_6",
+      "kind": "rect",
+      "bbox": [
+        544,
+        260,
+        762,
+        368
+      ],
+      "label": "Movement Wing (pt_tgpt)\nEvents and Timed QR,\nHSVPoint, GCN Dossiers,\nOnline Contests and Grading,\nActivity Register (.xlsx)",
+      "text_overflow": false
+    },
+    {
+      "id": "rect_7",
+      "kind": "rect",
+      "bbox": [
+        784,
+        260,
+        998,
+        368
+      ],
+      "label": "Organization Dept (tcxdh)\n25 Branches and 30 Clubs,\nCohort Provisioning,\nPosition Claim Approval,\nDynamic Report Requests",
+      "text_overflow": false
+    },
+    {
+      "id": "rect_8",
+      "kind": "rect",
+      "bbox": [
+        72,
+        448,
+        516,
+        534
+      ],
+      "label": "Level 03A: 25 Faculty Branches (ch_21..26<faculty><nn>)\nBBS (6) | SET (6) | CIT (7) | SNS (6) | Cohorts 21-26\n5-Member Branch EC: Member Admission, Core Nomination,\nInter-Branch Transfer, Direct Notices, Unit Reports",
+      "text_overflow": false
+    },
+    {
+      "id": "rect_9",
+      "kind": "rect",
+      "bbox": [
+        544,
+        448,
+        998,
+        534
+      ],
+      "label": "Level 03B: 30 Clubs, Teams, and Groups (clb_*, doi_*, nhom_*)\nAcademic (6) | Arts (10) | Sports (7) | Community and Volunteer (7)\n5-Member Exec Board: Recruitment Campaigns, Applicant Review,\nMember Requests forwarded to TCXDH, Unit Reports",
+      "text_overflow": false
+    },
+    {
+      "id": "rect_10",
+      "kind": "rect",
+      "bbox": [
+        24,
+        582,
+        1016,
+        642
+      ],
+      "label": "Individual Layer: Student Members (@eiu.edu.vn, Isolated /portal Session) and Public Visitors\nProfile Wall | Digital Card (HSV-<MSSV>) | Branch 01 Auto-Routing | Event Reg and QR | Contests | Private SV5T Notebook",
+      "text_overflow": false
+    }
+  ],
+  "edges": [
+    {
+      "pts": [
+        [
+          392,
+          106.0
+        ],
+        [
+          219.0,
+          106.0
+        ],
+        [
+          219.0,
+          144
+        ]
+      ],
+      "label": "Delegated Grants",
+      "label_bbox": [
+        219.8,
+        87.9,
+        316.2,
+        104.1
+      ],
+      "marker": "arr",
+      "src_id": "rect_1",
+      "dst_id": "rect_2"
+    },
+    {
+      "pts": [
+        [
+          682,
+          106.0
+        ],
+        [
+          847.0,
+          106.0
+        ],
+        [
+          847.0,
+          144
+        ]
+      ],
+      "label": "Delegated Grants",
+      "label_bbox": [
+        751.8,
+        87.9,
+        848.2,
+        104.1
+      ],
+      "marker": "arr",
+      "src_id": "rect_1",
+      "dst_id": "rect_3"
+    },
+    {
+      "pts": [
+        [
+          537.0,
+          130
+        ],
+        [
+          537.0,
+          220.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "line",
+      "src_id": "rect_1",
+      "dst_id": "l2_bus"
+    },
+    {
+      "pts": [
+        [
+          178.0,
+          220.0
+        ],
+        [
+          891.0,
+          220.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "line",
+      "src_id": "l2_bus",
+      "dst_id": "l2_bus2"
+    },
+    {
+      "pts": [
+        [
+          178.0,
+          220.0
+        ],
+        [
+          178.0,
+          260
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "l2_bus",
+      "dst_id": "rect_4"
+    },
+    {
+      "pts": [
+        [
+          414.0,
+          220.0
+        ],
+        [
+          414.0,
+          260
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "l2_bus",
+      "dst_id": "rect_5"
+    },
+    {
+      "pts": [
+        [
+          653.0,
+          220.0
+        ],
+        [
+          653.0,
+          260
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "l2_bus",
+      "dst_id": "rect_6"
+    },
+    {
+      "pts": [
+        [
+          891.0,
+          220.0
+        ],
+        [
+          891.0,
+          260
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "l2_bus",
+      "dst_id": "rect_7"
+    },
+    {
+      "pts": [
+        [
+          891.0,
+          368
+        ],
+        [
+          891.0,
+          408.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "line",
+      "src_id": "rect_7",
+      "dst_id": "l3_bus"
+    },
+    {
+      "pts": [
+        [
+          294.0,
+          408.0
+        ],
+        [
+          771.0,
+          408.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "line",
+      "src_id": "l3_bus",
+      "dst_id": "l3_bus2"
+    },
+    {
+      "pts": [
+        [
+          294.0,
+          408.0
+        ],
+        [
+          294.0,
+          448
+        ]
+      ],
+      "label": "Cohort and Roster Control",
+      "label_bbox": [
+        409.1,
+        394.3,
+        510.9,
+        421.7
+      ],
+      "marker": "arr",
+      "src_id": "l3_bus",
+      "dst_id": "rect_8"
+    },
+    {
+      "pts": [
+        [
+          771.0,
+          408.0
+        ],
+        [
+          771.0,
+          448
+        ]
+      ],
+      "label": "Unit and Roster Control",
+      "label_bbox": [
+        732.9,
+        399.9,
+        867.1,
+        416.1
+      ],
+      "marker": "arr",
+      "src_id": "l3_bus",
+      "dst_id": "rect_9"
+    },
+    {
+      "pts": [
+        [
+          294.0,
+          534
+        ],
+        [
+          294.0,
+          582
+        ]
+      ],
+      "label": "Branch Membership",
+      "label_bbox": [
+        243.1,
+        549.9,
+        344.9,
+        566.1
+      ],
+      "marker": "arr",
+      "src_id": "rect_8",
+      "dst_id": "rect_10"
+    },
+    {
+      "pts": [
+        [
+          771.0,
+          534
+        ],
+        [
+          771.0,
+          582
+        ]
+      ],
+      "label": "Club Membership",
+      "label_bbox": [
+        725.5,
+        549.9,
+        816.5,
+        566.1
+      ],
+      "marker": "arr",
+      "src_id": "rect_9",
+      "dst_id": "rect_10"
+    }
+  ]
+}

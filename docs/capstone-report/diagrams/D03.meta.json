@@ -1,0 +1,420 @@
+{
+  "width": 1080,
+  "height": 620,
+  "shapes": [
+    {
+      "id": "proc_1",
+      "kind": "dfd_process",
+      "bbox": [
+        395,
+        226,
+        655,
+        352
+      ],
+      "label": "0.0 HSV EIU\nE-Portal and E-Office\nSystem",
+      "text_overflow": false
+    },
+    {
+      "id": "ent_2",
+      "kind": "dfd_entity",
+      "bbox": [
+        28,
+        92,
+        220,
+        156
+      ],
+      "label": "Public Visitor",
+      "text_overflow": false
+    },
+    {
+      "id": "ent_3",
+      "kind": "dfd_entity",
+      "bbox": [
+        28,
+        420,
+        220,
+        488
+      ],
+      "label": "Student Member\n(@eiu.edu.vn)",
+      "text_overflow": false
+    },
+    {
+      "id": "ent_4",
+      "kind": "dfd_entity",
+      "bbox": [
+        856,
+        76,
+        1052,
+        142
+      ],
+      "label": "Standing Leadership\n(President and VCs)",
+      "text_overflow": false
+    },
+    {
+      "id": "ent_5",
+      "kind": "dfd_entity",
+      "bbox": [
+        856,
+        256,
+        1052,
+        322
+      ],
+      "label": "Specialized Depts\n(VP, TG, PT, TCXDH)",
+      "text_overflow": false
+    },
+    {
+      "id": "ent_6",
+      "kind": "dfd_entity",
+      "bbox": [
+        856,
+        438,
+        1052,
+        504
+      ],
+      "label": "Grassroots Units\n(25 Branches, 30 Clubs)",
+      "text_overflow": false
+    },
+    {
+      "id": "ent_7",
+      "kind": "dfd_entity",
+      "bbox": [
+        412,
+        514,
+        638,
+        578
+      ],
+      "label": "Google Workspace\nOAuth 2.0 Provider",
+      "text_overflow": false
+    }
+  ],
+  "edges": [
+    {
+      "pts": [
+        [
+          220,
+          110.0
+        ],
+        [
+          305,
+          110.0
+        ],
+        [
+          305,
+          253.0
+        ],
+        [
+          395,
+          253.0
+        ]
+      ],
+      "label": "Search Query, GCN Code",
+      "label_bbox": [
+        203.6,
+        121.9,
+        332.4,
+        138.1
+      ],
+      "marker": "arr",
+      "src_id": "ent_2",
+      "dst_id": "proc_1"
+    },
+    {
+      "pts": [
+        [
+          395,
+          277.0
+        ],
+        [
+          282,
+          277.0
+        ],
+        [
+          282,
+          138.0
+        ],
+        [
+          220,
+          138.0
+        ]
+      ],
+      "label": "News, Events, Verified Certs",
+      "label_bbox": [
+        199.6,
+        196.3,
+        328.4,
+        223.7
+      ],
+      "marker": "arr",
+      "src_id": "proc_1",
+      "dst_id": "ent_2"
+    },
+    {
+      "pts": [
+        [
+          395,
+          307.0
+        ],
+        [
+          282,
+          307.0
+        ],
+        [
+          282,
+          440.0
+        ],
+        [
+          220,
+          440.0
+        ]
+      ],
+      "label": "Card, Grades, Notices",
+      "label_bbox": [
+        202.3,
+        335.9,
+        325.7,
+        352.1
+      ],
+      "marker": "arr",
+      "src_id": "proc_1",
+      "dst_id": "ent_3"
+    },
+    {
+      "pts": [
+        [
+          220,
+          468.0
+        ],
+        [
+          308,
+          468.0
+        ],
+        [
+          308,
+          329.0
+        ],
+        [
+          395,
+          329.0
+        ]
+      ],
+      "label": "Reg, QR Scan, Quiz, SV5T",
+      "label_bbox": [
+        202.2,
+        425.9,
+        341.8,
+        442.1
+      ],
+      "marker": "arr",
+      "src_id": "ent_3",
+      "dst_id": "proc_1"
+    },
+    {
+      "pts": [
+        [
+          856,
+          95.0
+        ],
+        [
+          748,
+          95.0
+        ],
+        [
+          748,
+          249.0
+        ],
+        [
+          655,
+          249.0
+        ]
+      ],
+      "label": "Delegation, Signed Decisions",
+      "label_bbox": [
+        741.4,
+        104.3,
+        848.6,
+        131.7
+      ],
+      "marker": "arr",
+      "src_id": "ent_4",
+      "dst_id": "proc_1"
+    },
+    {
+      "pts": [
+        [
+          655,
+          271.0
+        ],
+        [
+          772,
+          271.0
+        ],
+        [
+          772,
+          123.0
+        ],
+        [
+          856,
+          123.0
+        ]
+      ],
+      "label": "Queues, SLA, Consultations",
+      "label_bbox": [
+        749.9,
+        186.3,
+        830.1,
+        213.7
+      ],
+      "marker": "arr",
+      "src_id": "proc_1",
+      "dst_id": "ent_4"
+    },
+    {
+      "pts": [
+        [
+          856,
+          277.0
+        ],
+        [
+          655,
+          283.0
+        ]
+      ],
+      "label": "Drafts, QR, Grades, Loans",
+      "label_bbox": [
+        699.7,
+        246.3,
+        812.3,
+        273.7
+      ],
+      "marker": "arr",
+      "src_id": "ent_5",
+      "dst_id": "proc_1"
+    },
+    {
+      "pts": [
+        [
+          655,
+          303.0
+        ],
+        [
+          856,
+          303.0
+        ]
+      ],
+      "label": "Submissions, Reports, Tickets",
+      "label_bbox": [
+        694.3,
+        308.3,
+        817.7,
+        335.7
+      ],
+      "marker": "arr",
+      "src_id": "proc_1",
+      "dst_id": "ent_5"
+    },
+    {
+      "pts": [
+        [
+          655,
+          325.0
+        ],
+        [
+          772,
+          325.0
+        ],
+        [
+          772,
+          457.0
+        ],
+        [
+          856,
+          457.0
+        ]
+      ],
+      "label": "Requests, Broadcasts, Forms",
+      "label_bbox": [
+        730.3,
+        362.3,
+        853.7,
+        389.7
+      ],
+      "marker": "arr",
+      "src_id": "proc_1",
+      "dst_id": "ent_6"
+    },
+    {
+      "pts": [
+        [
+          856,
+          485.0
+        ],
+        [
+          746,
+          485.0
+        ],
+        [
+          746,
+          341.0
+        ],
+        [
+          655,
+          341.0
+        ]
+      ],
+      "label": "Admissions, Reports, Facilities",
+      "label_bbox": [
+        736.0,
+        442.3,
+        854.0,
+        469.7
+      ],
+      "marker": "arr",
+      "src_id": "ent_6",
+      "dst_id": "proc_1"
+    },
+    {
+      "pts": [
+        [
+          483.0,
+          514
+        ],
+        [
+          483.0,
+          352
+        ]
+      ],
+      "label": "Verified @eiu.edu.vn Identity",
+      "label_bbox": [
+        346.0,
+        420.3,
+        464.0,
+        447.7
+      ],
+      "marker": "arr",
+      "src_id": "ent_7",
+      "dst_id": "proc_1"
+    },
+    {
+      "pts": [
+        [
+          567.0,
+          352
+        ],
+        [
+          567.0,
+          514
+        ]
+      ],
+      "label": "OAuth Token Exchange",
+      "label_bbox": [
+        579.0,
+        425.9,
+        697.0,
+        442.1
+      ],
+      "marker": "arr",
+      "src_id": "proc_1",
+      "dst_id": "ent_7"
+    }
+  ]
+}

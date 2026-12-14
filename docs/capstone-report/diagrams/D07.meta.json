@@ -1,0 +1,356 @@
+{
+  "width": 1020,
+  "height": 580,
+  "shapes": [
+    {
+      "id": "ent_1",
+      "kind": "dfd_entity",
+      "bbox": [
+        24,
+        118,
+        180,
+        178
+      ],
+      "label": "New / Existing\nStudent Member",
+      "text_overflow": false
+    },
+    {
+      "id": "ent_2",
+      "kind": "dfd_entity",
+      "bbox": [
+        24,
+        304,
+        180,
+        364
+      ],
+      "label": "Branch Account\n(ch_*)",
+      "text_overflow": false
+    },
+    {
+      "id": "ent_3",
+      "kind": "dfd_entity",
+      "bbox": [
+        840,
+        118,
+        996,
+        178
+      ],
+      "label": "Club / Team\n(clb_* / doi_*)",
+      "text_overflow": false
+    },
+    {
+      "id": "ent_4",
+      "kind": "dfd_entity",
+      "bbox": [
+        840,
+        304,
+        996,
+        364
+      ],
+      "label": "Organization Dept\n(tcxdh)",
+      "text_overflow": false
+    },
+    {
+      "id": "proc_5",
+      "kind": "dfd_process",
+      "bbox": [
+        256,
+        110,
+        462,
+        180
+      ],
+      "label": "1.1 EIU Email Parser and\nBranch 01 Auto-Route",
+      "text_overflow": false
+    },
+    {
+      "id": "proc_6",
+      "kind": "dfd_process",
+      "bbox": [
+        256,
+        260,
+        462,
+        330
+      ],
+      "label": "1.2 Branch Admission,\nCore and Transfer",
+      "text_overflow": false
+    },
+    {
+      "id": "proc_7",
+      "kind": "dfd_process",
+      "bbox": [
+        548,
+        110,
+        754,
+        180
+      ],
+      "label": "1.3 Club Recruitment and\nJoin Application",
+      "text_overflow": false
+    },
+    {
+      "id": "proc_8",
+      "kind": "dfd_process",
+      "bbox": [
+        548,
+        260,
+        754,
+        330
+      ],
+      "label": "1.4 TCXDH Roster Audit\nand Cohort Provision",
+      "text_overflow": false
+    },
+    {
+      "id": "store_9",
+      "kind": "dfd_store",
+      "bbox": [
+        238,
+        444,
+        478,
+        488
+      ],
+      "label": "D1 Members and Accounts",
+      "text_overflow": false
+    },
+    {
+      "id": "store_10",
+      "kind": "dfd_store",
+      "bbox": [
+        538,
+        444,
+        788,
+        488
+      ],
+      "label": "D2 Units, Rosters and Requests",
+      "text_overflow": false
+    }
+  ],
+  "edges": [
+    {
+      "pts": [
+        [
+          180,
+          148.0
+        ],
+        [
+          256,
+          145.0
+        ]
+      ],
+      "label": "Signup / @eiu.edu.vn",
+      "label_bbox": [
+        159.0,
+        138.4,
+        277.0,
+        154.6
+      ],
+      "marker": "arr",
+      "src_id": "ent_1",
+      "dst_id": "proc_5"
+    },
+    {
+      "pts": [
+        [
+          102.0,
+          118
+        ],
+        [
+          102.0,
+          74
+        ],
+        [
+          651.0,
+          74
+        ],
+        [
+          651.0,
+          110
+        ]
+      ],
+      "label": "Club Join Form",
+      "label_bbox": [
+        355.2,
+        65.9,
+        440.8,
+        82.1
+      ],
+      "marker": "arr",
+      "src_id": "ent_1",
+      "dst_id": "proc_7"
+    },
+    {
+      "pts": [
+        [
+          359.0,
+          180
+        ],
+        [
+          359.0,
+          260
+        ]
+      ],
+      "label": "Waiting Record",
+      "label_bbox": [
+        316.2,
+        211.9,
+        401.8,
+        228.1
+      ],
+      "marker": "arr",
+      "src_id": "proc_5",
+      "dst_id": "proc_6"
+    },
+    {
+      "pts": [
+        [
+          180,
+          334.0
+        ],
+        [
+          256,
+          307.0
+        ]
+      ],
+      "label": "Admit / Reject / Core",
+      "label_bbox": [
+        156.3,
+        312.4,
+        279.7,
+        328.6
+      ],
+      "marker": "arr",
+      "src_id": "ent_2",
+      "dst_id": "proc_6"
+    },
+    {
+      "pts": [
+        [
+          462,
+          295.0
+        ],
+        [
+          548,
+          295.0
+        ]
+      ],
+      "label": "Escalated Request",
+      "label_bbox": [
+        454.1,
+        286.9,
+        555.9,
+        303.1
+      ],
+      "marker": "arr",
+      "src_id": "proc_6",
+      "dst_id": "proc_8"
+    },
+    {
+      "pts": [
+        [
+          840,
+          148.0
+        ],
+        [
+          754,
+          145.0
+        ]
+      ],
+      "label": "Forward / Reject",
+      "label_bbox": [
+        748.8,
+        138.4,
+        845.2,
+        154.6
+      ],
+      "marker": "arr",
+      "src_id": "ent_3",
+      "dst_id": "proc_7"
+    },
+    {
+      "pts": [
+        [
+          651.0,
+          180
+        ],
+        [
+          651.0,
+          260
+        ]
+      ],
+      "label": "Forwarded Join",
+      "label_bbox": [
+        608.2,
+        211.9,
+        693.8,
+        228.1
+      ],
+      "marker": "arr",
+      "src_id": "proc_7",
+      "dst_id": "proc_8"
+    },
+    {
+      "pts": [
+        [
+          840,
+          334.0
+        ],
+        [
+          754,
+          307.0
+        ]
+      ],
+      "label": "Final Roster Decision",
+      "label_bbox": [
+        735.3,
+        312.4,
+        858.7,
+        328.6
+      ],
+      "marker": "arr",
+      "src_id": "ent_4",
+      "dst_id": "proc_8"
+    },
+    {
+      "pts": [
+        [
+          359.0,
+          330
+        ],
+        [
+          358.0,
+          444
+        ]
+      ],
+      "label": "Update Member",
+      "label_bbox": [
+        318.4,
+        378.9,
+        398.6,
+        395.1
+      ],
+      "marker": "arr",
+      "src_id": "proc_6",
+      "dst_id": "store_9"
+    },
+    {
+      "pts": [
+        [
+          651.0,
+          330
+        ],
+        [
+          663.0,
+          444
+        ]
+      ],
+      "label": "Update Membership",
+      "label_bbox": [
+        606.1,
+        378.9,
+        707.9,
+        395.1
+      ],
+      "marker": "arr",
+      "src_id": "proc_8",
+      "dst_id": "store_10"
+    }
+  ]
+}

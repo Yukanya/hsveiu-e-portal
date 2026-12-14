@@ -1,0 +1,207 @@
+{
+  "width": 1080,
+  "height": 728,
+  "shapes": [
+    {
+      "id": "s",
+      "kind": "start",
+      "bbox": [
+        212.67,
+        141.0,
+        232.67,
+        161.0
+      ],
+      "label": "start",
+      "text_overflow": false
+    },
+    {
+      "id": "op",
+      "kind": "rect",
+      "bbox": [
+        123.67,
+        225.0,
+        321.67,
+        273.0
+      ],
+      "label": "Open Delegation Matrix\n(4 Specialized Areas)",
+      "text_overflow": false
+    },
+    {
+      "id": "tg",
+      "kind": "rect",
+      "bbox": [
+        123.67,
+        323.0,
+        321.67,
+        371.0
+      ],
+      "label": "Toggle pcttt / pct_tbkt\nCheckboxes per Area",
+      "text_overflow": false
+    },
+    {
+      "id": "val",
+      "kind": "decision",
+      "bbox": [
+        438.0,
+        315.0,
+        642.0,
+        379.0
+      ],
+      "label": "Actor is ct and\nValid Area ID?",
+      "text_overflow": false
+    },
+    {
+      "id": "upd",
+      "kind": "db",
+      "bbox": [
+        758.33,
+        421.0,
+        956.33,
+        469.0
+      ],
+      "label": "Update Grants Mapping and\nRecompute Approval Queues",
+      "text_overflow": false
+    },
+    {
+      "id": "ok",
+      "kind": "rect",
+      "bbox": [
+        123.67,
+        519.0,
+        321.67,
+        567.0
+      ],
+      "label": "Apply Real-Time Queue\nVisibility Across Accounts",
+      "text_overflow": false
+    },
+    {
+      "id": "end",
+      "kind": "end",
+      "bbox": [
+        210.67,
+        629.0,
+        234.67,
+        653.0
+      ],
+      "label": "end",
+      "text_overflow": false
+    }
+  ],
+  "edges": [
+    {
+      "pts": [
+        [
+          222.67,
+          161.0
+        ],
+        [
+          222.67,
+          225.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "s",
+      "dst_id": "op"
+    },
+    {
+      "pts": [
+        [
+          222.67,
+          273.0
+        ],
+        [
+          222.67,
+          323.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "op",
+      "dst_id": "tg"
+    },
+    {
+      "pts": [
+        [
+          321.67,
+          347.0
+        ],
+        [
+          438.0,
+          347.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "tg",
+      "dst_id": "val"
+    },
+    {
+      "pts": [
+        [
+          540.0,
+          379.0
+        ],
+        [
+          540.0,
+          445.0
+        ],
+        [
+          758.33,
+          445.0
+        ]
+      ],
+      "label": "[Authorized]",
+      "label_bbox": [
+        611.77,
+        436.9,
+        686.57,
+        453.1
+      ],
+      "marker": "arr",
+      "src_id": "val",
+      "dst_id": "upd"
+    },
+    {
+      "pts": [
+        [
+          857.33,
+          469.0
+        ],
+        [
+          857.33,
+          543.0
+        ],
+        [
+          321.67,
+          543.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "upd",
+      "dst_id": "ok"
+    },
+    {
+      "pts": [
+        [
+          222.67,
+          567.0
+        ],
+        [
+          222.67,
+          629.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "ok",
+      "dst_id": "end"
+    }
+  ]
+}

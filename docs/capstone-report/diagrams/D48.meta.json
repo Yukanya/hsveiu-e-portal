@@ -1,0 +1,340 @@
+{
+  "width": 1170,
+  "height": 720,
+  "shapes": [
+    {
+      "id": "erd_1",
+      "kind": "erd_table",
+      "bbox": [
+        46,
+        78,
+        298,
+        244
+      ],
+      "label": "tickets",
+      "text_overflow": false
+    },
+    {
+      "id": "erd_2",
+      "kind": "erd_table",
+      "bbox": [
+        46,
+        304,
+        298,
+        402
+      ],
+      "label": "assets",
+      "text_overflow": false
+    },
+    {
+      "id": "erd_3",
+      "kind": "erd_table",
+      "bbox": [
+        46,
+        476,
+        298,
+        557
+      ],
+      "label": "meeting_rooms",
+      "text_overflow": false
+    },
+    {
+      "id": "erd_4",
+      "kind": "erd_table",
+      "bbox": [
+        436,
+        78,
+        688,
+        210
+      ],
+      "label": "tasks and appointments",
+      "text_overflow": false
+    },
+    {
+      "id": "erd_5",
+      "kind": "erd_table",
+      "bbox": [
+        436,
+        276,
+        688,
+        408
+      ],
+      "label": "report_requests",
+      "text_overflow": false
+    },
+    {
+      "id": "erd_6",
+      "kind": "erd_table",
+      "bbox": [
+        436,
+        476,
+        688,
+        591
+      ],
+      "label": "submitted_reports",
+      "text_overflow": false
+    },
+    {
+      "id": "erd_7",
+      "kind": "erd_table",
+      "bbox": [
+        826,
+        78,
+        1078,
+        227
+      ],
+      "label": "activity_register",
+      "text_overflow": false
+    },
+    {
+      "id": "erd_8",
+      "kind": "erd_table",
+      "bbox": [
+        826,
+        290,
+        1078,
+        388
+      ],
+      "label": "broadcasts and member_reads",
+      "text_overflow": false
+    },
+    {
+      "id": "erd_9",
+      "kind": "erd_table",
+      "bbox": [
+        826,
+        476,
+        1078,
+        574
+      ],
+      "label": "attachments and audit_logs",
+      "text_overflow": false
+    }
+  ],
+  "edges": [
+    {
+      "pts": [
+        [
+          172.0,
+          304
+        ],
+        [
+          172.0,
+          244
+        ]
+      ],
+      "label": "0..1 : 0..*",
+      "label_bbox": [
+        137.3,
+        265.9,
+        206.7,
+        282.1
+      ],
+      "marker": "none",
+      "src_id": "erd_2",
+      "dst_id": "erd_1"
+    },
+    {
+      "pts": [
+        [
+          46,
+          516.5
+        ],
+        [
+          20,
+          516.5
+        ],
+        [
+          20,
+          161.0
+        ],
+        [
+          46,
+          161.0
+        ]
+      ],
+      "label": "0..1 : 0..*",
+      "label_bbox": [
+        4.0,
+        435.9,
+        73.4,
+        452.1
+      ],
+      "marker": "none",
+      "src_id": "erd_3",
+      "dst_id": "erd_1"
+    },
+    {
+      "pts": [
+        [
+          298,
+          213.0
+        ],
+        [
+          366,
+          213.0
+        ],
+        [
+          366,
+          256
+        ],
+        [
+          756,
+          256
+        ],
+        [
+          756,
+          501.0
+        ],
+        [
+          826,
+          501.0
+        ]
+      ],
+      "label": "1 : 0..*",
+      "label_bbox": [
+        535.4,
+        247.9,
+        588.6,
+        264.1
+      ],
+      "marker": "none",
+      "src_id": "erd_1",
+      "dst_id": "erd_9"
+    },
+    {
+      "pts": [
+        [
+          688,
+          144.0
+        ],
+        [
+          732,
+          144.0
+        ],
+        [
+          732,
+          545.0
+        ],
+        [
+          826,
+          545.0
+        ]
+      ],
+      "label": "1 : 0..*",
+      "label_bbox": [
+        705.4,
+        335.9,
+        758.6,
+        352.1
+      ],
+      "marker": "none",
+      "src_id": "erd_4",
+      "dst_id": "erd_9"
+    },
+    {
+      "pts": [
+        [
+          562.0,
+          408
+        ],
+        [
+          562.0,
+          476
+        ]
+      ],
+      "label": "1 : 0..*",
+      "label_bbox": [
+        535.4,
+        433.9,
+        588.6,
+        450.1
+      ],
+      "marker": "none",
+      "src_id": "erd_5",
+      "dst_id": "erd_6"
+    },
+    {
+      "pts": [
+        [
+          688,
+          533.5
+        ],
+        [
+          757.0,
+          533.5
+        ],
+        [
+          757.0,
+          525.0
+        ],
+        [
+          826,
+          525.0
+        ]
+      ],
+      "label": "1 : 0..*",
+      "label_bbox": [
+        695.9,
+        525.4,
+        749.1,
+        541.6
+      ],
+      "marker": "none",
+      "src_id": "erd_6",
+      "dst_id": "erd_9"
+    },
+    {
+      "pts": [
+        [
+          952.0,
+          388
+        ],
+        [
+          952.0,
+          476
+        ]
+      ],
+      "label": "1 : 0..*",
+      "label_bbox": [
+        925.4,
+        423.9,
+        978.6,
+        440.1
+      ],
+      "marker": "none",
+      "src_id": "erd_8",
+      "dst_id": "erd_9"
+    },
+    {
+      "pts": [
+        [
+          1078,
+          152.5
+        ],
+        [
+          1126,
+          152.5
+        ],
+        [
+          1126,
+          525.0
+        ],
+        [
+          1078,
+          525.0
+        ]
+      ],
+      "label": "1 : 0..*",
+      "label_bbox": [
+        1099.4,
+        351.9,
+        1152.6,
+        368.1
+      ],
+      "marker": "none",
+      "src_id": "erd_7",
+      "dst_id": "erd_9"
+    }
+  ]
+}

@@ -1,0 +1,316 @@
+{
+  "width": 1080,
+  "height": 882,
+  "shapes": [
+    {
+      "id": "s",
+      "kind": "start",
+      "bbox": [
+        212.67,
+        144.94,
+        232.67,
+        164.94
+      ],
+      "label": "start",
+      "text_overflow": false
+    },
+    {
+      "id": "st",
+      "kind": "rect",
+      "bbox": [
+        123.67,
+        236.83,
+        321.67,
+        284.83
+      ],
+      "label": "Start Contest Attempt",
+      "text_overflow": false
+    },
+    {
+      "id": "d1",
+      "kind": "decision",
+      "bbox": [
+        438.0,
+        228.83,
+        642.0,
+        292.83
+      ],
+      "label": "Within Window and\nAttempts < Max?",
+      "text_overflow": false
+    },
+    {
+      "id": "blk",
+      "kind": "rect",
+      "bbox": [
+        123.67,
+        342.72,
+        321.67,
+        390.72
+      ],
+      "label": "Deny Start (Closed or\nMax Attempts Reached)",
+      "text_overflow": false
+    },
+    {
+      "id": "crt",
+      "kind": "db",
+      "bbox": [
+        758.33,
+        342.72,
+        956.33,
+        390.72
+      ],
+      "label": "Create Attempt (ownerPage,\ndeadline, hsvPoints Snapshot)",
+      "text_overflow": false
+    },
+    {
+      "id": "ans",
+      "kind": "rect",
+      "bbox": [
+        123.67,
+        448.61,
+        321.67,
+        496.61
+      ],
+      "label": "Answer Questions ->\nAuto-Save per Selection",
+      "text_overflow": false
+    },
+    {
+      "id": "d2",
+      "kind": "decision",
+      "bbox": [
+        438.0,
+        541.55,
+        642.0,
+        615.44
+      ],
+      "label": "Manual Submit, Reload,\nor Timeout?",
+      "text_overflow": false
+    },
+    {
+      "id": "sub",
+      "kind": "db",
+      "bbox": [
+        758.33,
+        660.39,
+        956.33,
+        708.39
+      ],
+      "label": "Lock Attempt Once and\nRecord submittedAt",
+      "text_overflow": false
+    },
+    {
+      "id": "end",
+      "kind": "end",
+      "bbox": [
+        210.67,
+        778.28,
+        234.67,
+        802.28
+      ],
+      "label": "end",
+      "text_overflow": false
+    }
+  ],
+  "edges": [
+    {
+      "pts": [
+        [
+          222.67,
+          164.94
+        ],
+        [
+          222.67,
+          236.83
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "s",
+      "dst_id": "st"
+    },
+    {
+      "pts": [
+        [
+          321.67,
+          260.83
+        ],
+        [
+          438.0,
+          260.83
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "st",
+      "dst_id": "d1"
+    },
+    {
+      "pts": [
+        [
+          540.0,
+          292.83
+        ],
+        [
+          540.0,
+          366.72
+        ],
+        [
+          321.67,
+          366.72
+        ]
+      ],
+      "label": "[No]",
+      "label_bbox": [
+        415.03,
+        358.62,
+        446.63,
+        374.82
+      ],
+      "marker": "arr",
+      "src_id": "d1",
+      "dst_id": "blk"
+    },
+    {
+      "pts": [
+        [
+          123.67,
+          366.72
+        ],
+        [
+          48.0,
+          366.72
+        ],
+        [
+          48.0,
+          790.28
+        ],
+        [
+          210.67,
+          790.28
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "blk",
+      "dst_id": "end"
+    },
+    {
+      "pts": [
+        [
+          540.0,
+          292.83
+        ],
+        [
+          540.0,
+          366.72
+        ],
+        [
+          758.33,
+          366.72
+        ]
+      ],
+      "label": "[Yes]",
+      "label_bbox": [
+        630.67,
+        358.62,
+        667.67,
+        374.82
+      ],
+      "marker": "arr",
+      "src_id": "d1",
+      "dst_id": "crt"
+    },
+    {
+      "pts": [
+        [
+          857.33,
+          390.72
+        ],
+        [
+          857.33,
+          472.61
+        ],
+        [
+          321.67,
+          472.61
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "crt",
+      "dst_id": "ans"
+    },
+    {
+      "pts": [
+        [
+          222.67,
+          496.61
+        ],
+        [
+          222.67,
+          578.5
+        ],
+        [
+          438.0,
+          578.5
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "ans",
+      "dst_id": "d2"
+    },
+    {
+      "pts": [
+        [
+          540.0,
+          615.44
+        ],
+        [
+          540.0,
+          684.39
+        ],
+        [
+          758.33,
+          684.39
+        ]
+      ],
+      "label": "[Finalize]",
+      "label_bbox": [
+        617.17,
+        676.29,
+        681.17,
+        692.49
+      ],
+      "marker": "arr",
+      "src_id": "d2",
+      "dst_id": "sub"
+    },
+    {
+      "pts": [
+        [
+          857.33,
+          708.39
+        ],
+        [
+          857.33,
+          790.28
+        ],
+        [
+          234.67,
+          790.28
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "sub",
+      "dst_id": "end"
+    }
+  ]
+}

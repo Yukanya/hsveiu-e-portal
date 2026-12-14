@@ -1,0 +1,419 @@
+{
+  "width": 1160,
+  "height": 620,
+  "shapes": [
+    {
+      "id": "actor_1",
+      "kind": "actor",
+      "bbox": [
+        50,
+        138,
+        146,
+        216.17
+      ],
+      "label": "Student Member",
+      "text_overflow": false,
+      "cx": 98,
+      "cy": 170,
+      "fig_bbox": [
+        80.0,
+        138.0,
+        116.0,
+        192.0
+      ]
+    },
+    {
+      "id": "actor_2",
+      "kind": "actor",
+      "bbox": [
+        50,
+        383,
+        146,
+        467.35
+      ],
+      "label": "Movement Wing\n(pt_tgpt)",
+      "text_overflow": false,
+      "cx": 98,
+      "cy": 415,
+      "fig_bbox": [
+        80.0,
+        383.0,
+        116.0,
+        437.0
+      ]
+    },
+    {
+      "id": "actor_3",
+      "kind": "actor",
+      "bbox": [
+        1014,
+        188,
+        1110,
+        266.17
+      ],
+      "label": "Office (vphsv)",
+      "text_overflow": false,
+      "cx": 1062,
+      "cy": 220,
+      "fig_bbox": [
+        1044.0,
+        188.0,
+        1080.0,
+        242.0
+      ]
+    },
+    {
+      "id": "actor_4",
+      "kind": "actor",
+      "bbox": [
+        1014,
+        398,
+        1110,
+        488.52
+      ],
+      "label": "President / Delegated\nVice-Chair",
+      "text_overflow": false,
+      "cx": 1062,
+      "cy": 430,
+      "fig_bbox": [
+        1044.0,
+        398.0,
+        1080.0,
+        452.0
+      ]
+    },
+    {
+      "id": "uc_5",
+      "kind": "usecase",
+      "bbox": [
+        280,
+        101,
+        536,
+        155
+      ],
+      "label": "Register, Waitlist or\nCancel Event Seat",
+      "text_overflow": false,
+      "cx": 408,
+      "cy": 128,
+      "rx": 128,
+      "ry": 27
+    },
+    {
+      "id": "uc_6",
+      "kind": "usecase",
+      "bbox": [
+        280,
+        187,
+        536,
+        241
+      ],
+      "label": "Scan Timed QR\nfor Attendance",
+      "text_overflow": false,
+      "cx": 408,
+      "cy": 214,
+      "rx": 128,
+      "ry": 27
+    },
+    {
+      "id": "uc_7",
+      "kind": "usecase",
+      "bbox": [
+        280,
+        287,
+        536,
+        341
+      ],
+      "label": "Open / Close QR\nand Award HSVPoint",
+      "text_overflow": false,
+      "cx": 408,
+      "cy": 314,
+      "rx": 128,
+      "ry": 27
+    },
+    {
+      "id": "uc_8",
+      "kind": "usecase",
+      "bbox": [
+        280,
+        387,
+        536,
+        441
+      ],
+      "label": "Submit Certificate\nDossier (Sorted MSSV)",
+      "text_overflow": false,
+      "cx": 408,
+      "cy": 414,
+      "rx": 128,
+      "ry": 27
+    },
+    {
+      "id": "uc_9",
+      "kind": "usecase",
+      "bbox": [
+        280,
+        487,
+        536,
+        541
+      ],
+      "label": "Maintain Internal\nActivity Register (.xlsx)",
+      "text_overflow": false,
+      "cx": 408,
+      "cy": 514,
+      "rx": 128,
+      "ry": 27
+    },
+    {
+      "id": "uc_10",
+      "kind": "usecase",
+      "bbox": [
+        628,
+        233,
+        876,
+        287
+      ],
+      "label": "Office Format and\n7-Day SLA Review",
+      "text_overflow": false,
+      "cx": 752,
+      "cy": 260,
+      "rx": 124,
+      "ry": 27
+    },
+    {
+      "id": "uc_11",
+      "kind": "usecase",
+      "bbox": [
+        628,
+        393,
+        876,
+        447
+      ],
+      "label": "Approve Dossier and\nRecord Signed Decision",
+      "text_overflow": false,
+      "cx": 752,
+      "cy": 420,
+      "rx": 124,
+      "ry": 27
+    }
+  ],
+  "edges": [
+    {
+      "pts": [
+        [
+          116.0,
+          170.0
+        ],
+        [
+          236,
+          170.0
+        ],
+        [
+          236,
+          128
+        ],
+        [
+          280,
+          128
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "none",
+      "src_id": "actor_1",
+      "dst_id": "uc_5"
+    },
+    {
+      "pts": [
+        [
+          116.0,
+          170.0
+        ],
+        [
+          236,
+          170.0
+        ],
+        [
+          236,
+          214
+        ],
+        [
+          280,
+          214
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "none",
+      "src_id": "actor_1",
+      "dst_id": "uc_6"
+    },
+    {
+      "pts": [
+        [
+          116.0,
+          415.0
+        ],
+        [
+          254,
+          415.0
+        ],
+        [
+          254,
+          314
+        ],
+        [
+          280,
+          314
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "none",
+      "src_id": "actor_2",
+      "dst_id": "uc_7"
+    },
+    {
+      "pts": [
+        [
+          116.0,
+          415.0
+        ],
+        [
+          254,
+          415.0
+        ],
+        [
+          254,
+          414
+        ],
+        [
+          280,
+          414
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "none",
+      "src_id": "actor_2",
+      "dst_id": "uc_8"
+    },
+    {
+      "pts": [
+        [
+          116.0,
+          415.0
+        ],
+        [
+          254,
+          415.0
+        ],
+        [
+          254,
+          514
+        ],
+        [
+          280,
+          514
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "none",
+      "src_id": "actor_2",
+      "dst_id": "uc_9"
+    },
+    {
+      "pts": [
+        [
+          1044.0,
+          220.0
+        ],
+        [
+          912,
+          220.0
+        ],
+        [
+          912,
+          260
+        ],
+        [
+          876,
+          260
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "none",
+      "src_id": "actor_3",
+      "dst_id": "uc_10"
+    },
+    {
+      "pts": [
+        [
+          1044.0,
+          430.0
+        ],
+        [
+          912,
+          430.0
+        ],
+        [
+          912,
+          420
+        ],
+        [
+          876,
+          420
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "none",
+      "src_id": "actor_4",
+      "dst_id": "uc_11"
+    },
+    {
+      "pts": [
+        [
+          462.56,
+          389.58
+        ],
+        [
+          697.76,
+          284.28
+        ]
+      ],
+      "label": "<<include>>",
+      "label_bbox": [
+        545.46,
+        328.83,
+        614.86,
+        345.03
+      ],
+      "marker": "vee",
+      "src_id": "uc_8",
+      "dst_id": "uc_10"
+    },
+    {
+      "pts": [
+        [
+          752.0,
+          393.0
+        ],
+        [
+          752.0,
+          287.0
+        ]
+      ],
+      "label": "<<include>>",
+      "label_bbox": [
+        717.3,
+        331.9,
+        786.7,
+        348.1
+      ],
+      "marker": "vee",
+      "src_id": "uc_11",
+      "dst_id": "uc_10"
+    }
+  ]
+}

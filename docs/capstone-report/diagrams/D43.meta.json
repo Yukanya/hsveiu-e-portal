@@ -1,0 +1,316 @@
+{
+  "width": 1060,
+  "height": 580,
+  "shapes": [
+    {
+      "id": "ll_0",
+      "kind": "rect",
+      "bbox": [
+        36.0,
+        68.0,
+        204.0,
+        112.0
+      ],
+      "label": "Student Member\n(Browser /portal)",
+      "text_overflow": false
+    },
+    {
+      "id": "ll_1",
+      "kind": "rect",
+      "bbox": [
+        309.33,
+        68.0,
+        477.33,
+        112.0
+      ],
+      "label": "Next.js API\n(/api/member-card)",
+      "text_overflow": false
+    },
+    {
+      "id": "ll_2",
+      "kind": "rect",
+      "bbox": [
+        582.67,
+        68.0,
+        750.67,
+        112.0
+      ],
+      "label": "PostgreSQL\n(Memberships and Points)",
+      "text_overflow": false
+    },
+    {
+      "id": "ll_3",
+      "kind": "rect",
+      "bbox": [
+        856.0,
+        68.0,
+        1024.0,
+        112.0
+      ],
+      "label": "Crypto Verifier\n(/the-hoi-vien/[tok])",
+      "text_overflow": false
+    }
+  ],
+  "edges": [
+    {
+      "pts": [
+        [
+          120.0,
+          112.0
+        ],
+        [
+          120.0,
+          554.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "line",
+      "src_id": "ll_0",
+      "dst_id": "ll_bot_0"
+    },
+    {
+      "pts": [
+        [
+          393.33,
+          112.0
+        ],
+        [
+          393.33,
+          554.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "line",
+      "src_id": "ll_1",
+      "dst_id": "ll_bot_1"
+    },
+    {
+      "pts": [
+        [
+          666.67,
+          112.0
+        ],
+        [
+          666.67,
+          554.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "line",
+      "src_id": "ll_2",
+      "dst_id": "ll_bot_2"
+    },
+    {
+      "pts": [
+        [
+          940.0,
+          112.0
+        ],
+        [
+          940.0,
+          554.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "line",
+      "src_id": "ll_3",
+      "dst_id": "ll_bot_3"
+    },
+    {
+      "pts": [
+        [
+          126.0,
+          152.0
+        ],
+        [
+          387.33,
+          152.0
+        ]
+      ],
+      "label": "1. POST /api/member-card (memberId)",
+      "label_bbox": [
+        186.87,
+        124.3,
+        326.47,
+        151.7
+      ],
+      "marker": "arr",
+      "src_id": "",
+      "dst_id": ""
+    },
+    {
+      "pts": [
+        [
+          399.33,
+          192.0
+        ],
+        [
+          660.67,
+          192.0
+        ]
+      ],
+      "label": "2. Fetch Active Branch and Lifetime Points",
+      "label_bbox": [
+        465.6,
+        164.3,
+        594.4,
+        191.7
+      ],
+      "marker": "arr",
+      "src_id": "",
+      "dst_id": ""
+    },
+    {
+      "pts": [
+        [
+          660.67,
+          232.0
+        ],
+        [
+          399.33,
+          232.0
+        ]
+      ],
+      "label": "3. branch + 10-digit MSSV + pointSum",
+      "label_bbox": [
+        471.0,
+        204.3,
+        589.0,
+        231.7
+      ],
+      "marker": "vee",
+      "src_id": "",
+      "dst_id": ""
+    },
+    {
+      "pts": [
+        [
+          399.33,
+          300.0
+        ],
+        [
+          443.33,
+          300.0
+        ],
+        [
+          443.33,
+          320.0
+        ],
+        [
+          399.33,
+          320.0
+        ]
+      ],
+      "label": "4. Compute Tier Rank and Sign HMAC-SHA256",
+      "label_bbox": [
+        473.53,
+        296.3,
+        613.13,
+        323.7
+      ],
+      "marker": "arr",
+      "src_id": "",
+      "dst_id": ""
+    },
+    {
+      "pts": [
+        [
+          387.33,
+          358.0
+        ],
+        [
+          126.0,
+          358.0
+        ]
+      ],
+      "label": "5. Return Signed QR URL (HSV-<MSSV>)",
+      "label_bbox": [
+        189.57,
+        330.3,
+        323.77,
+        357.7
+      ],
+      "marker": "vee",
+      "src_id": "",
+      "dst_id": ""
+    },
+    {
+      "pts": [
+        [
+          126.0,
+          398.0
+        ],
+        [
+          934.0,
+          398.0
+        ]
+      ],
+      "label": "6. Verifier Scans QR -> GET /the-hoi-vien/[tok]",
+      "label_bbox": [
+        462.9,
+        370.3,
+        597.1,
+        397.7
+      ],
+      "marker": "arr",
+      "src_id": "",
+      "dst_id": ""
+    },
+    {
+      "pts": [
+        [
+          934.0,
+          438.0
+        ],
+        [
+          890.0,
+          438.0
+        ],
+        [
+          890.0,
+          458.0
+        ],
+        [
+          934.0,
+          458.0
+        ]
+      ],
+      "label": "7. Recompute HMAC + timingSafeEqual()",
+      "label_bbox": [
+        733.7,
+        434.3,
+        846.3,
+        461.7
+      ],
+      "marker": "arr",
+      "src_id": "",
+      "dst_id": ""
+    },
+    {
+      "pts": [
+        [
+          934.0,
+          496.0
+        ],
+        [
+          126.0,
+          496.0
+        ]
+      ],
+      "label": "8. Render Verified Card Snapshot",
+      "label_bbox": [
+        462.9,
+        468.3,
+        597.1,
+        495.7
+      ],
+      "marker": "vee",
+      "src_id": "",
+      "dst_id": ""
+    }
+  ]
+}

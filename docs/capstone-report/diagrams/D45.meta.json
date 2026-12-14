@@ -1,0 +1,300 @@
+{
+  "width": 1060,
+  "height": 575,
+  "shapes": [
+    {
+      "id": "ll_0",
+      "kind": "rect",
+      "bbox": [
+        36.0,
+        68.0,
+        204.0,
+        112.0
+      ],
+      "label": "Student Member\n(/portal / /cuoc-thi)",
+      "text_overflow": false
+    },
+    {
+      "id": "ll_1",
+      "kind": "rect",
+      "bbox": [
+        309.33,
+        68.0,
+        477.33,
+        112.0
+      ],
+      "label": "Exam Service\n(Next.js App)",
+      "text_overflow": false
+    },
+    {
+      "id": "ll_2",
+      "kind": "rect",
+      "bbox": [
+        582.67,
+        68.0,
+        750.67,
+        112.0
+      ],
+      "label": "Grading API\n(/api/contests/grade)",
+      "text_overflow": false
+    },
+    {
+      "id": "ll_3",
+      "kind": "rect",
+      "bbox": [
+        856.0,
+        68.0,
+        1024.0,
+        112.0
+      ],
+      "label": "Movement Wing\n(pt_tgpt Grader)",
+      "text_overflow": false
+    }
+  ],
+  "edges": [
+    {
+      "pts": [
+        [
+          120.0,
+          112.0
+        ],
+        [
+          120.0,
+          549.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "line",
+      "src_id": "ll_0",
+      "dst_id": "ll_bot_0"
+    },
+    {
+      "pts": [
+        [
+          393.33,
+          112.0
+        ],
+        [
+          393.33,
+          549.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "line",
+      "src_id": "ll_1",
+      "dst_id": "ll_bot_1"
+    },
+    {
+      "pts": [
+        [
+          666.67,
+          112.0
+        ],
+        [
+          666.67,
+          549.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "line",
+      "src_id": "ll_2",
+      "dst_id": "ll_bot_2"
+    },
+    {
+      "pts": [
+        [
+          940.0,
+          112.0
+        ],
+        [
+          940.0,
+          549.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "line",
+      "src_id": "ll_3",
+      "dst_id": "ll_bot_3"
+    },
+    {
+      "pts": [
+        [
+          126.0,
+          152.0
+        ],
+        [
+          387.33,
+          152.0
+        ]
+      ],
+      "label": "1. Start Contest -> Check Attempts and Snapshot",
+      "label_bbox": [
+        200.37,
+        118.7,
+        312.97,
+        157.3
+      ],
+      "marker": "arr",
+      "src_id": "",
+      "dst_id": ""
+    },
+    {
+      "pts": [
+        [
+          387.33,
+          192.0
+        ],
+        [
+          126.0,
+          192.0
+        ]
+      ],
+      "label": "2. Return Question Order and Deadline",
+      "label_bbox": [
+        186.87,
+        164.3,
+        326.47,
+        191.7
+      ],
+      "marker": "vee",
+      "src_id": "",
+      "dst_id": ""
+    },
+    {
+      "pts": [
+        [
+          126.0,
+          232.0
+        ],
+        [
+          387.33,
+          232.0
+        ]
+      ],
+      "label": "3. Save Answer Selection (Incremental Auto-Save)",
+      "label_bbox": [
+        186.87,
+        204.3,
+        326.47,
+        231.7
+      ],
+      "marker": "arr",
+      "src_id": "",
+      "dst_id": ""
+    },
+    {
+      "pts": [
+        [
+          126.0,
+          272.0
+        ],
+        [
+          387.33,
+          272.0
+        ]
+      ],
+      "label": "4. Submit Attempt (or Auto-Submit on Timeout)",
+      "label_bbox": [
+        189.57,
+        244.3,
+        323.77,
+        271.7
+      ],
+      "marker": "arr",
+      "src_id": "",
+      "dst_id": ""
+    },
+    {
+      "pts": [
+        [
+          399.33,
+          312.0
+        ],
+        [
+          660.67,
+          312.0
+        ]
+      ],
+      "label": "5. POST /api/contests/grade (Objective Key Check)",
+      "label_bbox": [
+        468.3,
+        278.7,
+        591.7,
+        317.3
+      ],
+      "marker": "arr",
+      "src_id": "",
+      "dst_id": ""
+    },
+    {
+      "pts": [
+        [
+          660.67,
+          352.0
+        ],
+        [
+          399.33,
+          352.0
+        ]
+      ],
+      "label": "6. Return Objective Score and Explanations",
+      "label_bbox": [
+        465.6,
+        324.3,
+        594.4,
+        351.7
+      ],
+      "marker": "vee",
+      "src_id": "",
+      "dst_id": ""
+    },
+    {
+      "pts": [
+        [
+          934.0,
+          420.0
+        ],
+        [
+          399.33,
+          420.0
+        ]
+      ],
+      "label": "7. Submit Manual Essay Scores (0-100 / Question)",
+      "label_bbox": [
+        602.27,
+        386.7,
+        731.07,
+        425.3
+      ],
+      "marker": "arr",
+      "src_id": "",
+      "dst_id": ""
+    },
+    {
+      "pts": [
+        [
+          387.33,
+          460.0
+        ],
+        [
+          126.0,
+          460.0
+        ]
+      ],
+      "label": "8. Publish Final Score, Pass Flag and Point Award",
+      "label_bbox": [
+        189.57,
+        426.7,
+        323.77,
+        465.3
+      ],
+      "marker": "vee",
+      "src_id": "",
+      "dst_id": ""
+    }
+  ]
+}

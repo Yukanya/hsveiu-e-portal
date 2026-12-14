@@ -1,0 +1,13 @@
+# CHAPTER 5. CONCLUSION AND FUTURE WORKS
+
+## 5.1 Conclusion
+
+This Capstone 1 project produced the system analysis, architectural design, normalized database specification, and verified web implementation of the **Students' Association of Eastern International University E-Portal and E-Office**. Built on Next.js 16, React 19, TypeScript, and PostgreSQL 16, the platform unifies three access-isolated zones (the Public E-Portal, the Student Member Portal at `/portal`, and the E-Office Workspace at `/workspace`) over a shared 33-table relational schema.
+
+Structured Data Flow Diagrams (Levels 0 to 2), strict UML 2.5 modeling (8 Use Case Diagrams, 26 Swimlane Activity Diagrams, and 3 Sequence Diagrams), and Third Normal Form database normalization translate EIU governance rules into deterministic software controls. Automated `@eiu.edu.vn` and `MSSV` parsing places incoming students into Branch `01`; stateless `HMAC-SHA256` tokens protect cross-device Digital Member Cards; dynamic delegation grants distribute departmental approval queues between the President and Vice-Chairs; daily peak concurrency checks prevent asset over-allocation; and the five-stage certificate dossier pipeline tracks attendance rosters through decision issuance. All 76 automated unit, workflow, and acceptance test cases pass without error.
+
+## 5.2 Future Works
+
+Five engineering milestones remain for Capstone 2 and institutional production deployment. First, executing the SQL migrations for all 33 normalized tables in production PostgreSQL, activating Supabase Row-Level Security policies per member and unit role, and shifting media uploads from local browser storage to signed private object buckets will enforce server-side authorization across distinct devices. Second, integrating EIU's Google Workspace OAuth 2.0 client restricted to `@eiu.edu.vn` alongside outbound email and push alerts will notify staff of SLA deadlines, returned dossiers, and approved member broadcasts in real time.
+
+Third, adding automated `.docx` and `.pdf` export pipelines for ascending `MSSV` certificate rosters and printable Appendix 2 e-certificates with optional authorized digital signature stamps will eliminate manual formatting after decision issuance. Fourth, aggregate Term II analytics dashboards will track branch SV5T registration rates, Green Event sustainability targets, and `HSVPoint` participation across faculties. Finally, packaging `/portal?section=activities` and QR check-in scanners as an offline-capable Progressive Web App (PWA) will support reliable attendance capture in outdoor campus venues with weak wireless coverage.

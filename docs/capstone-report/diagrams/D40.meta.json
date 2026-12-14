@@ -1,0 +1,293 @@
+{
+  "width": 1080,
+  "height": 728,
+  "shapes": [
+    {
+      "id": "s",
+      "kind": "start",
+      "bbox": [
+        212.67,
+        141.0,
+        232.67,
+        161.0
+      ],
+      "label": "start",
+      "text_overflow": false
+    },
+    {
+      "id": "sub",
+      "kind": "rect",
+      "bbox": [
+        123.67,
+        225.0,
+        321.67,
+        273.0
+      ],
+      "label": "Submit Consultation Ticket\nfor Department Area",
+      "text_overflow": false
+    },
+    {
+      "id": "d1",
+      "kind": "decision",
+      "bbox": [
+        438.0,
+        217.0,
+        642.0,
+        281.0
+      ],
+      "label": "Area Has\nDelegated VC?",
+      "text_overflow": false
+    },
+    {
+      "id": "clm",
+      "kind": "rect",
+      "bbox": [
+        441.0,
+        323.0,
+        639.0,
+        371.0
+      ],
+      "label": "First Responder VC Claims\nTicket (assignedTo)",
+      "text_overflow": false
+    },
+    {
+      "id": "d2",
+      "kind": "decision",
+      "bbox": [
+        438.0,
+        413.0,
+        642.0,
+        477.0
+      ],
+      "label": "VC Responds or\nEscalate to ct?",
+      "text_overflow": false
+    },
+    {
+      "id": "ct",
+      "kind": "rect",
+      "bbox": [
+        758.33,
+        421.0,
+        956.33,
+        469.0
+      ],
+      "label": "President Reviews and\nProvides Opinion / Decision",
+      "text_overflow": false
+    },
+    {
+      "id": "fin",
+      "kind": "rect",
+      "bbox": [
+        123.67,
+        519.0,
+        321.67,
+        567.0
+      ],
+      "label": "Receive Final Consultation\nOutcome and Audit Trail",
+      "text_overflow": false
+    },
+    {
+      "id": "end",
+      "kind": "end",
+      "bbox": [
+        210.67,
+        629.0,
+        234.67,
+        653.0
+      ],
+      "label": "end",
+      "text_overflow": false
+    }
+  ],
+  "edges": [
+    {
+      "pts": [
+        [
+          222.67,
+          161.0
+        ],
+        [
+          222.67,
+          225.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "s",
+      "dst_id": "sub"
+    },
+    {
+      "pts": [
+        [
+          321.67,
+          249.0
+        ],
+        [
+          438.0,
+          249.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "sub",
+      "dst_id": "d1"
+    },
+    {
+      "pts": [
+        [
+          540.0,
+          281.0
+        ],
+        [
+          540.0,
+          323.0
+        ]
+      ],
+      "label": "[Yes]",
+      "label_bbox": [
+        521.5,
+        293.9,
+        558.5,
+        310.1
+      ],
+      "marker": "arr",
+      "src_id": "d1",
+      "dst_id": "clm"
+    },
+    {
+      "pts": [
+        [
+          642.0,
+          249.0
+        ],
+        [
+          1032.0,
+          249.0
+        ],
+        [
+          1032.0,
+          445.0
+        ],
+        [
+          956.33,
+          445.0
+        ]
+      ],
+      "label": "[None -> ct]",
+      "label_bbox": [
+        994.6,
+        338.9,
+        1069.4,
+        355.1
+      ],
+      "marker": "arr",
+      "src_id": "d1",
+      "dst_id": "ct"
+    },
+    {
+      "pts": [
+        [
+          540.0,
+          371.0
+        ],
+        [
+          540.0,
+          413.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "clm",
+      "dst_id": "d2"
+    },
+    {
+      "pts": [
+        [
+          642.0,
+          445.0
+        ],
+        [
+          758.33,
+          445.0
+        ]
+      ],
+      "label": "[Escalate ct]",
+      "label_bbox": [
+        660.07,
+        436.9,
+        740.27,
+        453.1
+      ],
+      "marker": "arr",
+      "src_id": "d2",
+      "dst_id": "ct"
+    },
+    {
+      "pts": [
+        [
+          540.0,
+          477.0
+        ],
+        [
+          540.0,
+          543.0
+        ],
+        [
+          321.67,
+          543.0
+        ]
+      ],
+      "label": "[VC Finalize]",
+      "label_bbox": [
+        390.73,
+        534.9,
+        470.93,
+        551.1
+      ],
+      "marker": "arr",
+      "src_id": "d2",
+      "dst_id": "fin"
+    },
+    {
+      "pts": [
+        [
+          857.33,
+          469.0
+        ],
+        [
+          857.33,
+          543.0
+        ],
+        [
+          321.67,
+          543.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "ct",
+      "dst_id": "fin"
+    },
+    {
+      "pts": [
+        [
+          222.67,
+          567.0
+        ],
+        [
+          222.67,
+          629.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "fin",
+      "dst_id": "end"
+    }
+  ]
+}

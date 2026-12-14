@@ -1,0 +1,359 @@
+{
+  "width": 1080,
+  "height": 826,
+  "shapes": [
+    {
+      "id": "s",
+      "kind": "start",
+      "bbox": [
+        212.67,
+        141.0,
+        232.67,
+        161.0
+      ],
+      "label": "start",
+      "text_overflow": false
+    },
+    {
+      "id": "ap",
+      "kind": "rect",
+      "bbox": [
+        123.67,
+        225.0,
+        321.67,
+        273.0
+      ],
+      "label": "Submit Join Application\nwith Motivation Note",
+      "text_overflow": false
+    },
+    {
+      "id": "q",
+      "kind": "rect",
+      "bbox": [
+        441.0,
+        225.0,
+        639.0,
+        273.0
+      ],
+      "label": "Review Pending\nApplicant Queue",
+      "text_overflow": false
+    },
+    {
+      "id": "d1",
+      "kind": "decision",
+      "bbox": [
+        438.0,
+        315.0,
+        642.0,
+        379.0
+      ],
+      "label": "Unit Accepts\nApplicant?",
+      "text_overflow": false
+    },
+    {
+      "id": "rj1",
+      "kind": "rect",
+      "bbox": [
+        123.67,
+        323.0,
+        321.67,
+        371.0
+      ],
+      "label": "Receive Club Rejection\nNotification",
+      "text_overflow": false
+    },
+    {
+      "id": "fw",
+      "kind": "rect",
+      "bbox": [
+        441.0,
+        421.0,
+        639.0,
+        469.0
+      ],
+      "label": "Forward Membership\nRequest to TCXDH",
+      "text_overflow": false
+    },
+    {
+      "id": "d2",
+      "kind": "decision",
+      "bbox": [
+        755.33,
+        413.0,
+        959.33,
+        477.0
+      ],
+      "label": "TCXDH Approves\nAddition?",
+      "text_overflow": false
+    },
+    {
+      "id": "ins",
+      "kind": "db",
+      "bbox": [
+        758.33,
+        519.0,
+        956.33,
+        567.0
+      ],
+      "label": "Insert Club Membership\nand Update Audit History",
+      "text_overflow": false
+    },
+    {
+      "id": "rj2",
+      "kind": "db",
+      "bbox": [
+        758.33,
+        617.0,
+        956.33,
+        665.0
+      ],
+      "label": "Mark Rejected and\nPreserve Application Log",
+      "text_overflow": false
+    },
+    {
+      "id": "end",
+      "kind": "end",
+      "bbox": [
+        528.0,
+        727.0,
+        552.0,
+        751.0
+      ],
+      "label": "end",
+      "text_overflow": false
+    }
+  ],
+  "edges": [
+    {
+      "pts": [
+        [
+          222.67,
+          161.0
+        ],
+        [
+          222.67,
+          225.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "s",
+      "dst_id": "ap"
+    },
+    {
+      "pts": [
+        [
+          321.67,
+          249.0
+        ],
+        [
+          441.0,
+          249.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "ap",
+      "dst_id": "q"
+    },
+    {
+      "pts": [
+        [
+          540.0,
+          273.0
+        ],
+        [
+          540.0,
+          315.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "q",
+      "dst_id": "d1"
+    },
+    {
+      "pts": [
+        [
+          438.0,
+          347.0
+        ],
+        [
+          321.67,
+          347.0
+        ]
+      ],
+      "label": "[Reject]",
+      "label_bbox": [
+        353.23,
+        338.9,
+        406.43,
+        355.1
+      ],
+      "marker": "arr",
+      "src_id": "d1",
+      "dst_id": "rj1"
+    },
+    {
+      "pts": [
+        [
+          123.67,
+          347.0
+        ],
+        [
+          48.0,
+          347.0
+        ],
+        [
+          48.0,
+          739.0
+        ],
+        [
+          528.0,
+          739.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "rj1",
+      "dst_id": "end"
+    },
+    {
+      "pts": [
+        [
+          540.0,
+          379.0
+        ],
+        [
+          540.0,
+          421.0
+        ]
+      ],
+      "label": "[Accept]",
+      "label_bbox": [
+        513.4,
+        391.9,
+        566.6,
+        408.1
+      ],
+      "marker": "arr",
+      "src_id": "d1",
+      "dst_id": "fw"
+    },
+    {
+      "pts": [
+        [
+          639.0,
+          445.0
+        ],
+        [
+          755.33,
+          445.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "fw",
+      "dst_id": "d2"
+    },
+    {
+      "pts": [
+        [
+          857.33,
+          477.0
+        ],
+        [
+          857.33,
+          519.0
+        ]
+      ],
+      "label": "[Approve]",
+      "label_bbox": [
+        828.03,
+        489.9,
+        886.63,
+        506.1
+      ],
+      "marker": "arr",
+      "src_id": "d2",
+      "dst_id": "ins"
+    },
+    {
+      "pts": [
+        [
+          959.33,
+          445.0
+        ],
+        [
+          1032.0,
+          445.0
+        ],
+        [
+          1032.0,
+          641.0
+        ],
+        [
+          956.33,
+          641.0
+        ]
+      ],
+      "label": "[Reject]",
+      "label_bbox": [
+        1005.4,
+        534.9,
+        1058.6,
+        551.1
+      ],
+      "marker": "arr",
+      "src_id": "d2",
+      "dst_id": "rj2"
+    },
+    {
+      "pts": [
+        [
+          758.33,
+          543.0
+        ],
+        [
+          540.0,
+          543.0
+        ],
+        [
+          540.0,
+          727.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "ins",
+      "dst_id": "end"
+    },
+    {
+      "pts": [
+        [
+          857.33,
+          665.0
+        ],
+        [
+          857.33,
+          739.0
+        ],
+        [
+          552.0,
+          739.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "rj2",
+      "dst_id": "end"
+    }
+  ]
+}

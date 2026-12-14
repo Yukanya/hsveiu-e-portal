@@ -1,0 +1,363 @@
+{
+  "width": 1080,
+  "height": 924,
+  "shapes": [
+    {
+      "id": "s",
+      "kind": "start",
+      "bbox": [
+        212.67,
+        141.0,
+        232.67,
+        161.0
+      ],
+      "label": "start",
+      "text_overflow": false
+    },
+    {
+      "id": "v",
+      "kind": "rect",
+      "bbox": [
+        123.67,
+        225.0,
+        321.67,
+        273.0
+      ],
+      "label": "View Waiting Admission\nRequests for Branch",
+      "text_overflow": false
+    },
+    {
+      "id": "d1",
+      "kind": "decision",
+      "bbox": [
+        120.67,
+        315.0,
+        324.67,
+        379.0
+      ],
+      "label": "Admit or\nPropose Reject?",
+      "text_overflow": false
+    },
+    {
+      "id": "adm",
+      "kind": "rect",
+      "bbox": [
+        441.0,
+        323.0,
+        639.0,
+        371.0
+      ],
+      "label": "Create Branch Membership\nand Set Request Approved",
+      "text_overflow": false
+    },
+    {
+      "id": "rsn",
+      "kind": "rect",
+      "bbox": [
+        123.67,
+        421.0,
+        321.67,
+        469.0
+      ],
+      "label": "Enter Mandatory\nRejection Reason",
+      "text_overflow": false
+    },
+    {
+      "id": "esc",
+      "kind": "rect",
+      "bbox": [
+        441.0,
+        421.0,
+        639.0,
+        469.0
+      ],
+      "label": "Set Status = review\nand Notify TCXDH",
+      "text_overflow": false
+    },
+    {
+      "id": "rev",
+      "kind": "decision",
+      "bbox": [
+        755.33,
+        511.0,
+        959.33,
+        575.0
+      ],
+      "label": "TCXDH Approves\nRejection?",
+      "text_overflow": false
+    },
+    {
+      "id": "ret",
+      "kind": "rect",
+      "bbox": [
+        441.0,
+        617.0,
+        639.0,
+        665.0
+      ],
+      "label": "Return Request to\nWaiting Queue",
+      "text_overflow": false
+    },
+    {
+      "id": "rej",
+      "kind": "rect",
+      "bbox": [
+        441.0,
+        715.0,
+        639.0,
+        763.0
+      ],
+      "label": "Mark Final Rejected\nand Notify Member",
+      "text_overflow": false
+    },
+    {
+      "id": "end",
+      "kind": "end",
+      "bbox": [
+        528.0,
+        825.0,
+        552.0,
+        849.0
+      ],
+      "label": "end",
+      "text_overflow": false
+    }
+  ],
+  "edges": [
+    {
+      "pts": [
+        [
+          222.67,
+          161.0
+        ],
+        [
+          222.67,
+          225.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "s",
+      "dst_id": "v"
+    },
+    {
+      "pts": [
+        [
+          222.67,
+          273.0
+        ],
+        [
+          222.67,
+          315.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "v",
+      "dst_id": "d1"
+    },
+    {
+      "pts": [
+        [
+          324.67,
+          347.0
+        ],
+        [
+          441.0,
+          347.0
+        ]
+      ],
+      "label": "[Admit]",
+      "label_bbox": [
+        358.93,
+        338.9,
+        406.73,
+        355.1
+      ],
+      "marker": "arr",
+      "src_id": "d1",
+      "dst_id": "adm"
+    },
+    {
+      "pts": [
+        [
+          639.0,
+          347.0
+        ],
+        [
+          1032.0,
+          347.0
+        ],
+        [
+          1032.0,
+          837.0
+        ],
+        [
+          552.0,
+          837.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "adm",
+      "dst_id": "end"
+    },
+    {
+      "pts": [
+        [
+          222.67,
+          379.0
+        ],
+        [
+          222.67,
+          421.0
+        ]
+      ],
+      "label": "[Reject]",
+      "label_bbox": [
+        196.07,
+        391.9,
+        249.27,
+        408.1
+      ],
+      "marker": "arr",
+      "src_id": "d1",
+      "dst_id": "rsn"
+    },
+    {
+      "pts": [
+        [
+          321.67,
+          445.0
+        ],
+        [
+          441.0,
+          445.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "rsn",
+      "dst_id": "esc"
+    },
+    {
+      "pts": [
+        [
+          540.0,
+          469.0
+        ],
+        [
+          540.0,
+          543.0
+        ],
+        [
+          755.33,
+          543.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "esc",
+      "dst_id": "rev"
+    },
+    {
+      "pts": [
+        [
+          857.33,
+          575.0
+        ],
+        [
+          857.33,
+          641.0
+        ],
+        [
+          639.0,
+          641.0
+        ]
+      ],
+      "label": "[Overrule]",
+      "label_bbox": [
+        716.17,
+        632.9,
+        780.17,
+        649.1
+      ],
+      "marker": "arr",
+      "src_id": "rev",
+      "dst_id": "ret"
+    },
+    {
+      "pts": [
+        [
+          639.0,
+          641.0
+        ],
+        [
+          678.67,
+          641.0
+        ],
+        [
+          678.67,
+          837.0
+        ],
+        [
+          552.0,
+          837.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "ret",
+      "dst_id": "end"
+    },
+    {
+      "pts": [
+        [
+          857.33,
+          575.0
+        ],
+        [
+          857.33,
+          739.0
+        ],
+        [
+          639.0,
+          739.0
+        ]
+      ],
+      "label": "[Approve]",
+      "label_bbox": [
+        718.87,
+        730.9,
+        777.47,
+        747.1
+      ],
+      "marker": "arr",
+      "src_id": "rev",
+      "dst_id": "rej"
+    },
+    {
+      "pts": [
+        [
+          540.0,
+          763.0
+        ],
+        [
+          540.0,
+          825.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "rej",
+      "dst_id": "end"
+    }
+  ]
+}

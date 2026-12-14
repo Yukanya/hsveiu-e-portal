@@ -1,0 +1,355 @@
+{
+  "width": 1080,
+  "height": 826,
+  "shapes": [
+    {
+      "id": "s",
+      "kind": "start",
+      "bbox": [
+        212.67,
+        141.0,
+        232.67,
+        161.0
+      ],
+      "label": "start",
+      "text_overflow": false
+    },
+    {
+      "id": "op",
+      "kind": "rect",
+      "bbox": [
+        123.67,
+        225.0,
+        321.67,
+        273.0
+      ],
+      "label": "Open Timed QR Session\n(Generate Event Code and Expiry)",
+      "text_overflow": false
+    },
+    {
+      "id": "sc",
+      "kind": "rect",
+      "bbox": [
+        441.0,
+        225.0,
+        639.0,
+        273.0
+      ],
+      "label": "Scan QR via Camera\n(/portal?checkin=...)",
+      "text_overflow": false
+    },
+    {
+      "id": "d1",
+      "kind": "decision",
+      "bbox": [
+        755.33,
+        315.0,
+        959.33,
+        379.0
+      ],
+      "label": "Session Open and\nNot Expired?",
+      "text_overflow": false
+    },
+    {
+      "id": "ex",
+      "kind": "rect",
+      "bbox": [
+        441.0,
+        323.0,
+        639.0,
+        371.0
+      ],
+      "label": "Show Expired or Closed\nQR Error",
+      "text_overflow": false
+    },
+    {
+      "id": "d2",
+      "kind": "decision",
+      "bbox": [
+        755.33,
+        413.0,
+        959.33,
+        477.0
+      ],
+      "label": "Registered and Not\nChecked In?",
+      "text_overflow": false
+    },
+    {
+      "id": "dp",
+      "kind": "rect",
+      "bbox": [
+        441.0,
+        421.0,
+        639.0,
+        469.0
+      ],
+      "label": "Block Duplicate or\nUnregistered Scan",
+      "text_overflow": false
+    },
+    {
+      "id": "mk",
+      "kind": "db",
+      "bbox": [
+        758.33,
+        519.0,
+        956.33,
+        567.0
+      ],
+      "label": "Set Registration = present and\nAward HSVPoint Once (TX)",
+      "text_overflow": false
+    },
+    {
+      "id": "cl",
+      "kind": "rect",
+      "bbox": [
+        123.67,
+        617.0,
+        321.67,
+        665.0
+      ],
+      "label": "Close Session and Lock QR\n(Sorted by 10-Digit MSSV)",
+      "text_overflow": false
+    },
+    {
+      "id": "end",
+      "kind": "end",
+      "bbox": [
+        210.67,
+        727.0,
+        234.67,
+        751.0
+      ],
+      "label": "end",
+      "text_overflow": false
+    }
+  ],
+  "edges": [
+    {
+      "pts": [
+        [
+          222.67,
+          161.0
+        ],
+        [
+          222.67,
+          225.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "s",
+      "dst_id": "op"
+    },
+    {
+      "pts": [
+        [
+          321.67,
+          249.0
+        ],
+        [
+          441.0,
+          249.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "op",
+      "dst_id": "sc"
+    },
+    {
+      "pts": [
+        [
+          639.0,
+          249.0
+        ],
+        [
+          857.33,
+          249.0
+        ],
+        [
+          857.33,
+          315.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "sc",
+      "dst_id": "d1"
+    },
+    {
+      "pts": [
+        [
+          755.33,
+          347.0
+        ],
+        [
+          639.0,
+          347.0
+        ]
+      ],
+      "label": "[Expired]",
+      "label_bbox": [
+        667.87,
+        338.9,
+        726.47,
+        355.1
+      ],
+      "marker": "arr",
+      "src_id": "d1",
+      "dst_id": "ex"
+    },
+    {
+      "pts": [
+        [
+          441.0,
+          347.0
+        ],
+        [
+          48.0,
+          347.0
+        ],
+        [
+          48.0,
+          739.0
+        ],
+        [
+          210.67,
+          739.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "ex",
+      "dst_id": "end"
+    },
+    {
+      "pts": [
+        [
+          857.33,
+          379.0
+        ],
+        [
+          857.33,
+          413.0
+        ]
+      ],
+      "label": "[Active]",
+      "label_bbox": [
+        830.73,
+        387.9,
+        883.93,
+        404.1
+      ],
+      "marker": "arr",
+      "src_id": "d1",
+      "dst_id": "d2"
+    },
+    {
+      "pts": [
+        [
+          755.33,
+          445.0
+        ],
+        [
+          639.0,
+          445.0
+        ]
+      ],
+      "label": "[No]",
+      "label_bbox": [
+        681.37,
+        436.9,
+        712.97,
+        453.1
+      ],
+      "marker": "arr",
+      "src_id": "d2",
+      "dst_id": "dp"
+    },
+    {
+      "pts": [
+        [
+          540.0,
+          469.0
+        ],
+        [
+          540.0,
+          739.0
+        ],
+        [
+          234.67,
+          739.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "dp",
+      "dst_id": "end"
+    },
+    {
+      "pts": [
+        [
+          857.33,
+          477.0
+        ],
+        [
+          857.33,
+          519.0
+        ]
+      ],
+      "label": "[Yes]",
+      "label_bbox": [
+        838.83,
+        489.9,
+        875.83,
+        506.1
+      ],
+      "marker": "arr",
+      "src_id": "d2",
+      "dst_id": "mk"
+    },
+    {
+      "pts": [
+        [
+          857.33,
+          567.0
+        ],
+        [
+          857.33,
+          641.0
+        ],
+        [
+          321.67,
+          641.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "mk",
+      "dst_id": "cl"
+    },
+    {
+      "pts": [
+        [
+          222.67,
+          665.0
+        ],
+        [
+          222.67,
+          727.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "cl",
+      "dst_id": "end"
+    }
+  ]
+}

@@ -1,0 +1,598 @@
+{
+  "width": 1160,
+  "height": 620,
+  "shapes": [
+    {
+      "id": "actor_1",
+      "kind": "actor",
+      "bbox": [
+        50,
+        143,
+        146,
+        227.35
+      ],
+      "label": "Grassroots Unit\n(Branch / Club)",
+      "text_overflow": false,
+      "cx": 98,
+      "cy": 175,
+      "fig_bbox": [
+        80.0,
+        143.0,
+        116.0,
+        197.0
+      ]
+    },
+    {
+      "id": "actor_2",
+      "kind": "actor",
+      "bbox": [
+        50,
+        383,
+        146,
+        467.35
+      ],
+      "label": "Specialized Dept\n(TG / PT / TCXDH)",
+      "text_overflow": false,
+      "cx": 98,
+      "cy": 415,
+      "fig_bbox": [
+        80.0,
+        383.0,
+        116.0,
+        437.0
+      ]
+    },
+    {
+      "id": "actor_3",
+      "kind": "actor",
+      "bbox": [
+        1014,
+        143,
+        1110,
+        221.17
+      ],
+      "label": "Office (vphsv)",
+      "text_overflow": false,
+      "cx": 1062,
+      "cy": 175,
+      "fig_bbox": [
+        1044.0,
+        143.0,
+        1080.0,
+        197.0
+      ]
+    },
+    {
+      "id": "actor_4",
+      "kind": "actor",
+      "bbox": [
+        1014,
+        383,
+        1110,
+        467.35
+      ],
+      "label": "President / Vice-Chair",
+      "text_overflow": false,
+      "cx": 1062,
+      "cy": 415,
+      "fig_bbox": [
+        1044.0,
+        383.0,
+        1080.0,
+        437.0
+      ]
+    },
+    {
+      "id": "uc_5",
+      "kind": "usecase",
+      "bbox": [
+        280,
+        98,
+        536,
+        150
+      ],
+      "label": "Manage Work Calendar\nand 3-Col Kanban Tasks",
+      "text_overflow": false,
+      "cx": 408,
+      "cy": 124,
+      "rx": 128,
+      "ry": 26
+    },
+    {
+      "id": "uc_6",
+      "kind": "usecase",
+      "bbox": [
+        280,
+        180,
+        536,
+        232
+      ],
+      "label": "Send Inter-Unit Ticket\nand Direct Unit Notice",
+      "text_overflow": false,
+      "cx": 408,
+      "cy": 206,
+      "rx": 128,
+      "ry": 26
+    },
+    {
+      "id": "uc_7",
+      "kind": "usecase",
+      "bbox": [
+        280,
+        264,
+        536,
+        316
+      ],
+      "label": "Request Asset Loan\nor Room Booking",
+      "text_overflow": false,
+      "cx": 408,
+      "cy": 290,
+      "rx": 128,
+      "ry": 26
+    },
+    {
+      "id": "uc_8",
+      "kind": "usecase",
+      "bbox": [
+        628,
+        264,
+        876,
+        316
+      ],
+      "label": "Review, Handover and\nReturn Facilities",
+      "text_overflow": false,
+      "cx": 752,
+      "cy": 290,
+      "rx": 124,
+      "ry": 26
+    },
+    {
+      "id": "uc_9",
+      "kind": "usecase",
+      "bbox": [
+        280,
+        348,
+        536,
+        400
+      ],
+      "label": "Submit Standing\nConsultation Request",
+      "text_overflow": false,
+      "cx": 408,
+      "cy": 374,
+      "rx": 128,
+      "ry": 26
+    },
+    {
+      "id": "uc_10",
+      "kind": "usecase",
+      "bbox": [
+        628,
+        348,
+        876,
+        400
+      ],
+      "label": "Respond or Escalate\nto President",
+      "text_overflow": false,
+      "cx": 752,
+      "cy": 374,
+      "rx": 124,
+      "ry": 26
+    },
+    {
+      "id": "uc_11",
+      "kind": "usecase",
+      "bbox": [
+        280,
+        430,
+        536,
+        482
+      ],
+      "label": "Publish Report Request\nand Extend / Return",
+      "text_overflow": false,
+      "cx": 408,
+      "cy": 456,
+      "rx": 128,
+      "ry": 26
+    },
+    {
+      "id": "uc_12",
+      "kind": "usecase",
+      "bbox": [
+        280,
+        508,
+        536,
+        560
+      ],
+      "label": "Submit Dynamic or\nAd-Hoc Unit Report",
+      "text_overflow": false,
+      "cx": 408,
+      "cy": 534,
+      "rx": 128,
+      "ry": 26
+    },
+    {
+      "id": "uc_13",
+      "kind": "usecase",
+      "bbox": [
+        628,
+        470,
+        876,
+        522
+      ],
+      "label": "Monitor 6-Level Notices\nand Clean Orphan Files",
+      "text_overflow": false,
+      "cx": 752,
+      "cy": 496,
+      "rx": 124,
+      "ry": 26
+    }
+  ],
+  "edges": [
+    {
+      "pts": [
+        [
+          116.0,
+          175.0
+        ],
+        [
+          236,
+          175.0
+        ],
+        [
+          236,
+          124
+        ],
+        [
+          280,
+          124
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "none",
+      "src_id": "actor_1",
+      "dst_id": "uc_5"
+    },
+    {
+      "pts": [
+        [
+          116.0,
+          175.0
+        ],
+        [
+          236,
+          175.0
+        ],
+        [
+          236,
+          206
+        ],
+        [
+          280,
+          206
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "none",
+      "src_id": "actor_1",
+      "dst_id": "uc_6"
+    },
+    {
+      "pts": [
+        [
+          116.0,
+          175.0
+        ],
+        [
+          236,
+          175.0
+        ],
+        [
+          236,
+          290
+        ],
+        [
+          280,
+          290
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "none",
+      "src_id": "actor_1",
+      "dst_id": "uc_7"
+    },
+    {
+      "pts": [
+        [
+          116.0,
+          175.0
+        ],
+        [
+          236,
+          175.0
+        ],
+        [
+          236,
+          534
+        ],
+        [
+          280,
+          534
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "none",
+      "src_id": "actor_1",
+      "dst_id": "uc_12"
+    },
+    {
+      "pts": [
+        [
+          116.0,
+          415.0
+        ],
+        [
+          254,
+          415.0
+        ],
+        [
+          254,
+          124
+        ],
+        [
+          280,
+          124
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "none",
+      "src_id": "actor_2",
+      "dst_id": "uc_5"
+    },
+    {
+      "pts": [
+        [
+          116.0,
+          415.0
+        ],
+        [
+          254,
+          415.0
+        ],
+        [
+          254,
+          206
+        ],
+        [
+          280,
+          206
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "none",
+      "src_id": "actor_2",
+      "dst_id": "uc_6"
+    },
+    {
+      "pts": [
+        [
+          116.0,
+          415.0
+        ],
+        [
+          254,
+          415.0
+        ],
+        [
+          254,
+          290
+        ],
+        [
+          280,
+          290
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "none",
+      "src_id": "actor_2",
+      "dst_id": "uc_7"
+    },
+    {
+      "pts": [
+        [
+          116.0,
+          415.0
+        ],
+        [
+          254,
+          415.0
+        ],
+        [
+          254,
+          374
+        ],
+        [
+          280,
+          374
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "none",
+      "src_id": "actor_2",
+      "dst_id": "uc_9"
+    },
+    {
+      "pts": [
+        [
+          116.0,
+          415.0
+        ],
+        [
+          254,
+          415.0
+        ],
+        [
+          254,
+          456
+        ],
+        [
+          280,
+          456
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "none",
+      "src_id": "actor_2",
+      "dst_id": "uc_11"
+    },
+    {
+      "pts": [
+        [
+          1044.0,
+          175.0
+        ],
+        [
+          912,
+          175.0
+        ],
+        [
+          912,
+          290
+        ],
+        [
+          876,
+          290
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "none",
+      "src_id": "actor_3",
+      "dst_id": "uc_8"
+    },
+    {
+      "pts": [
+        [
+          1044.0,
+          415.0
+        ],
+        [
+          912,
+          415.0
+        ],
+        [
+          912,
+          374
+        ],
+        [
+          876,
+          374
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "none",
+      "src_id": "actor_4",
+      "dst_id": "uc_10"
+    },
+    {
+      "pts": [
+        [
+          1044.0,
+          415.0
+        ],
+        [
+          912,
+          415.0
+        ],
+        [
+          912,
+          496
+        ],
+        [
+          876,
+          496
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "none",
+      "src_id": "actor_4",
+      "dst_id": "uc_13"
+    },
+    {
+      "pts": [
+        [
+          536.0,
+          290.0
+        ],
+        [
+          628.0,
+          290.0
+        ]
+      ],
+      "label": "<<include>>",
+      "label_bbox": [
+        547.3,
+        281.9,
+        616.7,
+        298.1
+      ],
+      "marker": "vee",
+      "src_id": "uc_7",
+      "dst_id": "uc_8"
+    },
+    {
+      "pts": [
+        [
+          536.0,
+          374.0
+        ],
+        [
+          628.0,
+          374.0
+        ]
+      ],
+      "label": "<<include>>",
+      "label_bbox": [
+        547.3,
+        365.9,
+        616.7,
+        382.1
+      ],
+      "marker": "vee",
+      "src_id": "uc_9",
+      "dst_id": "uc_10"
+    },
+    {
+      "pts": [
+        [
+          408.0,
+          508.0
+        ],
+        [
+          408.0,
+          482.0
+        ]
+      ],
+      "label": "<<extend>>",
+      "label_bbox": [
+        376.0,
+        486.9,
+        440.0,
+        503.1
+      ],
+      "marker": "vee",
+      "src_id": "uc_12",
+      "dst_id": "uc_11"
+    }
+  ]
+}

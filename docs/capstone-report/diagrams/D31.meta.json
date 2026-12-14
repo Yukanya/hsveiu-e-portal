@@ -1,0 +1,326 @@
+{
+  "width": 1080,
+  "height": 826,
+  "shapes": [
+    {
+      "id": "s",
+      "kind": "start",
+      "bbox": [
+        212.67,
+        141.0,
+        232.67,
+        161.0
+      ],
+      "label": "start",
+      "text_overflow": false
+    },
+    {
+      "id": "d1",
+      "kind": "decision",
+      "bbox": [
+        120.67,
+        217.0,
+        324.67,
+        281.0
+      ],
+      "label": "Unit Notice or\nQuick Broadcast?",
+      "text_overflow": false
+    },
+    {
+      "id": "un",
+      "kind": "rect",
+      "bbox": [
+        441.0,
+        225.0,
+        639.0,
+        273.0
+      ],
+      "label": "Send Immediately to\nSelected Unit Members",
+      "text_overflow": false
+    },
+    {
+      "id": "qb",
+      "kind": "rect",
+      "bbox": [
+        123.67,
+        323.0,
+        321.67,
+        371.0
+      ],
+      "label": "Filter Target Audience and\nFreeze Recipient Snapshot",
+      "text_overflow": false
+    },
+    {
+      "id": "rt",
+      "kind": "rect",
+      "bbox": [
+        441.0,
+        323.0,
+        639.0,
+        371.0
+      ],
+      "label": "Route to Delegated VC\n(or Chair if Unassigned)",
+      "text_overflow": false
+    },
+    {
+      "id": "d2",
+      "kind": "decision",
+      "bbox": [
+        755.33,
+        413.0,
+        959.33,
+        477.0
+      ],
+      "label": "Standing Approver\nApproves Post?",
+      "text_overflow": false
+    },
+    {
+      "id": "rj",
+      "kind": "rect",
+      "bbox": [
+        441.0,
+        519.0,
+        639.0,
+        567.0
+      ],
+      "label": "Set Rejected + Reason\n(Hidden from Members)",
+      "text_overflow": false
+    },
+    {
+      "id": "sn",
+      "kind": "rect",
+      "bbox": [
+        758.33,
+        617.0,
+        956.33,
+        665.0
+      ],
+      "label": "Set Sent and Deliver to\nMember Notification Bells",
+      "text_overflow": false
+    },
+    {
+      "id": "end",
+      "kind": "end",
+      "bbox": [
+        528.0,
+        727.0,
+        552.0,
+        751.0
+      ],
+      "label": "end",
+      "text_overflow": false
+    }
+  ],
+  "edges": [
+    {
+      "pts": [
+        [
+          222.67,
+          161.0
+        ],
+        [
+          222.67,
+          217.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "s",
+      "dst_id": "d1"
+    },
+    {
+      "pts": [
+        [
+          324.67,
+          249.0
+        ],
+        [
+          441.0,
+          249.0
+        ]
+      ],
+      "label": "[Unit]",
+      "label_bbox": [
+        361.63,
+        240.9,
+        404.03,
+        257.1
+      ],
+      "marker": "arr",
+      "src_id": "d1",
+      "dst_id": "un"
+    },
+    {
+      "pts": [
+        [
+          639.0,
+          249.0
+        ],
+        [
+          1032.0,
+          249.0
+        ],
+        [
+          1032.0,
+          739.0
+        ],
+        [
+          552.0,
+          739.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "un",
+      "dst_id": "end"
+    },
+    {
+      "pts": [
+        [
+          222.67,
+          281.0
+        ],
+        [
+          222.67,
+          323.0
+        ]
+      ],
+      "label": "[Quick Broadcast]",
+      "label_bbox": [
+        171.77,
+        293.9,
+        273.57,
+        310.1
+      ],
+      "marker": "arr",
+      "src_id": "d1",
+      "dst_id": "qb"
+    },
+    {
+      "pts": [
+        [
+          321.67,
+          347.0
+        ],
+        [
+          441.0,
+          347.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "qb",
+      "dst_id": "rt"
+    },
+    {
+      "pts": [
+        [
+          540.0,
+          371.0
+        ],
+        [
+          540.0,
+          445.0
+        ],
+        [
+          755.33,
+          445.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "rt",
+      "dst_id": "d2"
+    },
+    {
+      "pts": [
+        [
+          857.33,
+          477.0
+        ],
+        [
+          857.33,
+          543.0
+        ],
+        [
+          639.0,
+          543.0
+        ]
+      ],
+      "label": "[Reject]",
+      "label_bbox": [
+        721.57,
+        534.9,
+        774.77,
+        551.1
+      ],
+      "marker": "arr",
+      "src_id": "d2",
+      "dst_id": "rj"
+    },
+    {
+      "pts": [
+        [
+          857.33,
+          477.0
+        ],
+        [
+          857.33,
+          617.0
+        ]
+      ],
+      "label": "[Approve]",
+      "label_bbox": [
+        828.03,
+        538.9,
+        886.63,
+        555.1
+      ],
+      "marker": "arr",
+      "src_id": "d2",
+      "dst_id": "sn"
+    },
+    {
+      "pts": [
+        [
+          540.0,
+          567.0
+        ],
+        [
+          540.0,
+          727.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "rj",
+      "dst_id": "end"
+    },
+    {
+      "pts": [
+        [
+          857.33,
+          665.0
+        ],
+        [
+          857.33,
+          739.0
+        ],
+        [
+          552.0,
+          739.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "sn",
+      "dst_id": "end"
+    }
+  ]
+}

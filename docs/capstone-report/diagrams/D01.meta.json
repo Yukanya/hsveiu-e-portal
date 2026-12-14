@@ -1,0 +1,342 @@
+{
+  "width": 1040,
+  "height": 680,
+  "shapes": [
+    {
+      "id": "rect_1",
+      "kind": "rect",
+      "bbox": [
+        68,
+        86,
+        274,
+        160
+      ],
+      "label": "Public E-Portal\n/  /gioi-thieu  /to-chuc\n/tin-tuc  /su-kien  /van-ban",
+      "text_overflow": false
+    },
+    {
+      "id": "rect_2",
+      "kind": "rect",
+      "bbox": [
+        296,
+        86,
+        510,
+        160
+      ],
+      "label": "Student Member Portal\n/portal  /dang-ky  /dang-nhap\n/hoi-vien/[token]  /the-hoi-vien",
+      "text_overflow": false
+    },
+    {
+      "id": "rect_3",
+      "kind": "rect",
+      "bbox": [
+        532,
+        86,
+        744,
+        160
+      ],
+      "label": "E-Office Workspace\n/workspace  /workspace/editor\nRole-Scoped Operational Views",
+      "text_overflow": false
+    },
+    {
+      "id": "rect_4",
+      "kind": "rect",
+      "bbox": [
+        766,
+        86,
+        994,
+        160
+      ],
+      "label": "Google OAuth 2.0 (@eiu.edu.vn)\nand Isolated E-Office Auth\n(Dual HTTP-Only Sessions)",
+      "text_overflow": false
+    },
+    {
+      "id": "rect_5",
+      "kind": "rect",
+      "bbox": [
+        68,
+        250,
+        274,
+        316
+      ],
+      "label": "Route Groups and SSR/RSC\nPublic, Member Portal,\nand E-Office Middleware Guards",
+      "text_overflow": false
+    },
+    {
+      "id": "rect_6",
+      "kind": "rect",
+      "bbox": [
+        296,
+        250,
+        510,
+        316
+      ],
+      "label": "Workflow and RBAC Engine\nDelegation, Approvals, SLA,\nUnit Governance, Concurrency",
+      "text_overflow": false
+    },
+    {
+      "id": "rect_7",
+      "kind": "rect",
+      "bbox": [
+        532,
+        250,
+        744,
+        316
+      ],
+      "label": "API Route Handlers\nMember Card Signing API\nand Contest Grading Endpoint",
+      "text_overflow": false
+    },
+    {
+      "id": "rect_8",
+      "kind": "rect",
+      "bbox": [
+        766,
+        250,
+        994,
+        316
+      ],
+      "label": "Security and Export Utilities\nHTML Sanitizer, RFC 4180\nCSV Guard, XLSX Exporter",
+      "text_overflow": false
+    },
+    {
+      "id": "rect_9",
+      "kind": "rect",
+      "bbox": [
+        68,
+        334,
+        356,
+        394
+      ],
+      "label": "QR Subsystems\nEvent Check-In, Card Verify, Doc QR",
+      "text_overflow": false
+    },
+    {
+      "id": "rect_10",
+      "kind": "rect",
+      "bbox": [
+        378,
+        334,
+        678,
+        394
+      ],
+      "label": "Domain Parsers and Validators\n10-Digit MSSV Parser, Vietnam Time,\nWeighted Quarter GPA Evaluator",
+      "text_overflow": false
+    },
+    {
+      "id": "rect_11",
+      "kind": "rect",
+      "bbox": [
+        700,
+        334,
+        994,
+        394
+      ],
+      "label": "HMAC-SHA256 Signing Service\nConstant-Time Verification and\nStateless Base64URL Card Tokens",
+      "text_overflow": false
+    },
+    {
+      "id": "db_12",
+      "kind": "db",
+      "bbox": [
+        72,
+        486,
+        342,
+        636
+      ],
+      "label": "PostgreSQL 16 Relational DB\n33 Normalized Tables (3NF)\nACID Transactions and Row Locks\nRow-Level Security Policies",
+      "text_overflow": false
+    },
+    {
+      "id": "db_13",
+      "kind": "db",
+      "bbox": [
+        372,
+        486,
+        658,
+        636
+      ],
+      "label": "Private Object Storage\nSigned Time-Limited URLs\nReport Attachments, Docs,\nSV5T Evidence, Wall Media",
+      "text_overflow": false
+    },
+    {
+      "id": "rect_14",
+      "kind": "rect",
+      "bbox": [
+        686,
+        488,
+        994,
+        552
+      ],
+      "label": "Transactional Audit and Outbox\nWorkflow History Logs, Moderation,\nNotification Fan-Out and Retention",
+      "text_overflow": false
+    },
+    {
+      "id": "rect_15",
+      "kind": "rect",
+      "bbox": [
+        686,
+        568,
+        994,
+        632
+      ],
+      "label": "Institutional Integrations\nEIU Google Workspace SSO\nEmail/Push Dispatch and QR Verify",
+      "text_overflow": false
+    }
+  ],
+  "edges": [
+    {
+      "pts": [
+        [
+          171.0,
+          160
+        ],
+        [
+          171.0,
+          250
+        ]
+      ],
+      "label": "HTTPS / RSC",
+      "label_bbox": [
+        136.3,
+        196.9,
+        205.7,
+        213.1
+      ],
+      "marker": "arr",
+      "src_id": "rect_1",
+      "dst_id": "rect_5"
+    },
+    {
+      "pts": [
+        [
+          403.0,
+          160
+        ],
+        [
+          403.0,
+          250
+        ]
+      ],
+      "label": "Member Session",
+      "label_bbox": [
+        360.2,
+        196.9,
+        445.8,
+        213.1
+      ],
+      "marker": "arr",
+      "src_id": "rect_2",
+      "dst_id": "rect_6"
+    },
+    {
+      "pts": [
+        [
+          638.0,
+          160
+        ],
+        [
+          638.0,
+          250
+        ]
+      ],
+      "label": "Office Session",
+      "label_bbox": [
+        595.2,
+        196.9,
+        680.8,
+        213.1
+      ],
+      "marker": "arr",
+      "src_id": "rect_3",
+      "dst_id": "rect_7"
+    },
+    {
+      "pts": [
+        [
+          880.0,
+          160
+        ],
+        [
+          880.0,
+          250
+        ]
+      ],
+      "label": "OAuth / JWT",
+      "label_bbox": [
+        845.3,
+        196.9,
+        914.7,
+        213.1
+      ],
+      "marker": "arr",
+      "src_id": "rect_4",
+      "dst_id": "rect_8"
+    },
+    {
+      "pts": [
+        [
+          212.0,
+          394
+        ],
+        [
+          212.0,
+          486
+        ]
+      ],
+      "label": "SQL / RLS",
+      "label_bbox": [
+        182.7,
+        431.9,
+        241.3,
+        448.1
+      ],
+      "marker": "arr",
+      "src_id": "rect_9",
+      "dst_id": "db_12"
+    },
+    {
+      "pts": [
+        [
+          528.0,
+          394
+        ],
+        [
+          528.0,
+          486
+        ]
+      ],
+      "label": "Signed Upload",
+      "label_bbox": [
+        487.9,
+        431.9,
+        568.1,
+        448.1
+      ],
+      "marker": "arr",
+      "src_id": "rect_10",
+      "dst_id": "db_13"
+    },
+    {
+      "pts": [
+        [
+          847.0,
+          394
+        ],
+        [
+          847.0,
+          488
+        ]
+      ],
+      "label": "Audit / Keys",
+      "label_bbox": [
+        809.6,
+        432.9,
+        884.4,
+        449.1
+      ],
+      "marker": "arr",
+      "src_id": "rect_11",
+      "dst_id": "rect_14"
+    }
+  ]
+}

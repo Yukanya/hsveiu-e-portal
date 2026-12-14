@@ -1,0 +1,402 @@
+{
+  "width": 1080,
+  "height": 924,
+  "shapes": [
+    {
+      "id": "s",
+      "kind": "start",
+      "bbox": [
+        212.67,
+        141.0,
+        232.67,
+        161.0
+      ],
+      "label": "start",
+      "text_overflow": false
+    },
+    {
+      "id": "act",
+      "kind": "rect",
+      "bbox": [
+        123.67,
+        225.0,
+        321.67,
+        273.0
+      ],
+      "label": "Click Register or Cancel\non Public / Portal Event",
+      "text_overflow": false
+    },
+    {
+      "id": "d1",
+      "kind": "decision",
+      "bbox": [
+        438.0,
+        217.0,
+        642.0,
+        281.0
+      ],
+      "label": "Action Type?",
+      "text_overflow": false
+    },
+    {
+      "id": "dl",
+      "kind": "decision",
+      "bbox": [
+        438.0,
+        315.0,
+        642.0,
+        379.0
+      ],
+      "label": "Before Deadline\n(Vietnam Time)?",
+      "text_overflow": false
+    },
+    {
+      "id": "blk",
+      "kind": "rect",
+      "bbox": [
+        123.67,
+        323.0,
+        321.67,
+        371.0
+      ],
+      "label": "Block Registration\n(Closed / Past Cutoff)",
+      "text_overflow": false
+    },
+    {
+      "id": "cap",
+      "kind": "decision",
+      "bbox": [
+        755.33,
+        413.0,
+        959.33,
+        477.0
+      ],
+      "label": "Registered Count\n< Max Capacity?",
+      "text_overflow": false
+    },
+    {
+      "id": "reg",
+      "kind": "db",
+      "bbox": [
+        758.33,
+        519.0,
+        956.33,
+        567.0
+      ],
+      "label": "Insert Registration\nstatus = registered",
+      "text_overflow": false
+    },
+    {
+      "id": "wt",
+      "kind": "db",
+      "bbox": [
+        758.33,
+        617.0,
+        956.33,
+        665.0
+      ],
+      "label": "Insert into Waitlist\n(status = waiting)",
+      "text_overflow": false
+    },
+    {
+      "id": "prm",
+      "kind": "db",
+      "bbox": [
+        758.33,
+        715.0,
+        956.33,
+        763.0
+      ],
+      "label": "Delete Reg and Auto-Promote\nFirst Waitlisted Member",
+      "text_overflow": false
+    },
+    {
+      "id": "end",
+      "kind": "end",
+      "bbox": [
+        210.67,
+        825.0,
+        234.67,
+        849.0
+      ],
+      "label": "end",
+      "text_overflow": false
+    }
+  ],
+  "edges": [
+    {
+      "pts": [
+        [
+          222.67,
+          161.0
+        ],
+        [
+          222.67,
+          225.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "s",
+      "dst_id": "act"
+    },
+    {
+      "pts": [
+        [
+          321.67,
+          249.0
+        ],
+        [
+          438.0,
+          249.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "act",
+      "dst_id": "d1"
+    },
+    {
+      "pts": [
+        [
+          540.0,
+          281.0
+        ],
+        [
+          540.0,
+          315.0
+        ]
+      ],
+      "label": "[Register]",
+      "label_bbox": [
+        508.0,
+        289.9,
+        572.0,
+        306.1
+      ],
+      "marker": "arr",
+      "src_id": "d1",
+      "dst_id": "dl"
+    },
+    {
+      "pts": [
+        [
+          642.0,
+          249.0
+        ],
+        [
+          1032.0,
+          249.0
+        ],
+        [
+          1032.0,
+          739.0
+        ],
+        [
+          956.33,
+          739.0
+        ]
+      ],
+      "label": "[Cancel]",
+      "label_bbox": [
+        1005.4,
+        485.9,
+        1058.6,
+        502.1
+      ],
+      "marker": "arr",
+      "src_id": "d1",
+      "dst_id": "prm"
+    },
+    {
+      "pts": [
+        [
+          438.0,
+          347.0
+        ],
+        [
+          321.67,
+          347.0
+        ]
+      ],
+      "label": "[Expired]",
+      "label_bbox": [
+        350.53,
+        338.9,
+        409.13,
+        355.1
+      ],
+      "marker": "arr",
+      "src_id": "dl",
+      "dst_id": "blk"
+    },
+    {
+      "pts": [
+        [
+          123.67,
+          347.0
+        ],
+        [
+          48.0,
+          347.0
+        ],
+        [
+          48.0,
+          837.0
+        ],
+        [
+          210.67,
+          837.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "blk",
+      "dst_id": "end"
+    },
+    {
+      "pts": [
+        [
+          540.0,
+          379.0
+        ],
+        [
+          540.0,
+          445.0
+        ],
+        [
+          755.33,
+          445.0
+        ]
+      ],
+      "label": "[Open]",
+      "label_bbox": [
+        626.47,
+        436.9,
+        668.87,
+        453.1
+      ],
+      "marker": "arr",
+      "src_id": "dl",
+      "dst_id": "cap"
+    },
+    {
+      "pts": [
+        [
+          857.33,
+          477.0
+        ],
+        [
+          857.33,
+          519.0
+        ]
+      ],
+      "label": "[Yes]",
+      "label_bbox": [
+        838.83,
+        489.9,
+        875.83,
+        506.1
+      ],
+      "marker": "arr",
+      "src_id": "cap",
+      "dst_id": "reg"
+    },
+    {
+      "pts": [
+        [
+          959.33,
+          445.0
+        ],
+        [
+          1042.0,
+          445.0
+        ],
+        [
+          1042.0,
+          641.0
+        ],
+        [
+          956.33,
+          641.0
+        ]
+      ],
+      "label": "[Full]",
+      "label_bbox": [
+        1020.8,
+        534.9,
+        1063.2,
+        551.1
+      ],
+      "marker": "arr",
+      "src_id": "cap",
+      "dst_id": "wt"
+    },
+    {
+      "pts": [
+        [
+          758.33,
+          543.0
+        ],
+        [
+          222.67,
+          543.0
+        ],
+        [
+          222.67,
+          825.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "reg",
+      "dst_id": "end"
+    },
+    {
+      "pts": [
+        [
+          758.33,
+          641.0
+        ],
+        [
+          222.67,
+          641.0
+        ],
+        [
+          222.67,
+          825.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "wt",
+      "dst_id": "end"
+    },
+    {
+      "pts": [
+        [
+          857.33,
+          763.0
+        ],
+        [
+          857.33,
+          837.0
+        ],
+        [
+          234.67,
+          837.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "prm",
+      "dst_id": "end"
+    }
+  ]
+}

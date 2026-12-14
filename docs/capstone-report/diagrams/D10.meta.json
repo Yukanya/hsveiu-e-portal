@@ -1,0 +1,423 @@
+{
+  "width": 1120,
+  "height": 580,
+  "shapes": [
+    {
+      "id": "actor_1",
+      "kind": "actor",
+      "bbox": [
+        54,
+        266,
+        150,
+        344.17
+      ],
+      "label": "Public Visitor",
+      "text_overflow": false,
+      "cx": 102,
+      "cy": 298,
+      "fig_bbox": [
+        84.0,
+        266.0,
+        120.0,
+        320.0
+      ]
+    },
+    {
+      "id": "uc_2",
+      "kind": "usecase",
+      "bbox": [
+        284,
+        102,
+        552,
+        158
+      ],
+      "label": "Browse Home, About\nand Unit Directory",
+      "text_overflow": false,
+      "cx": 418,
+      "cy": 130,
+      "rx": 134,
+      "ry": 28
+    },
+    {
+      "id": "uc_3",
+      "kind": "usecase",
+      "bbox": [
+        734,
+        102,
+        1014,
+        158
+      ],
+      "label": "Filter 25 Branches\nand 30 Clubs/Teams",
+      "text_overflow": false,
+      "cx": 874,
+      "cy": 130,
+      "rx": 140,
+      "ry": 28
+    },
+    {
+      "id": "uc_4",
+      "kind": "usecase",
+      "bbox": [
+        284,
+        186,
+        552,
+        242
+      ],
+      "label": "Read Published News\nand Official Documents",
+      "text_overflow": false,
+      "cx": 418,
+      "cy": 214,
+      "rx": 134,
+      "ry": 28
+    },
+    {
+      "id": "uc_5",
+      "kind": "usecase",
+      "bbox": [
+        734,
+        186,
+        1014,
+        242
+      ],
+      "label": "Filter by Doc Type,\nField and Issuing Body",
+      "text_overflow": false,
+      "cx": 874,
+      "cy": 214,
+      "rx": 140,
+      "ry": 28
+    },
+    {
+      "id": "uc_6",
+      "kind": "usecase",
+      "bbox": [
+        284,
+        270,
+        552,
+        326
+      ],
+      "label": "Explore Events and\n5-Criteria SV5T Grid",
+      "text_overflow": false,
+      "cx": 418,
+      "cy": 298,
+      "rx": 134,
+      "ry": 28
+    },
+    {
+      "id": "uc_7",
+      "kind": "usecase",
+      "bbox": [
+        734,
+        270,
+        1014,
+        326
+      ],
+      "label": "Compute Live Event\nStatus and Deadline Badge",
+      "text_overflow": false,
+      "cx": 874,
+      "cy": 298,
+      "rx": 140,
+      "ry": 28
+    },
+    {
+      "id": "uc_8",
+      "kind": "usecase",
+      "bbox": [
+        284,
+        354,
+        552,
+        410
+      ],
+      "label": "Lookup and Verify\nIssued Certificate (GCN)",
+      "text_overflow": false,
+      "cx": 418,
+      "cy": 382,
+      "rx": 134,
+      "ry": 28
+    },
+    {
+      "id": "uc_9",
+      "kind": "usecase",
+      "bbox": [
+        734,
+        354,
+        1014,
+        410
+      ],
+      "label": "Normalize Decision No.\nand Preview Appendix 2",
+      "text_overflow": false,
+      "cx": 874,
+      "cy": 382,
+      "rx": 140,
+      "ry": 28
+    },
+    {
+      "id": "uc_10",
+      "kind": "usecase",
+      "bbox": [
+        284,
+        438,
+        552,
+        494
+      ],
+      "label": "Verify Digital Card\nand Shared Member Link",
+      "text_overflow": false,
+      "cx": 418,
+      "cy": 466,
+      "rx": 134,
+      "ry": 28
+    },
+    {
+      "id": "uc_11",
+      "kind": "usecase",
+      "bbox": [
+        734,
+        438,
+        1014,
+        494
+      ],
+      "label": "Validate HMAC-SHA256\nSignature and Tier Rank",
+      "text_overflow": false,
+      "cx": 874,
+      "cy": 466,
+      "rx": 140,
+      "ry": 28
+    }
+  ],
+  "edges": [
+    {
+      "pts": [
+        [
+          120.0,
+          298.0
+        ],
+        [
+          246,
+          298.0
+        ],
+        [
+          246,
+          130
+        ],
+        [
+          284,
+          130
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "none",
+      "src_id": "actor_1",
+      "dst_id": "uc_2"
+    },
+    {
+      "pts": [
+        [
+          120.0,
+          298.0
+        ],
+        [
+          246,
+          298.0
+        ],
+        [
+          246,
+          214
+        ],
+        [
+          284,
+          214
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "none",
+      "src_id": "actor_1",
+      "dst_id": "uc_4"
+    },
+    {
+      "pts": [
+        [
+          120.0,
+          298.0
+        ],
+        [
+          246,
+          298.0
+        ],
+        [
+          246,
+          298
+        ],
+        [
+          284,
+          298
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "none",
+      "src_id": "actor_1",
+      "dst_id": "uc_6"
+    },
+    {
+      "pts": [
+        [
+          120.0,
+          298.0
+        ],
+        [
+          246,
+          298.0
+        ],
+        [
+          246,
+          382
+        ],
+        [
+          284,
+          382
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "none",
+      "src_id": "actor_1",
+      "dst_id": "uc_8"
+    },
+    {
+      "pts": [
+        [
+          120.0,
+          298.0
+        ],
+        [
+          246,
+          298.0
+        ],
+        [
+          246,
+          466
+        ],
+        [
+          284,
+          466
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "none",
+      "src_id": "actor_1",
+      "dst_id": "uc_10"
+    },
+    {
+      "pts": [
+        [
+          734.0,
+          130.0
+        ],
+        [
+          552.0,
+          130.0
+        ]
+      ],
+      "label": "<<extend>>",
+      "label_bbox": [
+        611.0,
+        121.9,
+        675.0,
+        138.1
+      ],
+      "marker": "vee",
+      "src_id": "uc_3",
+      "dst_id": "uc_2"
+    },
+    {
+      "pts": [
+        [
+          734.0,
+          214.0
+        ],
+        [
+          552.0,
+          214.0
+        ]
+      ],
+      "label": "<<extend>>",
+      "label_bbox": [
+        611.0,
+        205.9,
+        675.0,
+        222.1
+      ],
+      "marker": "vee",
+      "src_id": "uc_5",
+      "dst_id": "uc_4"
+    },
+    {
+      "pts": [
+        [
+          552.0,
+          298.0
+        ],
+        [
+          734.0,
+          298.0
+        ]
+      ],
+      "label": "<<include>>",
+      "label_bbox": [
+        608.3,
+        289.9,
+        677.7,
+        306.1
+      ],
+      "marker": "vee",
+      "src_id": "uc_6",
+      "dst_id": "uc_7"
+    },
+    {
+      "pts": [
+        [
+          552.0,
+          382.0
+        ],
+        [
+          734.0,
+          382.0
+        ]
+      ],
+      "label": "<<include>>",
+      "label_bbox": [
+        608.3,
+        373.9,
+        677.7,
+        390.1
+      ],
+      "marker": "vee",
+      "src_id": "uc_8",
+      "dst_id": "uc_9"
+    },
+    {
+      "pts": [
+        [
+          552.0,
+          466.0
+        ],
+        [
+          734.0,
+          466.0
+        ]
+      ],
+      "label": "<<include>>",
+      "label_bbox": [
+        608.3,
+        457.9,
+        677.7,
+        474.1
+      ],
+      "marker": "vee",
+      "src_id": "uc_10",
+      "dst_id": "uc_11"
+    }
+  ]
+}

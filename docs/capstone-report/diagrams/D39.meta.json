@@ -1,0 +1,334 @@
+{
+  "width": 1080,
+  "height": 826,
+  "shapes": [
+    {
+      "id": "s",
+      "kind": "start",
+      "bbox": [
+        212.67,
+        141.0,
+        232.67,
+        161.0
+      ],
+      "label": "start",
+      "text_overflow": false
+    },
+    {
+      "id": "req",
+      "kind": "rect",
+      "bbox": [
+        123.67,
+        225.0,
+        321.67,
+        273.0
+      ],
+      "label": "Select Room, Start/End\nDatetime and Attendees",
+      "text_overflow": false
+    },
+    {
+      "id": "tm",
+      "kind": "decision",
+      "bbox": [
+        438.0,
+        217.0,
+        642.0,
+        281.0
+      ],
+      "label": "End > Start and\nValid Room?",
+      "text_overflow": false
+    },
+    {
+      "id": "ov",
+      "kind": "db",
+      "bbox": [
+        441.0,
+        323.0,
+        639.0,
+        371.0
+      ],
+      "label": "Detect Approved Overlapping\nRoom Bookings",
+      "text_overflow": false
+    },
+    {
+      "id": "rev",
+      "kind": "rect",
+      "bbox": [
+        758.33,
+        421.0,
+        956.33,
+        469.0
+      ],
+      "label": "Inspect Capacity vs.\nOverlapping Bookings",
+      "text_overflow": false
+    },
+    {
+      "id": "d2",
+      "kind": "decision",
+      "bbox": [
+        755.33,
+        511.0,
+        959.33,
+        575.0
+      ],
+      "label": "Approve, Return,\nor Reject?",
+      "text_overflow": false
+    },
+    {
+      "id": "ok",
+      "kind": "rect",
+      "bbox": [
+        441.0,
+        617.0,
+        639.0,
+        665.0
+      ],
+      "label": "Lock Room Slot (approved)\nand Notify Requester",
+      "text_overflow": false
+    },
+    {
+      "id": "rj",
+      "kind": "rect",
+      "bbox": [
+        123.67,
+        617.0,
+        321.67,
+        665.0
+      ],
+      "label": "Return for Edit or\nMark Rejected",
+      "text_overflow": false
+    },
+    {
+      "id": "end",
+      "kind": "end",
+      "bbox": [
+        528.0,
+        727.0,
+        552.0,
+        751.0
+      ],
+      "label": "end",
+      "text_overflow": false
+    }
+  ],
+  "edges": [
+    {
+      "pts": [
+        [
+          222.67,
+          161.0
+        ],
+        [
+          222.67,
+          225.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "s",
+      "dst_id": "req"
+    },
+    {
+      "pts": [
+        [
+          321.67,
+          249.0
+        ],
+        [
+          438.0,
+          249.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "req",
+      "dst_id": "tm"
+    },
+    {
+      "pts": [
+        [
+          540.0,
+          281.0
+        ],
+        [
+          540.0,
+          298.0
+        ],
+        [
+          48.0,
+          298.0
+        ],
+        [
+          48.0,
+          641.0
+        ],
+        [
+          123.67,
+          641.0
+        ]
+      ],
+      "label": "[Invalid]",
+      "label_bbox": [
+        18.7,
+        461.4,
+        77.3,
+        477.6
+      ],
+      "marker": "arr",
+      "src_id": "tm",
+      "dst_id": "rj"
+    },
+    {
+      "pts": [
+        [
+          540.0,
+          281.0
+        ],
+        [
+          540.0,
+          323.0
+        ]
+      ],
+      "label": "[Valid]",
+      "label_bbox": [
+        516.1,
+        293.9,
+        563.9,
+        310.1
+      ],
+      "marker": "arr",
+      "src_id": "tm",
+      "dst_id": "ov"
+    },
+    {
+      "pts": [
+        [
+          540.0,
+          371.0
+        ],
+        [
+          540.0,
+          445.0
+        ],
+        [
+          758.33,
+          445.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "ov",
+      "dst_id": "rev"
+    },
+    {
+      "pts": [
+        [
+          857.33,
+          469.0
+        ],
+        [
+          857.33,
+          511.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "rev",
+      "dst_id": "d2"
+    },
+    {
+      "pts": [
+        [
+          857.33,
+          575.0
+        ],
+        [
+          857.33,
+          641.0
+        ],
+        [
+          639.0,
+          641.0
+        ]
+      ],
+      "label": "[Approve]",
+      "label_bbox": [
+        718.87,
+        632.9,
+        777.47,
+        649.1
+      ],
+      "marker": "arr",
+      "src_id": "d2",
+      "dst_id": "ok"
+    },
+    {
+      "pts": [
+        [
+          755.33,
+          543.0
+        ],
+        [
+          222.67,
+          543.0
+        ],
+        [
+          222.67,
+          617.0
+        ]
+      ],
+      "label": "[Return / Reject]",
+      "label_bbox": [
+        438.1,
+        534.9,
+        539.9,
+        551.1
+      ],
+      "marker": "arr",
+      "src_id": "d2",
+      "dst_id": "rj"
+    },
+    {
+      "pts": [
+        [
+          540.0,
+          665.0
+        ],
+        [
+          540.0,
+          727.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "ok",
+      "dst_id": "end"
+    },
+    {
+      "pts": [
+        [
+          222.67,
+          665.0
+        ],
+        [
+          222.67,
+          739.0
+        ],
+        [
+          528.0,
+          739.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "rj",
+      "dst_id": "end"
+    }
+  ]
+}

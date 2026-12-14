@@ -1,0 +1,233 @@
+{
+  "width": 1080,
+  "height": 728,
+  "shapes": [
+    {
+      "id": "s",
+      "kind": "start",
+      "bbox": [
+        212.67,
+        141.0,
+        232.67,
+        161.0
+      ],
+      "label": "start",
+      "text_overflow": false
+    },
+    {
+      "id": "yr",
+      "kind": "rect",
+      "bbox": [
+        123.67,
+        225.0,
+        321.67,
+        273.0
+      ],
+      "label": "Select Academic Year (Sep+)\nand One of 5 SV5T Criteria",
+      "text_overflow": false
+    },
+    {
+      "id": "d1",
+      "kind": "decision",
+      "bbox": [
+        120.67,
+        315.0,
+        324.67,
+        379.0
+      ],
+      "label": "Manual Upload or\nImport Contest?",
+      "text_overflow": false
+    },
+    {
+      "id": "up",
+      "kind": "db",
+      "bbox": [
+        758.33,
+        323.0,
+        956.33,
+        371.0
+      ],
+      "label": "Upload Evidence File\nto Private Storage",
+      "text_overflow": false
+    },
+    {
+      "id": "imp",
+      "kind": "rect",
+      "bbox": [
+        441.0,
+        421.0,
+        639.0,
+        469.0
+      ],
+      "label": "Check Unique (memberId,\nresultId) Import Guard",
+      "text_overflow": false
+    },
+    {
+      "id": "sv",
+      "kind": "db",
+      "bbox": [
+        758.33,
+        519.0,
+        956.33,
+        567.0
+      ],
+      "label": "Persist PrivateEvidence\n(Isolated from E-Office)",
+      "text_overflow": false
+    },
+    {
+      "id": "end",
+      "kind": "end",
+      "bbox": [
+        210.67,
+        629.0,
+        234.67,
+        653.0
+      ],
+      "label": "end",
+      "text_overflow": false
+    }
+  ],
+  "edges": [
+    {
+      "pts": [
+        [
+          222.67,
+          161.0
+        ],
+        [
+          222.67,
+          225.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "s",
+      "dst_id": "yr"
+    },
+    {
+      "pts": [
+        [
+          222.67,
+          273.0
+        ],
+        [
+          222.67,
+          315.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "yr",
+      "dst_id": "d1"
+    },
+    {
+      "pts": [
+        [
+          324.67,
+          347.0
+        ],
+        [
+          758.33,
+          347.0
+        ]
+      ],
+      "label": "[Manual]",
+      "label_bbox": [
+        514.9,
+        338.9,
+        568.1,
+        355.1
+      ],
+      "marker": "arr",
+      "src_id": "d1",
+      "dst_id": "up"
+    },
+    {
+      "pts": [
+        [
+          222.67,
+          379.0
+        ],
+        [
+          222.67,
+          445.0
+        ],
+        [
+          441.0,
+          445.0
+        ]
+      ],
+      "label": "[Contest Pass]",
+      "label_bbox": [
+        289.03,
+        436.9,
+        374.63,
+        453.1
+      ],
+      "marker": "arr",
+      "src_id": "d1",
+      "dst_id": "imp"
+    },
+    {
+      "pts": [
+        [
+          857.33,
+          371.0
+        ],
+        [
+          857.33,
+          519.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "up",
+      "dst_id": "sv"
+    },
+    {
+      "pts": [
+        [
+          540.0,
+          469.0
+        ],
+        [
+          540.0,
+          543.0
+        ],
+        [
+          758.33,
+          543.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "imp",
+      "dst_id": "sv"
+    },
+    {
+      "pts": [
+        [
+          857.33,
+          567.0
+        ],
+        [
+          857.33,
+          641.0
+        ],
+        [
+          234.67,
+          641.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "sv",
+      "dst_id": "end"
+    }
+  ]
+}

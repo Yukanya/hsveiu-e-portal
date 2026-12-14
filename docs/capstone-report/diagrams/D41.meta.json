@@ -1,0 +1,376 @@
+{
+  "width": 1080,
+  "height": 728,
+  "shapes": [
+    {
+      "id": "s",
+      "kind": "start",
+      "bbox": [
+        212.67,
+        141.0,
+        232.67,
+        161.0
+      ],
+      "label": "start",
+      "text_overflow": false
+    },
+    {
+      "id": "d1",
+      "kind": "decision",
+      "bbox": [
+        120.67,
+        217.0,
+        324.67,
+        281.0
+      ],
+      "label": "Cohort, Link MSSV,\nor Archive?",
+      "text_overflow": false
+    },
+    {
+      "id": "coh",
+      "kind": "db",
+      "bbox": [
+        758.33,
+        225.0,
+        956.33,
+        273.0
+      ],
+      "label": "Auto-Create 4 Branch 01\nUnits and ch_* Accounts",
+      "text_overflow": false
+    },
+    {
+      "id": "lk",
+      "kind": "rect",
+      "bbox": [
+        441.0,
+        323.0,
+        639.0,
+        371.0
+      ],
+      "label": "Exact 10-Digit MSSV Lookup\n(Reject Missing / Duplicate)",
+      "text_overflow": false
+    },
+    {
+      "id": "sv",
+      "kind": "db",
+      "bbox": [
+        758.33,
+        323.0,
+        956.33,
+        371.0
+      ],
+      "label": "Save Unit Membership and\nOfficial Role Reference",
+      "text_overflow": false
+    },
+    {
+      "id": "grd",
+      "kind": "decision",
+      "bbox": [
+        438.0,
+        413.0,
+        642.0,
+        477.0
+      ],
+      "label": "Zero Open Tickets\nand Room Slots?",
+      "text_overflow": false
+    },
+    {
+      "id": "blk",
+      "kind": "rect",
+      "bbox": [
+        123.67,
+        519.0,
+        321.67,
+        567.0
+      ],
+      "label": "Block Archival Until\nDependencies Resolve",
+      "text_overflow": false
+    },
+    {
+      "id": "arc",
+      "kind": "db",
+      "bbox": [
+        758.33,
+        519.0,
+        956.33,
+        567.0
+      ],
+      "label": "Archive Unit and Lock Account\n(Keep Historical Audit)",
+      "text_overflow": false
+    },
+    {
+      "id": "end",
+      "kind": "end",
+      "bbox": [
+        210.67,
+        629.0,
+        234.67,
+        653.0
+      ],
+      "label": "end",
+      "text_overflow": false
+    }
+  ],
+  "edges": [
+    {
+      "pts": [
+        [
+          222.67,
+          161.0
+        ],
+        [
+          222.67,
+          217.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "s",
+      "dst_id": "d1"
+    },
+    {
+      "pts": [
+        [
+          222.67,
+          281.0
+        ],
+        [
+          222.67,
+          298.0
+        ],
+        [
+          1032.0,
+          298.0
+        ],
+        [
+          1032.0,
+          249.0
+        ],
+        [
+          956.33,
+          249.0
+        ]
+      ],
+      "label": "[Cohort]",
+      "label_bbox": [
+        1005.4,
+        265.4,
+        1058.6,
+        281.6
+      ],
+      "marker": "arr",
+      "src_id": "d1",
+      "dst_id": "coh"
+    },
+    {
+      "pts": [
+        [
+          222.67,
+          281.0
+        ],
+        [
+          222.67,
+          347.0
+        ],
+        [
+          441.0,
+          347.0
+        ]
+      ],
+      "label": "[Personnel]",
+      "label_bbox": [
+        297.13,
+        338.9,
+        366.53,
+        355.1
+      ],
+      "marker": "arr",
+      "src_id": "d1",
+      "dst_id": "lk"
+    },
+    {
+      "pts": [
+        [
+          222.67,
+          281.0
+        ],
+        [
+          222.67,
+          445.0
+        ],
+        [
+          438.0,
+          445.0
+        ]
+      ],
+      "label": "[Archive]",
+      "label_bbox": [
+        301.03,
+        436.9,
+        359.63,
+        453.1
+      ],
+      "marker": "arr",
+      "src_id": "d1",
+      "dst_id": "grd"
+    },
+    {
+      "pts": [
+        [
+          639.0,
+          347.0
+        ],
+        [
+          758.33,
+          347.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "lk",
+      "dst_id": "sv"
+    },
+    {
+      "pts": [
+        [
+          540.0,
+          477.0
+        ],
+        [
+          540.0,
+          543.0
+        ],
+        [
+          321.67,
+          543.0
+        ]
+      ],
+      "label": "[Blocked]",
+      "label_bbox": [
+        401.53,
+        534.9,
+        460.13,
+        551.1
+      ],
+      "marker": "arr",
+      "src_id": "grd",
+      "dst_id": "blk"
+    },
+    {
+      "pts": [
+        [
+          540.0,
+          477.0
+        ],
+        [
+          540.0,
+          543.0
+        ],
+        [
+          758.33,
+          543.0
+        ]
+      ],
+      "label": "[Clear]",
+      "label_bbox": [
+        625.27,
+        534.9,
+        673.07,
+        551.1
+      ],
+      "marker": "arr",
+      "src_id": "grd",
+      "dst_id": "arc"
+    },
+    {
+      "pts": [
+        [
+          956.33,
+          249.0
+        ],
+        [
+          1042.0,
+          249.0
+        ],
+        [
+          1042.0,
+          641.0
+        ],
+        [
+          234.67,
+          641.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "coh",
+      "dst_id": "end"
+    },
+    {
+      "pts": [
+        [
+          956.33,
+          347.0
+        ],
+        [
+          1052.0,
+          347.0
+        ],
+        [
+          1052.0,
+          641.0
+        ],
+        [
+          234.67,
+          641.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "sv",
+      "dst_id": "end"
+    },
+    {
+      "pts": [
+        [
+          222.67,
+          567.0
+        ],
+        [
+          222.67,
+          629.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "blk",
+      "dst_id": "end"
+    },
+    {
+      "pts": [
+        [
+          857.33,
+          567.0
+        ],
+        [
+          857.33,
+          641.0
+        ],
+        [
+          234.67,
+          641.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "arc",
+      "dst_id": "end"
+    }
+  ]
+}

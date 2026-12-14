@@ -1,0 +1,278 @@
+{
+  "width": 1080,
+  "height": 728,
+  "shapes": [
+    {
+      "id": "s",
+      "kind": "start",
+      "bbox": [
+        212.67,
+        141.0,
+        232.67,
+        161.0
+      ],
+      "label": "start",
+      "text_overflow": false
+    },
+    {
+      "id": "inp",
+      "kind": "rect",
+      "bbox": [
+        123.67,
+        225.0,
+        321.67,
+        273.0
+      ],
+      "label": "Enter Type, Scale, Dates, Budget,\n<=2 Metrics and HTTP Links",
+      "text_overflow": false
+    },
+    {
+      "id": "d1",
+      "kind": "decision",
+      "bbox": [
+        438.0,
+        217.0,
+        642.0,
+        281.0
+      ],
+      "label": "updatedAt Matches\nand Fields Valid?",
+      "text_overflow": false
+    },
+    {
+      "id": "err",
+      "kind": "rect",
+      "bbox": [
+        123.67,
+        323.0,
+        321.67,
+        371.0
+      ],
+      "label": "Display Field or Stale\nConflict Error",
+      "text_overflow": false
+    },
+    {
+      "id": "sv",
+      "kind": "db",
+      "bbox": [
+        758.33,
+        323.0,
+        956.33,
+        371.0
+      ],
+      "label": "Save ActivityEntry with\nMonotonic updatedAt",
+      "text_overflow": false
+    },
+    {
+      "id": "flt",
+      "kind": "rect",
+      "bbox": [
+        123.67,
+        421.0,
+        321.67,
+        469.0
+      ],
+      "label": "Filter Register and Click\nExport .xlsx Workbook",
+      "text_overflow": false
+    },
+    {
+      "id": "exp",
+      "kind": "rect",
+      "bbox": [
+        441.0,
+        519.0,
+        639.0,
+        567.0
+      ],
+      "label": "Generate Dual-Sheet Excel\n(Activities and Code Legend)",
+      "text_overflow": false
+    },
+    {
+      "id": "end",
+      "kind": "end",
+      "bbox": [
+        210.67,
+        629.0,
+        234.67,
+        653.0
+      ],
+      "label": "end",
+      "text_overflow": false
+    }
+  ],
+  "edges": [
+    {
+      "pts": [
+        [
+          222.67,
+          161.0
+        ],
+        [
+          222.67,
+          225.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "s",
+      "dst_id": "inp"
+    },
+    {
+      "pts": [
+        [
+          321.67,
+          249.0
+        ],
+        [
+          438.0,
+          249.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "inp",
+      "dst_id": "d1"
+    },
+    {
+      "pts": [
+        [
+          540.0,
+          281.0
+        ],
+        [
+          540.0,
+          347.0
+        ],
+        [
+          321.67,
+          347.0
+        ]
+      ],
+      "label": "[Invalid]",
+      "label_bbox": [
+        401.53,
+        338.9,
+        460.13,
+        355.1
+      ],
+      "marker": "arr",
+      "src_id": "d1",
+      "dst_id": "err"
+    },
+    {
+      "pts": [
+        [
+          123.67,
+          347.0
+        ],
+        [
+          48.0,
+          347.0
+        ],
+        [
+          48.0,
+          641.0
+        ],
+        [
+          210.67,
+          641.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "err",
+      "dst_id": "end"
+    },
+    {
+      "pts": [
+        [
+          540.0,
+          281.0
+        ],
+        [
+          540.0,
+          347.0
+        ],
+        [
+          758.33,
+          347.0
+        ]
+      ],
+      "label": "[Valid]",
+      "label_bbox": [
+        625.27,
+        338.9,
+        673.07,
+        355.1
+      ],
+      "marker": "arr",
+      "src_id": "d1",
+      "dst_id": "sv"
+    },
+    {
+      "pts": [
+        [
+          857.33,
+          371.0
+        ],
+        [
+          857.33,
+          445.0
+        ],
+        [
+          321.67,
+          445.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "sv",
+      "dst_id": "flt"
+    },
+    {
+      "pts": [
+        [
+          222.67,
+          469.0
+        ],
+        [
+          222.67,
+          543.0
+        ],
+        [
+          441.0,
+          543.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "flt",
+      "dst_id": "exp"
+    },
+    {
+      "pts": [
+        [
+          540.0,
+          567.0
+        ],
+        [
+          540.0,
+          641.0
+        ],
+        [
+          234.67,
+          641.0
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "arr",
+      "src_id": "exp",
+      "dst_id": "end"
+    }
+  ]
+}

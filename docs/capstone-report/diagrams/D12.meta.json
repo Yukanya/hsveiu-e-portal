@@ -1,0 +1,516 @@
+{
+  "width": 1160,
+  "height": 620,
+  "shapes": [
+    {
+      "id": "actor_1",
+      "kind": "actor",
+      "bbox": [
+        50,
+        278,
+        146,
+        356.17
+      ],
+      "label": "Student Member",
+      "text_overflow": false,
+      "cx": 98,
+      "cy": 310,
+      "fig_bbox": [
+        80.0,
+        278.0,
+        116.0,
+        332.0
+      ]
+    },
+    {
+      "id": "actor_2",
+      "kind": "actor",
+      "bbox": [
+        1014,
+        163,
+        1110,
+        247.35
+      ],
+      "label": "Organization Dept\n(tcxdh)",
+      "text_overflow": false,
+      "cx": 1062,
+      "cy": 195,
+      "fig_bbox": [
+        1044.0,
+        163.0,
+        1080.0,
+        217.0
+      ]
+    },
+    {
+      "id": "actor_3",
+      "kind": "actor",
+      "bbox": [
+        1014,
+        393,
+        1110,
+        483.52
+      ],
+      "label": "Propaganda / President\n(tg_tgpt / ct)",
+      "text_overflow": false,
+      "cx": 1062,
+      "cy": 425,
+      "fig_bbox": [
+        1044.0,
+        393.0,
+        1080.0,
+        447.0
+      ]
+    },
+    {
+      "id": "uc_4",
+      "kind": "usecase",
+      "bbox": [
+        280,
+        99,
+        536,
+        153
+      ],
+      "label": "Edit Profile, Avatar\nand Self Achievements",
+      "text_overflow": false,
+      "cx": 408,
+      "cy": 126,
+      "rx": 128,
+      "ry": 27
+    },
+    {
+      "id": "uc_5",
+      "kind": "usecase",
+      "bbox": [
+        280,
+        179,
+        536,
+        233
+      ],
+      "label": "Claim Organizational\nPosition in Unit",
+      "text_overflow": false,
+      "cx": 408,
+      "cy": 206,
+      "rx": 128,
+      "ry": 27
+    },
+    {
+      "id": "uc_6",
+      "kind": "usecase",
+      "bbox": [
+        628,
+        179,
+        876,
+        233
+      ],
+      "label": "Verify and Approve\nPosition Claim",
+      "text_overflow": false,
+      "cx": 752,
+      "cy": 206,
+      "rx": 124,
+      "ry": 27
+    },
+    {
+      "id": "uc_7",
+      "kind": "usecase",
+      "bbox": [
+        280,
+        259,
+        536,
+        313
+      ],
+      "label": "Generate and View Digital\nCard (HSV-<MSSV>)",
+      "text_overflow": false,
+      "cx": 408,
+      "cy": 286,
+      "rx": 128,
+      "ry": 27
+    },
+    {
+      "id": "uc_8",
+      "kind": "usecase",
+      "bbox": [
+        628,
+        259,
+        876,
+        313
+      ],
+      "label": "Sign HMAC-SHA256\nand Compute Rank Tier",
+      "text_overflow": false,
+      "cx": 752,
+      "cy": 286,
+      "rx": 124,
+      "ry": 27
+    },
+    {
+      "id": "uc_9",
+      "kind": "usecase",
+      "bbox": [
+        280,
+        339,
+        536,
+        393
+      ],
+      "label": "Publish Wall Posts,\nPin and Hide Comments",
+      "text_overflow": false,
+      "cx": 408,
+      "cy": 366,
+      "rx": 128,
+      "ry": 27
+    },
+    {
+      "id": "uc_10",
+      "kind": "usecase",
+      "bbox": [
+        628,
+        339,
+        876,
+        393
+      ],
+      "label": "Configure Privacy\nand Rotate Share Token",
+      "text_overflow": false,
+      "cx": 752,
+      "cy": 366,
+      "rx": 124,
+      "ry": 27
+    },
+    {
+      "id": "uc_11",
+      "kind": "usecase",
+      "bbox": [
+        280,
+        419,
+        536,
+        473
+      ],
+      "label": "Report Violation on\nShared Post / Comment",
+      "text_overflow": false,
+      "cx": 408,
+      "cy": 446,
+      "rx": 128,
+      "ry": 27
+    },
+    {
+      "id": "uc_12",
+      "kind": "usecase",
+      "bbox": [
+        628,
+        419,
+        876,
+        473
+      ],
+      "label": "Hide / Restore Reported\nContent with Audit",
+      "text_overflow": false,
+      "cx": 752,
+      "cy": 446,
+      "rx": 124,
+      "ry": 27
+    },
+    {
+      "id": "uc_13",
+      "kind": "usecase",
+      "bbox": [
+        280,
+        499,
+        536,
+        553
+      ],
+      "label": "Manage Private SV5T\n5-Criteria Evidence",
+      "text_overflow": false,
+      "cx": 408,
+      "cy": 526,
+      "rx": 128,
+      "ry": 27
+    }
+  ],
+  "edges": [
+    {
+      "pts": [
+        [
+          116.0,
+          310.0
+        ],
+        [
+          244,
+          310.0
+        ],
+        [
+          244,
+          126
+        ],
+        [
+          280,
+          126
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "none",
+      "src_id": "actor_1",
+      "dst_id": "uc_4"
+    },
+    {
+      "pts": [
+        [
+          116.0,
+          310.0
+        ],
+        [
+          244,
+          310.0
+        ],
+        [
+          244,
+          206
+        ],
+        [
+          280,
+          206
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "none",
+      "src_id": "actor_1",
+      "dst_id": "uc_5"
+    },
+    {
+      "pts": [
+        [
+          116.0,
+          310.0
+        ],
+        [
+          244,
+          310.0
+        ],
+        [
+          244,
+          286
+        ],
+        [
+          280,
+          286
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "none",
+      "src_id": "actor_1",
+      "dst_id": "uc_7"
+    },
+    {
+      "pts": [
+        [
+          116.0,
+          310.0
+        ],
+        [
+          244,
+          310.0
+        ],
+        [
+          244,
+          366
+        ],
+        [
+          280,
+          366
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "none",
+      "src_id": "actor_1",
+      "dst_id": "uc_9"
+    },
+    {
+      "pts": [
+        [
+          116.0,
+          310.0
+        ],
+        [
+          244,
+          310.0
+        ],
+        [
+          244,
+          446
+        ],
+        [
+          280,
+          446
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "none",
+      "src_id": "actor_1",
+      "dst_id": "uc_11"
+    },
+    {
+      "pts": [
+        [
+          116.0,
+          310.0
+        ],
+        [
+          244,
+          310.0
+        ],
+        [
+          244,
+          526
+        ],
+        [
+          280,
+          526
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "none",
+      "src_id": "actor_1",
+      "dst_id": "uc_13"
+    },
+    {
+      "pts": [
+        [
+          1044.0,
+          195.0
+        ],
+        [
+          912,
+          195.0
+        ],
+        [
+          912,
+          206
+        ],
+        [
+          876,
+          206
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "none",
+      "src_id": "actor_2",
+      "dst_id": "uc_6"
+    },
+    {
+      "pts": [
+        [
+          1044.0,
+          425.0
+        ],
+        [
+          912,
+          425.0
+        ],
+        [
+          912,
+          446
+        ],
+        [
+          876,
+          446
+        ]
+      ],
+      "label": "",
+      "label_bbox": null,
+      "marker": "none",
+      "src_id": "actor_3",
+      "dst_id": "uc_12"
+    },
+    {
+      "pts": [
+        [
+          536.0,
+          206.0
+        ],
+        [
+          628.0,
+          206.0
+        ]
+      ],
+      "label": "<<include>>",
+      "label_bbox": [
+        547.3,
+        197.9,
+        616.7,
+        214.1
+      ],
+      "marker": "vee",
+      "src_id": "uc_5",
+      "dst_id": "uc_6"
+    },
+    {
+      "pts": [
+        [
+          536.0,
+          286.0
+        ],
+        [
+          628.0,
+          286.0
+        ]
+      ],
+      "label": "<<include>>",
+      "label_bbox": [
+        547.3,
+        277.9,
+        616.7,
+        294.1
+      ],
+      "marker": "vee",
+      "src_id": "uc_7",
+      "dst_id": "uc_8"
+    },
+    {
+      "pts": [
+        [
+          628.0,
+          366.0
+        ],
+        [
+          536.0,
+          366.0
+        ]
+      ],
+      "label": "<<extend>>",
+      "label_bbox": [
+        550.0,
+        357.9,
+        614.0,
+        374.1
+      ],
+      "marker": "vee",
+      "src_id": "uc_10",
+      "dst_id": "uc_9"
+    },
+    {
+      "pts": [
+        [
+          536.0,
+          446.0
+        ],
+        [
+          628.0,
+          446.0
+        ]
+      ],
+      "label": "<<include>>",
+      "label_bbox": [
+        547.3,
+        437.9,
+        616.7,
+        454.1
+      ],
+      "marker": "vee",
+      "src_id": "uc_11",
+      "dst_id": "uc_12"
+    }
+  ]
+}
