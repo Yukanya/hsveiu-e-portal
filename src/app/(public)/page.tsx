@@ -781,8 +781,8 @@ export default function HomePage() {
                     <span className="px-2.5 py-0.5 bg-[#FCB900] text-[#02294E] text-[11px] font-bold uppercase tracking-wider font-eiu-display">
                       TIÊU ĐIỂM
                     </span>
-                    <span className="font-eiu-serif text-xs text-white/80">
-                      {formatDateDot(featuredNews.publishedAt)}
+                    <span className="text-xs text-white/80">
+                      <span className="eiu-serif-date">{formatDateDot(featuredNews.publishedAt)}</span>
                     </span>
                   </div>
                 </div>
@@ -834,7 +834,7 @@ export default function HomePage() {
                   <div className="flex items-center gap-2 pt-1 text-[11px] font-bold uppercase tracking-wider font-eiu-display">
                     <span className="text-[#00BCFF]">{secondaryLead.categoryLabel}</span>
                     <span className="text-white/40">•</span>
-                    <span className="font-eiu-serif text-white/80 font-normal">
+                    <span className="eiu-serif-date text-white/80 font-normal">
                       {formatDateDot(secondaryLead.publishedAt)}
                     </span>
                   </div>
@@ -872,7 +872,7 @@ export default function HomePage() {
                         <div className="flex items-center gap-2 text-[11px] uppercase font-bold tracking-wider font-eiu-display">
                           <span className="text-[#0054A6] truncate">{post.categoryLabel}</span>
                           <span className="text-slate-300">•</span>
-                          <span className="text-slate-600 font-eiu-serif shrink-0">
+                          <span className="text-slate-600 eiu-serif-date shrink-0">
                             {formatDateDot(post.publishedAt)}
                           </span>
                         </div>
@@ -1024,15 +1024,15 @@ export default function HomePage() {
 
                         {/* Cột 3 box bên phải (thu nhỏ 75% đồng bộ /su-kien) */}
                         <div className="flex flex-col items-end gap-1 shrink-0">
-                          <span className="font-eiu-serif text-[9px] font-bold px-2 py-0.5 bg-white text-[#133F68] text-right shadow-2xs">
-                            Tiêu chuẩn: {ev.sv5tCriterion}
+                          <span className="text-[9px] font-bold px-2 py-0.5 bg-white text-[#133F68] text-right shadow-2xs">
+                            <span className="eiu-serif-text">Tiêu chuẩn: {ev.sv5tCriterion}</span>
                           </span>
-                          <span className="font-eiu-serif text-[9px] font-bold px-2 py-0.5 bg-[#FCB900] text-[#02294E] text-right shadow-2xs">
-                            +{Number(ev.baseVolunteerDays ?? 0).toFixed(1)} Ngày TN
+                          <span className="text-[9px] font-bold px-2 py-0.5 bg-[#FCB900] text-[#02294E] text-right shadow-2xs">
+                            <span className="eiu-serif-number">+{Number(ev.baseVolunteerDays ?? 0).toFixed(1)} Ngày TN</span>
                           </span>
                           {ev.hasTrainingPoints && (
-                            <span className="font-eiu-serif text-[9px] font-bold px-2 py-0.5 bg-[#EAE3D2] text-[#133F68] text-right shadow-2xs">
-                              +{ev.trainingPoints ?? 1} ĐRL
+                            <span className="text-[9px] font-bold px-2 py-0.5 bg-[#EAE3D2] text-[#133F68] text-right shadow-2xs">
+                              <span className="eiu-serif-number">+{ev.trainingPoints ?? 1} ĐRL</span>
                             </span>
                           )}
                         </div>
@@ -1319,8 +1319,8 @@ export default function HomePage() {
               }}
             />
           </div>
-          <span className="font-eiu-serif text-xs sm:text-sm text-white/70 font-semibold tracking-wider shrink-0">
-            {String(activeHonoreeIndex).padStart(2, '0')} / {String(SV5T_HONOREES.length).padStart(2, '0')}
+          <span className="text-xs sm:text-sm text-white/70 font-semibold tracking-wider shrink-0">
+            <span className="eiu-serif-number">{String(activeHonoreeIndex).padStart(2, '0')} / {String(SV5T_HONOREES.length).padStart(2, '0')}</span>
           </span>
         </div>
       </section>

@@ -664,7 +664,7 @@ export function OrganizationPanel({
         {/* CỘT TRÁI: DANH SÁCH CƠ SỞ HỘI */}
         <Section
           title="Danh mục cơ sở Hội"
-          side={<span className={`${styles.hint} ${styles.serifNum}`}>{filteredUnits.length} đơn vị</span>}
+          side={<span className={styles.hint}><span className="eiu-serif-number">{filteredUnits.length} đơn vị</span></span>}
         >
           {activeCluster && <p className={`px-3 pt-2 ${styles.hint}`}>{activeCluster.label}</p>}
           <div className="p-3 border-b border-slate-200 bg-white relative">
@@ -753,12 +753,12 @@ export function OrganizationPanel({
                 <div>
                   <span className="inline-flex items-center gap-1.5 font-bold text-[var(--eiu-navy-primary)]">
                     <Building2 size={14} aria-hidden="true" />
-                    Mã đơn vị: <span className={styles.serifNum}>{selectedUnit.code || selectedUnit.id}</span>
+                    <span>Mã đơn vị: <span className="eiu-serif-code">{selectedUnit.code || selectedUnit.id}</span></span>
                   </span>
                   {disposition === 'blocked' && <p className={styles.hint}>Còn hồ sơ, chức vụ, yêu cầu đang xử lý hoặc lịch phòng chưa kết thúc.</p>}
                   <div className="text-slate-600 mt-1">
                     Tài khoản E-Office:{' '}
-                    <code className={styles.codeText}>{selectedAccount?.id || 'Chưa cấp tài khoản'}</code>
+                    {selectedAccount ? <code className="eiu-serif-code">{selectedAccount.id}</code> : 'Chưa cấp tài khoản'}
                   </div>
                 </div>
                 <button
@@ -801,9 +801,13 @@ export function OrganizationPanel({
                           return (
                             <tr key={row.memberId}>
                               <td><strong>{m?.name || '—'}</strong></td>
-                              <td className={styles.serifNum}>{m?.studentId || '—'}{m && !validStudentId(m.studentId) && <p className={styles.fieldError}>Cần sửa MSSV</p>}{m && activeBranches(state, m.id).length > 1 && <p className={styles.fieldError}>Trùng Chi hội</p>}</td>
+                              <td>
+                                <span className="eiu-serif-number">{m?.studentId || '—'}</span>
+                                {m && !validStudentId(m.studentId) && <p className={styles.fieldError}>Cần sửa MSSV</p>}
+                                {m && activeBranches(state, m.id).length > 1 && <p className={styles.fieldError}>Trùng Chi hội</p>}
+                              </td>
                               <td className="text-xs">{m?.email || '—'}</td>
-                              <td className={styles.serifNum}>{m?.contact || 'Chưa cập nhật'}</td>
+                              <td>{m?.contact ? <span className="eiu-serif-number">{m.contact}</span> : 'Chưa cập nhật'}</td>
                               <td>{row.role}</td>
                               <td>
                                 <div className="flex gap-1.5">
@@ -878,9 +882,13 @@ export function OrganizationPanel({
                           return (
                             <tr key={row.memberId}>
                               <td><strong>{m?.name || '—'}</strong></td>
-                              <td className={styles.serifNum}>{m?.studentId || '—'}{m && !validStudentId(m.studentId) && <p className={styles.fieldError}>Cần sửa MSSV</p>}{m && activeBranches(state, m.id).length > 1 && <p className={styles.fieldError}>Trùng Chi hội</p>}</td>
+                              <td>
+                                <span className="eiu-serif-number">{m?.studentId || '—'}</span>
+                                {m && !validStudentId(m.studentId) && <p className={styles.fieldError}>Cần sửa MSSV</p>}
+                                {m && activeBranches(state, m.id).length > 1 && <p className={styles.fieldError}>Trùng Chi hội</p>}
+                              </td>
                               <td className="text-xs">{m?.email || '—'}</td>
-                              <td className={styles.serifNum}>{m?.contact || 'Chưa cập nhật'}</td>
+                              <td>{m?.contact ? <span className="eiu-serif-number">{m.contact}</span> : 'Chưa cập nhật'}</td>
                               <td>{row.role}</td>
                               <td>
                                 <div className="flex gap-1.5">
@@ -1052,9 +1060,9 @@ export function OrganizationPanel({
               </div>
               <div>
                 <strong>Mã cơ sở tự sinh:</strong>{' '}
-                <code className={styles.codeText}>{formType === 'branch' ? generatedBranch.code : clubCode || '—'}</code>
+                <code className="eiu-serif-code">{formType === 'branch' ? generatedBranch.code : clubCode || '—'}</code>
               </div>
-              <div><strong>Tên đăng nhập tự động:</strong>{' '}<code className={styles.codeText}>{previewUsername}</code>
+              <div><strong>Tên đăng nhập tự động:</strong>{' '}<code className="eiu-serif-code">{previewUsername}</code>
               </div>
             </div>
           )}
@@ -1075,7 +1083,7 @@ export function OrganizationPanel({
               <strong>Bàn giao tài khoản cơ sở tại chỗ</strong>
               <span>Đơn vị: {handover.unitName}</span>
               <span>
-                Tên đăng nhập: <code className={styles.codeText}>{handover.username}</code>
+                Tên đăng nhập: <code className="eiu-serif-code">{handover.username}</code>
               </span>
               <span className={styles.hint}>
                 Bàn giao trực tiếp tên đăng nhập và mật khẩu cho đại diện đơn vị để đăng nhập tại /workspace.
@@ -1208,7 +1216,7 @@ export function OrganizationPanel({
           )}
 
           <p className={styles.hint}>
-            Số cơ sở Hội sẽ nhận thông báo: <strong className={styles.serifNum}>{broadcastTargets.length}</strong> đơn vị
+            Số cơ sở Hội sẽ nhận thông báo: <strong className="eiu-serif-number">{broadcastTargets.length}</strong> đơn vị
           </p>
 
           <div className={styles.formGrid}>

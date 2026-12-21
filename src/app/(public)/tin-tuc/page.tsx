@@ -329,12 +329,12 @@ function TinTucContent({
 
               {/* Hàng Ngày đăng • Thời lượng đọc & Nút pill trắng "Đọc bài viết →" */}
               <div className="pt-2 flex flex-wrap items-center justify-between gap-4">
-                <div className="flex flex-wrap items-center gap-2 text-xs sm:text-[13px] font-eiu-serif text-[#DED1BE] drop-shadow-xs">
-                  <span>{formatDateDot(activeFeaturedPost.publishedAt)}</span>
+                <div className="flex flex-wrap items-center gap-2 text-xs sm:text-[13px] text-[#DED1BE] drop-shadow-xs">
+                  <span className="eiu-serif-date">{formatDateDot(activeFeaturedPost.publishedAt)}</span>
                   <span aria-hidden="true">•</span>
-                  <span>{activeFeaturedPost.authorUnit}</span>
+                  <span className="eiu-serif-text">{activeFeaturedPost.authorUnit}</span>
                   <span aria-hidden="true">•</span>
-                  <span>{activeFeaturedPost.readMinutes || 4} phút đọc</span>
+                  <span className="eiu-serif-date">{activeFeaturedPost.readMinutes || 4} phút đọc</span>
                 </div>
 
                 <Link
@@ -350,12 +350,14 @@ function TinTucContent({
 
           {/* Thanh điều hướng Slide đáy (01 / 03 + vạch tiến độ đếm giờ + nút < >) chuẩn mẫu */}
           <div className="border-t border-white/15 bg-[#02294E]/75 backdrop-blur-xs relative z-10">
-            <div className="max-w-[1140px] mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4">
-              <div className="flex items-center gap-4">
+            <div className="max-w-[1140px] mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-1.5 sm:gap-4">
+              <div className="flex items-center gap-1.5 sm:gap-4">
                 {/* Bộ đếm 01 / 03 */}
-                <span className="font-eiu-serif text-xs sm:text-sm font-bold text-white tracking-wider">
-                  {String(featuredIndex + 1).padStart(2, '0')} /{' '}
-                  {String(latestThreePosts.length).padStart(2, '0')}
+                <span className="text-xs sm:text-sm font-bold text-white tracking-wider whitespace-nowrap">
+                  <span className="eiu-serif-number">
+                    {String(featuredIndex + 1).padStart(2, '0')} /{' '}
+                    {String(latestThreePosts.length).padStart(2, '0')}
+                  </span>
                 </span>
 
                 {/* 03 thanh ngang chỉ báo slide kết hợp thanh tiến độ động */}
@@ -378,8 +380,8 @@ function TinTucContent({
                         <span
                           className={`block h-1.5 rounded-full overflow-hidden transition-all duration-300 ${
                             isSelected
-                              ? 'w-10 bg-white/25'
-                              : 'w-5 bg-white/30 hover:bg-white/60'
+                              ? 'w-8 sm:w-10 bg-white/25'
+                              : 'w-4 sm:w-5 bg-white/30 hover:bg-white/60'
                           }`}
                         >
                           {isSelected && (
@@ -404,7 +406,7 @@ function TinTucContent({
                 </div>
 
                 {/* Nút Tạm dừng / Phát và chuyển trái / phải có phản hồi nhấp chuột đàn hồi nhẹ */}
-                <div className="flex items-center gap-2 pl-1">
+                <div className="flex items-center gap-1 sm:gap-2 sm:pl-1">
                   <button
                     type="button"
                     onClick={() => setIsManualPaused((prev) => !prev)}
@@ -605,8 +607,8 @@ function TinTucContent({
                       {/* Hàng dưới của Header: Đơn vị ban hành & Thời lượng đọc (trắng tinh rõ ràng trên gradient) */}
                       <div className="relative z-10 flex items-center justify-between text-xs text-white gap-2 font-medium">
                         <span className="truncate drop-shadow-xs">{post.authorUnit}</span>
-                        <span className="font-eiu-serif text-[12px] text-[#FCB900] shrink-0 font-bold drop-shadow-xs">
-                          {post.readMinutes || 3} phút đọc
+                        <span className="text-[12px] text-[#FCB900] shrink-0 font-bold drop-shadow-xs">
+                          <span className="eiu-serif-date">{post.readMinutes || 3} phút đọc</span>
                         </span>
                       </div>
                     </Link>
@@ -638,10 +640,10 @@ function TinTucContent({
                         </Link>
                         <time
                           dateTime={post.publishedAt}
-                          className="inline-flex items-center gap-1 font-eiu-serif text-[#8E6D3E] font-semibold"
+                          className="inline-flex items-center gap-1 text-[#8E6D3E] font-semibold"
                         >
                           <Calendar className="w-3 h-3" />
-                          <span>{formatDateDot(post.publishedAt)}</span>
+                          <span className="eiu-serif-date">{formatDateDot(post.publishedAt)}</span>
                         </time>
                       </div>
                     </div>

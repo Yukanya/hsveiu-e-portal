@@ -174,7 +174,7 @@ export function ProfileAside({ view, owner }: { view: ProfileView; owner?: Membe
                 <p>
                   <FileBadge />
                   <span>
-                    MSSV <strong className={styles.serifNum}>{owner.member.studentId}</strong>
+                    MSSV <strong className="eiu-serif-number">{owner.member.studentId}</strong>
                   </span>
                 </p>
                 <p>

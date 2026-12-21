@@ -1,7 +1,7 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
-import { Download, Eye, Pencil, Plus } from 'lucide-react';
+import { useEffect, useState, type FormEvent, type MouseEvent } from 'react';
+import { Download, Eye, Hourglass, Pencil, Plus } from 'lucide-react';
 import {
   activityTypes,
   activityScales,
@@ -36,8 +36,13 @@ const options = (values: Record<number, string>) => {
     </option>
   ));
 };
-function ActivityForm({ account, row, saved }: { account: Account; row?: ActivityEntry; saved: () => void }) {
-  const { edit, feedback } = useChange();
+function ActivityForm({ account, row, saved, changes }: {
+  account: Account;
+  row?: ActivityEntry;
+  saved: () => void;
+  changes: ReturnType<typeof useChange>;
+}) {
+  const { edit, feedback } = changes;
   const [metrics, setMetrics] = useState([row?.metrics[0]?.name ?? '', row?.metrics[1]?.name ?? '']);
   const [id] = useState(() => row?.id ?? crypto.randomUUID());
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -183,8 +188,17 @@ export function ActivityRegister({ state, account }: { state: OperationsState; a
   const [start, setStart] = useState('');
   const [end, setEnd] = useState('');
   const [dialog, setDialog] = useState<{ mode: 'edit' | 'view'; row?: ActivityEntry }>();
-  const { run, feedback } = useChange();
-  const [busy, setBusy] = useState(false);
+  const changes = useChange();
+  const { run, feedback, clearFeedback } = changes;
+  const [phase, setPhase] = useState<'idle' | 'pending' | 'exporting'>('idle');
+  const busy = phase !== 'idle';
+  const exporting = phase === 'exporting';
+  const [pointer, setPointer] = useState(false);
+  useEffect(() => {
+    if (phase !== 'pending') return;
+    const timer = window.setTimeout(() => setPhase((current) => current === 'pending' ? 'exporting' : current), 160);
+    return () => window.clearTimeout(timer);
+  }, [phase]);
   const rows = state.activityRegister
     .filter(
       (r) =>
@@ -198,27 +212,38 @@ export function ActivityRegister({ state, account }: { state: OperationsState; a
   const row = dialog?.row;
   const dates = (r: ActivityEntry) =>
     r.start === r.end ? dayLabel(r.start) : dayLabel(r.start) + ' – ' + dayLabel(r.end);
-  async function download() {
-    setBusy(true);
-    await run(
-      async () => {
-        const { default: writeExcel } = await import('write-excel-file/browser');
-        await writeExcel(activityWorkbook(rows)).toFile('Hoat-dong-' + localDay() + '.xlsx');
-      },
-      'Đã xuất ' + rows.length + ' hoạt động.'
-    );
-    setBusy(false);
+  async function download(event: MouseEvent<HTMLButtonElement>) {
+    setPointer(event.detail > 0);
+    setPhase('pending');
+    try {
+      await run(
+        async () => {
+          const { default: writeExcel } = await import('write-excel-file/browser');
+          await writeExcel(activityWorkbook(rows)).toFile('Hoat-dong-' + localDay() + '.xlsx');
+        },
+        'Đã xuất ' + rows.length + ' hoạt động.'
+      );
+    } finally {
+      setPhase('idle');
+    }
   }
   return (
     <Section
       title="Sổ hoạt động"
       side={
         <div className={styles.actions}>
-          <button className={styles.secondary} disabled={busy || !rows.length} onClick={download}>
-            <Download size={16} />
-            Xuất Excel
+          <button className={styles.secondary} disabled={busy || !rows.length} onClick={download}
+            aria-busy={busy} aria-label={busy ? 'Đang xuất…' : 'Xuất Excel'}>
+            <span className={styles.exportIcons} data-motion={pointer ? 'pointer' : undefined} aria-hidden="true">
+              <Download size={16} data-visible={!exporting} />
+              <Hourglass size={16} data-visible={exporting} />
+            </span>
+            <span className={styles.exportLabels} aria-hidden="true">
+              <span data-visible={!exporting}>Xuất Excel</span>
+              <span data-visible={exporting}>Đang xuất…</span>
+            </span>
           </button>
-          <button className={styles.primary} onClick={() => setDialog({ mode: 'edit' })}>
+          <button className={styles.primary} onClick={() => { clearFeedback(); setDialog({ mode: 'edit' }); }}>
             <Plus size={16} />
             Thêm hoạt động
           </button>
@@ -264,7 +289,7 @@ export function ActivityRegister({ state, account }: { state: OperationsState; a
             />
           </Field>
         </div>
-        {feedback}
+        {dialog?.mode !== 'edit' && feedback}
       </div>
       {rows.length ? (
         <div className={styles.tableWrap}>
@@ -320,10 +345,10 @@ export function ActivityRegister({ state, account }: { state: OperationsState; a
         open={!!dialog}
         wide
         title={dialog?.mode === 'view' ? row!.title : row ? 'Chỉnh sửa hoạt động' : 'Thêm hoạt động'}
-        onClose={() => setDialog(undefined)}
+        onClose={() => { clearFeedback(); setDialog(undefined); }}
       >
         {dialog?.mode === 'edit' ? (
-          <ActivityForm account={account} row={row} saved={() => setDialog(undefined)} />
+          <ActivityForm changes={changes} account={account} row={row} saved={() => setDialog(undefined)} />
         ) : (
           row && (
             <div className={styles.stack}>
@@ -368,7 +393,7 @@ export function ActivityRegister({ state, account }: { state: OperationsState; a
                   ))}
                 </div>
               ))}
-              <button className={styles.primary} onClick={() => setDialog({ mode: 'edit', row })}>
+              <button className={styles.primary} onClick={() => { clearFeedback(); setDialog({ mode: 'edit', row }); }}>
                 <Pencil size={15} />
                 Chỉnh sửa
               </button>

@@ -104,7 +104,7 @@ function TraCuuGcnContent({ initialQuery }: { initialQuery: string }) {
               }}
               className="flex flex-col sm:flex-row gap-2.5"
             >
-              <div className="relative flex-1">
+              <div className="relative flex-1 text-base sm:text-sm">
                 <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   id="cert-search-id"
@@ -114,7 +114,7 @@ function TraCuuGcnContent({ initialQuery }: { initialQuery: string }) {
                   onChange={(e) => setInputVal(e.target.value)}
                   placeholder="Nhập MSSV, số quyết định hoặc mã GCN..."
                   aria-label="Nhập MSSV, Số Quyết định hoặc Mã Giấy chứng nhận"
-                  className="w-full h-11 sm:h-10 pl-10 pr-3 border border-slate-300 rounded font-eiu-serif text-base sm:text-sm text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#133F68]"
+                  className="w-full h-11 sm:h-10 pl-10 pr-3 border border-slate-300 rounded eiu-serif-code text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#133F68]"
                 />
               </div>
               <button
@@ -137,20 +137,20 @@ function TraCuuGcnContent({ initialQuery }: { initialQuery: string }) {
                 {matchedDecisionDoc ? (
                   <div className="text-emerald-900/90 max-w-prose">
                     Căn cứ:{' '}
-                    <strong className="font-eiu-serif">
-                      Quyết định số {matchedDecisionDoc.documentNumber}
+                    <strong>
+                      Quyết định số <span className="eiu-serif-code">{matchedDecisionDoc.documentNumber}</span>
                     </strong>{' '}
-                    ký ngày {matchedDecisionDoc.signedDate} bởi{' '}
+                    ký ngày <span className="eiu-serif-date">{matchedDecisionDoc.signedDate}</span> bởi{' '}
                     <strong>{matchedDecisionDoc.signerName}</strong> (
                     {matchedDecisionDoc.signerTitle}).
                   </div>
                 ) : activePreviewCert ? (
                   <div className="text-emerald-900/90 max-w-prose">
                     Căn cứ:{' '}
-                    <strong className="font-eiu-serif">
-                      Quyết định số {activePreviewCert.decisionNumber}
+                    <strong>
+                      Quyết định số <span className="eiu-serif-code">{activePreviewCert.decisionNumber}</span>
                     </strong>{' '}
-                    ký ngày {activePreviewCert.decisionDate} bởi{' '}
+                    ký ngày <span className="eiu-serif-date">{activePreviewCert.decisionDate}</span> bởi{' '}
                     <strong>{activePreviewCert.signerName}</strong> (
                     {activePreviewCert.signerTitle}).
                   </div>
@@ -210,14 +210,14 @@ function TraCuuGcnContent({ initialQuery }: { initialQuery: string }) {
                         key={cert.id}
                         className={isPreviewing ? 'bg-[#F0F6FC]' : undefined}
                       >
-                        <td className="text-center font-eiu-serif text-xs font-bold text-[#133F68]">
-                          {String(cert.certSerialNumber).padStart(2, '0')}
+                        <td className="text-center text-xs font-bold text-[#133F68]">
+                          <span className="eiu-serif-number">{String(cert.certSerialNumber).padStart(2, '0')}</span>
                         </td>
-                        <td className="font-eiu-serif text-xs font-bold text-[#0054A6] whitespace-nowrap">
-                          {cert.certCode}
+                        <td className="text-xs font-bold text-[#0054A6] whitespace-nowrap">
+                          <span className="eiu-serif-code">{cert.certCode}</span>
                         </td>
-                        <td className="font-eiu-serif text-xs font-bold text-slate-900 whitespace-nowrap">
-                          {cert.studentId}
+                        <td className="text-xs font-bold text-slate-900 whitespace-nowrap">
+                          <span className="eiu-serif-number">{cert.studentId}</span>
                         </td>
                         <td className="text-xs">
                           <div className="font-bold text-[#133F68]">
@@ -233,9 +233,11 @@ function TraCuuGcnContent({ initialQuery }: { initialQuery: string }) {
                             {cert.evidenceNote}
                           </div>
                         </td>
-                        <td className="text-center font-eiu-serif text-xs font-extrabold text-[#C10230] whitespace-nowrap">
-                          +{cert.volunteerDays.toFixed(1)} (×
-                          {cert.multiplierApplied})
+                        <td className="text-center text-xs font-extrabold text-[#C10230] whitespace-nowrap">
+                          <span className="eiu-serif-number">
+                            +{cert.volunteerDays.toFixed(1)} (×
+                            {cert.multiplierApplied})
+                          </span>
                         </td>
                         <td className="text-right whitespace-nowrap">
                           <button

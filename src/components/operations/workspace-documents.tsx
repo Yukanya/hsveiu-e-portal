@@ -296,7 +296,7 @@ export function DocumentsPanel({
 
         <div className={styles.tableWrap} role="region" aria-label="Bảng sổ văn bản" tabIndex={0}>
           {filtered.length ? (
-            <table className={styles.table}>
+            <table className={`${styles.table} min-w-[52rem]`}>
               <thead>
                 <tr>
                   <th className="text-center w-14" scope="col">STT</th>
@@ -315,10 +315,10 @@ export function DocumentsPanel({
               <tbody>
                 {filtered.map((doc, idx) => (
                   <tr key={`${doc.id}-${idx}`}>
-                    <td className={`text-center ${styles.serifNum}`}>{idx + 1}</td>
-                    <td className={`text-center font-bold text-[var(--eiu-navy-primary)] ${styles.serifNum}`}>{doc.documentNumber}</td>
+                    <td className="text-center"><span className="eiu-serif-number">{idx + 1}</span></td>
+                    <td className="text-center min-w-32 font-bold text-[var(--eiu-navy-primary)]"><span className="eiu-serif-code">{doc.documentNumber}</span></td>
                     <td className="text-center whitespace-nowrap">{documentTypeLabel(doc.docType)}</td>
-                    <td className={`text-center ${styles.serifNum}`}>{doc.signedDate}</td>
+                    <td className="text-center"><span className="eiu-serif-date">{doc.signedDate}</span></td>
                     <td>
                       <div className="font-semibold text-[var(--eiu-navy-deep)]">{doc.title}</div>
                       <div className="text-xs text-slate-500 mt-0.5">
@@ -480,7 +480,7 @@ export function DocumentsPanel({
             <DetailAttributes>
               <div>
                 <dt>Số ký hiệu</dt>
-                <dd className={styles.serifNum}>{activeDoc.documentNumber}</dd>
+                <dd><span className="eiu-serif-code">{activeDoc.documentNumber}</span></dd>
               </div>
               <div>
                 <dt>Loại văn bản</dt>
@@ -488,11 +488,11 @@ export function DocumentsPanel({
               </div>
               <div>
                 <dt>Ngày ban hành</dt>
-                <dd className={styles.serifNum}>{activeDoc.signedDate}</dd>
+                <dd><span className="eiu-serif-date">{activeDoc.signedDate}</span></dd>
               </div>
               <div>
                 <dt>Ngày hiệu lực</dt>
-                <dd className={styles.serifNum}>{activeDoc.effectiveDate}</dd>
+                <dd><span className="eiu-serif-date">{activeDoc.effectiveDate}</span></dd>
               </div>
               <div>
                 <dt>Cơ quan ban hành</dt>

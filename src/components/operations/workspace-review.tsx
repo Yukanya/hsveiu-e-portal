@@ -71,16 +71,16 @@ export function ReviewActions({
 }: {
   actions: string[];
   change: (action: string, note: string) => Promise<boolean>;
-  information?: { expanded: boolean; toggle: () => void };
+  information?: { expanded: boolean; toggle: (pointer: boolean) => void };
 }) {
-  const [pending, setPending] = useState('');
+  const [pending, setPending] = useState<{ action: string; pointer: boolean }>();
   const [saving, setSaving] = useState(false);
-  const validPending = actions.includes(pending) ? pending : '';
+  const validPending = pending && actions.includes(pending.action) ? pending.action : '';
   if (!actions.length && !information) return null;
   const buttons = information ? [...actions, 'Gửi thêm thông tin'] : actions;
   async function submit(action: string, note = '') {
     setSaving(true);
-    if (await change(action, note)) setPending('');
+    if (await change(action, note)) setPending(undefined);
     setSaving(false);
   }
   return (
@@ -95,10 +95,10 @@ export function ReviewActions({
             data-tone={dialogActionTone(action)}
             aria-expanded={action === 'Gửi thêm thông tin' ? information?.expanded
               : ['Trả bổ sung', 'Từ chối', 'Ghi nhận ban hành', 'Gửi lại yêu cầu'].includes(action) ? validPending === action : undefined}
-            onClick={() => {
-              if (action === 'Gửi thêm thông tin') information?.toggle();
+            onClick={(event) => {
+              if (action === 'Gửi thêm thông tin') information?.toggle(event.detail > 0);
               else if (['Trả bổ sung', 'Từ chối', 'Ghi nhận ban hành', 'Gửi lại yêu cầu'].includes(action))
-                setPending(action);
+                setPending({ action, pointer: event.detail > 0 });
               else void submit(action);
             }}
           >
@@ -110,6 +110,7 @@ export function ReviewActions({
         <OfficeForm
           className={styles.form}
           key={validPending}
+          data-motion={pending?.pointer ? 'pointer' : undefined}
           onSubmit={(event) => {
             event.preventDefault();
             const data = new FormData(event.currentTarget);
@@ -117,11 +118,9 @@ export function ReviewActions({
           }}
         >
           {validPending === 'Ghi nhận ban hành' ? (
-            <div>
-              <Field label="Số quyết định đã ký">
-                <input name="note" placeholder="Ví dụ 42/QĐ-HSV" required />
-              </Field>
-            </div>
+            <Field label="Số quyết định đã ký">
+              <input name="note" placeholder="Ví dụ 42/QĐ-HSV" required />
+            </Field>
           ) : (
             <Field label="Nội dung phản hồi"><textarea name="note" required /></Field>
           )}
@@ -129,7 +128,7 @@ export function ReviewActions({
             <button className={styles.primary} data-tone={dialogActionTone(validPending)} disabled={saving}>
               Xác nhận
             </button>
-            <button className={styles.secondary} data-tone="danger" type="button" onClick={() => setPending('')}>
+            <button className={styles.secondary} data-tone="danger" type="button" onClick={() => setPending(undefined)}>
               Hủy
             </button>
           </div>
@@ -153,7 +152,7 @@ export function ContentDetail({
   change?: (action: string, note: string) => Promise<boolean>;
 }) {
   const { edit, run, feedback } = useChange();
-  const [addingInformation, setAddingInformation] = useState(false);
+  const [addingInformation, setAddingInformation] = useState<'pointer' | 'keyboard'>();
   const [savingInformation, setSavingInformation] = useState(false);
 
   async function addInformation(event: FormEvent<HTMLFormElement>) {
@@ -165,7 +164,7 @@ export function ContentDetail({
       await saveOperationsChange((current) => addContentWorkInformation(current, account, item.id, textField(data, 'note'), files));
     }, 'Đã gửi thông tin bổ sung.');
     setSavingInformation(false);
-    if (ok) setAddingInformation(false);
+    if (ok) setAddingInformation(undefined);
   }
 
   const authorities = item.kind === 'document' ? documentAuthorities(item) : undefined;
@@ -175,16 +174,18 @@ export function ContentDetail({
       <div>
         <DetailHeader title={item.title} status={item.status} label={contentStatusLabel(state, item)} />
         <p>{item.description}</p>
-        <p className={`${styles.hint} ${styles.serifNum}`}>
-          {dayLabel(item.date)}
-          {item.end ? ` – ${dayLabel(item.end)}` : ''}
+        <p className={styles.hint}>
+          <span className="eiu-serif-date">
+            {dayLabel(item.date)}
+            {item.end ? ` – ${dayLabel(item.end)}` : ''}
+          </span>
           {item.location ? ` · ${item.location}` : ''}
         </p>
         {authorities && (
           <>
             <p>
               {item.direction === 'in' ? 'Văn bản đến' : 'Văn bản đi'}
-              {item.number && <> · <span className={styles.serifNum}>{item.number}</span></>}
+              {item.number && <> · <span className="eiu-serif-code">{item.number}</span></>}
             </p>
             <p><strong>Cơ quan ban hành</strong> · {authorities.issuingBody || 'Chưa xác định'}</p>
             <p><strong>Cơ quan tham mưu</strong> · {authorities.advisingBody || 'Chưa ghi nhận'}</p>
@@ -208,8 +209,10 @@ export function ContentDetail({
                 <span className={styles.previewTag}>
                   {item.kind === 'news' ? 'Tin tức sinh viên' : 'Sự kiện phong trào'}
                 </span>
-                <div className={`text-xs text-[var(--eiu-sand)] mt-1 ${styles.serifNum}`}>
-                  {dayLabel(item.date)}
+                <div className="text-xs text-[var(--eiu-sand)] mt-1">
+                  <span className="eiu-serif-date">
+                    {dayLabel(item.date)}
+                  </span>
                   {item.location ? ` · ${item.location}` : ''}
                 </div>
               </div>
@@ -221,11 +224,11 @@ export function ContentDetail({
                 <RichContent blocks={item.blocks} html={item.editorMode === 'advanced' ? item.contentHtml : undefined} />
               ) : <p>{item.description}</p>}
               <div className={styles.previewMeta}>
-                <span>
+                <span className={item.kind === 'news' ? 'eiu-serif-text' : 'eiu-serif-number'}>
                   {item.hsvPoints ? `+${item.hsvPoints} HSVPoint · ` : ''}
                   {item.kind === 'news' ? 'Ban Tuyên giáo – Phong trào' : `Chỉ tiêu: ${item.capacity || 50} sinh viên`}
                 </span>
-                <span className="font-bold text-[var(--eiu-navy-primary)]">
+                <span className="eiu-serif-text font-bold text-[var(--eiu-navy-primary)]">
                   {item.kind === 'news' ? 'Đọc tiếp' : 'Đăng ký tham gia'}
                 </span>
               </div>
@@ -241,18 +244,18 @@ export function ContentDetail({
       <ReviewActions
         actions={contentActions(state, account, item)}
         information={workActions ? {
-          expanded: addingInformation,
-          toggle: () => setAddingInformation((open) => !open),
+          expanded: Boolean(addingInformation),
+          toggle: (pointer) => setAddingInformation(addingInformation ? undefined : pointer ? 'pointer' : 'keyboard'),
         } : undefined}
         change={change ?? ((action, note) =>
           edit((current) => transitionContent(current, account, item.id, action, note), 'Đã cập nhật nội dung.')
         )}
       />
-      {workActions && addingInformation && <OfficeForm className={styles.form} onSubmit={addInformation}>
+      {workActions && addingInformation && <OfficeForm className={styles.form} data-motion={addingInformation} onSubmit={addInformation}>
         <ResponseFields />
         <div className={styles.dialogActions}>
           <button className={styles.primary} disabled={savingInformation}>Gửi thông tin</button>
-          <button type="button" className={styles.secondary} data-tone="danger" onClick={() => setAddingInformation(false)}>Hủy</button>
+          <button type="button" className={styles.secondary} data-tone="danger" onClick={() => setAddingInformation(undefined)}>Hủy</button>
         </div>
       </OfficeForm>}
       {feedback}
@@ -372,7 +375,7 @@ export function Attendance({
                     const member = members.get(row.memberId);
                     return (
                       <tr key={row.memberId}>
-                        <td className={styles.serifNum}>{member?.studentId}</td>
+                        <td><span className="eiu-serif-number">{member?.studentId}</span></td>
                         <td>{member?.name}</td>
                         <td>
                           <Status value={row.status} />
@@ -442,8 +445,8 @@ function DossierDetail({
             <tbody>
               {recipients.map((member, index) => (
                 <tr key={member.id}>
-                  <td className={styles.serifNum}>{index + 1}</td>
-                  <td className={styles.serifNum}>{member.studentId}</td>
+                  <td><span className="eiu-serif-number">{index + 1}</span></td>
+                  <td><span className="eiu-serif-number">{member.studentId}</span></td>
                   <td>{member.name}</td>
                   <td>{member.email}</td>
                 </tr>
@@ -615,7 +618,7 @@ export function ApprovalPanel({
                       >
                         <span className={styles.kanbanCardTitle}>{item.title}</span>
                         <div className={styles.kanbanCardMeta}>
-                          {CONTENT_LABELS[item.kind]} · <span className={styles.serifNum}>{dayLabel(item.date)}</span>
+                          {CONTENT_LABELS[item.kind]} · <span className="eiu-serif-date">{dayLabel(item.date)}</span>
                         </div>
                         <div className="flex items-center justify-between gap-2">
                           <Status value={item.status} />

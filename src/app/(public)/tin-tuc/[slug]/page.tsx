@@ -113,21 +113,21 @@ function TinTucDetailInner({
                 </span>
               </div>
 
-              <div className="flex items-center gap-4 text-slate-600 font-eiu-serif">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-slate-600">
                 <time
                   dateTime={article.publishedAt}
                   className="inline-flex items-center gap-1 text-[#8E6D3E] font-semibold"
                 >
                   <Calendar className="w-3.5 h-3.5" />
-                  <span>{formatDateDot(article.publishedAt)}</span>
+                  <span className="eiu-serif-date">{formatDateDot(article.publishedAt)}</span>
                 </time>
                 <span className="inline-flex items-center gap-1">
                   <Eye className="w-3.5 h-3.5" />
-                  {article.viewCount.toLocaleString('vi-VN')}
+                  <span className="eiu-serif-number">{article.viewCount.toLocaleString('vi-VN')}</span>
                 </span>
                 <span className="inline-flex items-center gap-1">
                   <Clock className="w-3.5 h-3.5" />
-                  {article.readMinutes || 4} phút đọc
+                  <span className="eiu-serif-date">{article.readMinutes || 4} phút đọc</span>
                 </span>
               </div>
             </div>
@@ -235,7 +235,7 @@ function TinTucDetailInner({
                           </span>
                           <time
                             dateTime={rp.publishedAt}
-                            className="font-eiu-serif text-[#8E6D3E] font-medium"
+                            className="eiu-serif-date text-[#8E6D3E] font-medium"
                           >
                             {formatDateDot(rp.publishedAt)}
                           </time>

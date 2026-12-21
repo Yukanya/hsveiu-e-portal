@@ -94,8 +94,8 @@ function ClubCard({
                   <div className="text-xl font-extrabold font-eiu-display tracking-wider text-white">
                     {club.code}
                   </div>
-                  <div className="text-[11px] font-eiu-serif text-[#FCB900]">
-                    {groupMeta?.englishLabel}
+                  <div className="text-[11px] text-[#FCB900]">
+                    <span className="eiu-serif-text">{groupMeta?.englishLabel}</span>
                   </div>
                 </div>
               )}
@@ -117,8 +117,8 @@ function ClubCard({
               </span>
             )}
             {club.memberCountLabel && (
-              <span className="px-2 py-0.5 bg-[#02294E]/90 text-[#FCB900] text-[10.5px] font-bold font-eiu-serif">
-                {club.memberCountLabel}
+              <span className="px-2 py-0.5 bg-[#02294E]/90 text-[#FCB900] text-[10.5px] font-bold">
+                <span className="eiu-serif-number">{club.memberCountLabel}</span>
               </span>
             )}
           </div>
@@ -151,15 +151,15 @@ function ClubCard({
               </Link>
             </h3>
             {club.englishName && (
-              <div className="text-xs text-slate-500 font-eiu-serif italic">
-                {club.englishName}
+              <div className="text-xs text-slate-500 italic">
+                <span className="eiu-serif-text">{club.englishName}</span>
               </div>
             )}
           </div>
 
           {club.slogan && (
-            <div className="px-3 py-1.5 bg-[#FAF8F4] border border-[#EAE3D2] text-xs font-eiu-serif italic text-[#8E6D3E] font-semibold">
-              “{club.slogan}”
+            <div className="px-3 py-1.5 bg-[#FAF8F4] border border-[#EAE3D2] text-xs italic text-[#8E6D3E] font-semibold">
+              <span className="eiu-serif-text">“{club.slogan}”</span>
             </div>
           )}
 
@@ -543,8 +543,8 @@ function ToChucContent({
                             >
                               {cluster.shortFacultyCode}
                             </span>
-                            <span className="text-[11px] font-eiu-serif font-bold text-slate-600 tabular-nums">
-                              {activeBoardCount}/{clusterUnits.length} có BCH
+                            <span className="text-[11px] font-bold text-slate-600 tabular-nums">
+                              <span className="eiu-serif-number">{activeBoardCount}/{clusterUnits.length} có BCH</span>
                             </span>
                           </div>
                           <h3 className="text-sm font-bold text-[#133F68] font-eiu-display leading-snug">
@@ -585,7 +585,7 @@ function ToChucContent({
                                   {unit.code}
                                 </span>
                                 <span
-                                  className={`text-[11px] font-eiu-serif tabular-nums ${
+                                  className={`text-[11px] tabular-nums ${
                                     isSelected
                                       ? 'text-white/95'
                                       : unit.hasActiveBoard
@@ -593,9 +593,11 @@ function ToChucContent({
                                       : 'text-slate-500'
                                   }`}
                                 >
-                                  {unit.hasActiveBoard
-                                    ? 'BCH 05 đ/c'
-                                    : `${unit.studentCount ?? '—'} SV`}
+                                  <span className="eiu-serif-number">
+                                    {unit.hasActiveBoard
+                                      ? 'BCH 05 đ/c'
+                                      : `${unit.studentCount ?? '—'} SV`}
+                                  </span>
                                 </span>
                               </button>
                             );
@@ -604,7 +606,7 @@ function ToChucContent({
 
                         <div className="px-4 py-2 bg-white border-t border-slate-200 text-[11px] text-slate-600 flex items-center justify-between font-sans">
                           <span>Tổng sinh viên cụm:</span>
-                          <strong className="font-eiu-serif text-[#133F68] tabular-nums">
+                          <strong className="eiu-serif-number text-[#133F68]">
                             {totalStudents.toLocaleString('vi-VN')}
                           </strong>
                         </div>
@@ -708,7 +710,7 @@ function ToChucContent({
                           <div className="flex flex-wrap items-center gap-3 text-xs font-sans">
                             <span className="px-2.5 py-1 bg-[#F8FAFC] border border-slate-200 text-slate-700">
                               Sĩ số:{' '}
-                              <strong className="font-eiu-serif text-[#133F68] tabular-nums">
+                              <strong className="eiu-serif-number text-[#133F68]">
                                 {ch.studentCount !== null
                                   ? `${ch.studentCount} sinh viên`
                                   : 'Chung khối K25 CNTT'}
@@ -717,7 +719,7 @@ function ToChucContent({
                             {ch.eliteMemberCount !== null && (
                               <span className="px-2.5 py-1 bg-[#FAF8F4] border border-[#EAE3D2] text-[#8E6D3E]">
                                 Hội viên ưu tú:{' '}
-                                <strong className="font-eiu-serif text-[#133F68] tabular-nums">
+                                <strong className="eiu-serif-number text-[#133F68]">
                                   {ch.eliteMemberCount}
                                 </strong>
                               </span>
@@ -1008,10 +1010,10 @@ function ToChucContent({
                               </p>
                             </div>
                             <span
-                              className="px-2.5 py-0.5 text-white text-[11px] font-bold font-eiu-serif shrink-0"
+                              className="px-2.5 py-0.5 text-white text-[11px] font-bold shrink-0"
                               style={{ backgroundColor: group.accent }}
                             >
-                              {group.englishLabel}
+                              <span className="eiu-serif-text">{group.englishLabel}</span>
                             </span>
                           </div>
 

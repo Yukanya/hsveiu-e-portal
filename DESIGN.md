@@ -63,6 +63,25 @@ Montserrat (Display / Sans) + Be Vietnam Pro (Body / UI) + Crimson Text (Academi
 | **Be Vietnam Pro** | `font-sans` | Toàn bộ văn bản nội dung, biểu mẫu, bảng dữ liệu, mô tả tóm tắt | Body tiêu chuẩn: `14px` (`leading-relaxed`), tối ưu dấu tiếng Việt<br>Mô tả thẻ: `12.5px – 13px` (`text-slate-600 line-clamp-3`)<br>Ô nhập liệu: `13px – 14px` |
 | **Crimson Text** | `font-eiu-serif` | Chân trang học thuật, Tiêu đề nghệ thuật, Số thứ tự Magazine, Số hiệu & Ngày tháng | Chân trang học thuật: `14px – 17px` (`text-[#DED1BE]`)<br>Tiêu đề nghệ thuật: `italic font-bold text-[#FCB900]`<br>Số thứ tự outline: `text-4xl – 6xl font-light` (`WebkitTextStroke`)<br>Ngày tháng: `formatDateDot` (`DD.MM.YYYY`) |
 
+### 3.1. Cân bằng kích thước khi đặt chữ có chân cạnh chữ không chân
+
+Trên Cổng thông tin, Hồ sơ Hội viên và E-Office, giữ nhãn bằng Be Vietnam Pro hoặc Montserrat. Khi giá trị bên cạnh dùng Crimson Text, tăng cỡ chữ theo bảng dưới để hai phần có chiều cao thị giác tương đương và cùng đường chân chữ.
+
+| Nội dung dùng Crimson Text | Lớp CSS | Tỷ lệ so với cỡ chữ gốc | Khi nhãn là 14 px |
+| :--- | :--- | ---: | ---: |
+| MSSV, điện thoại, số lượng, điểm | `eiu-serif-number` | 118% | 16,52 px |
+| Mã đơn vị, số ký hiệu, mã GCN, tên tài khoản | `eiu-serif-code` | 114% | 15,96 px |
+| Ngày, giờ, khoảng thời gian | `eiu-serif-date` | 116% | 16,24 px |
+| Cụm chữ, chú thích ngắn đặt cạnh chữ sans-serif | `eiu-serif-text` | 120% | 16,80 px |
+
+Đặt cỡ gốc ở phần tử cha và dùng đúng một lớp trên giá trị. Các lớp lấy hệ số từ biến cùng tên có tiền tố `--` trong `src/app/globals.css`. Giữ độ đậm theo vai trò của nội dung. Với hàng có biểu tượng, đặt nhãn và giá trị chung một dòng văn bản để giữ đường chân chữ, căn giữa biểu tượng riêng.
+
+```tsx
+<span className="text-sm">MSSV <strong className="eiu-serif-number">{studentId}</strong></span>
+```
+
+Tránh lồng các lớp trên hoặc tăng cỡ thủ công lần nữa. Tiêu đề nghệ thuật “Sinh viên 5 tốt” giữ mức 1,18 em đã có. Chân trang, khẩu hiệu, trích dẫn độc lập, số trang trí và chỉ số lớn giữ cỡ riêng của thiết kế.
+
 ---
 
 ## 4. Quy Chuẩn Hình Học & Khung Lưới (Geometry & Spatial System)
@@ -189,6 +208,8 @@ Montserrat (Display / Sans) + Be Vietnam Pro (Body / UI) + Crimson Text (Academi
   - Dùng `--hsv-motion-out` (`cubic-bezier(0.23, 1, 0.32, 1)`) cho phản hồi chuột và cảm ứng. Chỉ chuyển đổi `transform` và `opacity`. Mũi tên mở rộng dùng `--hsv-motion-in-out` (`cubic-bezier(0.77, 0, 0.175, 1)`).
   - Hộp thoại công khai mở 220 ms, đóng 200 ms. Thông báo đăng ký vào 220 ms, ra 160 ms. Bảng lọc Cơ sở Hội mở từ chính nút kích hoạt trong 150 ms, khép lại trong 125 ms.
   - Dấu tích điểm danh hiện trong 220 ms. Kết quả phê duyệt hiện trong 140 ms. Hai phản hồi này chỉ chạy sau khi lưu thành công tại tab đang thao tác. Sao lưu sự kiện thu nhỏ khi nhấn trong 100 ms và trở lại trong 160 ms. Mũi tên Giới thiệu và Sổ tay xoay trong 180 ms, nội dung hiện trong 160 ms.
+  - E-Office chỉ làm rõ phần vừa thay đổi. Trường phản hồi đi xuống 4 px và câu hỏi mới đi lên 4 px trong 160 ms. Khi sắp xếp khối, chỉ nhãn của khối vừa chuyển đi theo hướng thao tác 4 px trong 180 ms. Độ mờ ban đầu của các phần này là 0,65.
+  - Tên tệp hợp lệ và thông báo lưu thành công hiện rõ từ 0,65 đến 1 trong 140 ms. Chọn tệp chỉ xác nhận lựa chọn. Kết quả lưu gắn với thao tác vừa hoàn tất ở tab hiện tại. Khi xuất Excel quá 160 ms, giữ chiều rộng nút và chuyển giữa hai biểu tượng trong 140 ms. Khi giảm chuyển động, sáu phản hồi này chỉ hiện rõ từ 0,85 đến 1 trong 120 ms với đường cong `ease`.
   - Bàn phím, Escape và liên kết mở sẵn có hiệu lực ngay. Khi người dùng bật giảm chuyển động, các phản hồi trên chỉ đổi độ mờ trong `--hsv-motion-reduced` (120 ms) hoặc hiện ngay. Giữ nguyên vùng chạm và viền tiêu điểm.
 - **Hỗ trợ giảm chuyển động (`prefers-reduced-motion`):**
   - Mọi hiệu ứng chuyển động và tự cuộn **BẮT BUỘC** phải có tiền tố `motion-reduce:transition-none`, `motion-reduce:animate-none`, `motion-reduce:hover:translate-y-0`, `motion-reduce:group-hover:scale-100` và quy tắc `@media (prefers-reduced-motion: reduce)` trong `globals.css`.

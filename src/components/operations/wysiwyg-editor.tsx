@@ -187,6 +187,7 @@ export function WysiwygModuleEditor({
     };
   }, []);
   const [uploading, setUploading] = useState(false);
+  const [moved, setMoved] = useState<{ id: string; target: number; direction: 'up' | 'down' }>();
   const [imageErrors, setImageErrors] = useState<Record<string, string>>({});
 
   useEffect(() => {
@@ -229,9 +230,10 @@ export function WysiwygModuleEditor({
     onHtmlChange(blocksToHtml(next));
   }
 
-  function moveBlock(index: number, delta: -1 | 1) {
+  function moveBlock(index: number, delta: -1 | 1, pointer: boolean) {
     const target = index + delta;
     if (target < 0 || target >= blocks.length) return;
+    setMoved(pointer ? { id: blocks[index].id, target, direction: delta < 0 ? 'up' : 'down' } : undefined);
     const copy = [...blocks];
     [copy[index], copy[target]] = [copy[target], copy[index]];
     onBlocksChange(copy);
@@ -248,6 +250,7 @@ export function WysiwygModuleEditor({
   }
 
   function toggleMode() {
+    setMoved(undefined);
     if (mode === 'module') {
       const hasBlockContent = blocks.some((b) => b.text.trim() || b.caption?.trim());
       const converted = hasBlockContent ? blocksToHtml(blocks) : html;
@@ -313,7 +316,11 @@ export function WysiwygModuleEditor({
           {blocks.map((block, index) => (
             <div key={block.id} className={styles.wysiwygBlockCard}>
               <div className={styles.wysiwygBlockHead}>
-                <span className={styles.wysiwygBlockLabel}>
+                <span
+                  key={index}
+                  className={styles.wysiwygBlockLabel}
+                  data-move={moved?.id === block.id && moved.target === index ? moved.direction : undefined}
+                >
                   Khối {index + 1} · {BLOCK_LABELS[block.type]}
                 </span>
                 <div className="flex items-center gap-1">
@@ -322,7 +329,7 @@ export function WysiwygModuleEditor({
                     className={styles.kanbanMiniBtn}
                     disabled={index === 0}
                     aria-label="Chuyển khối lên"
-                    onClick={() => moveBlock(index, -1)}
+                    onClick={(event) => moveBlock(index, -1, event.detail > 0)}
                   >
                     <ArrowUp size={13} aria-hidden="true" />
                   </button>
@@ -331,7 +338,7 @@ export function WysiwygModuleEditor({
                     className={styles.kanbanMiniBtn}
                     disabled={index === blocks.length - 1}
                     aria-label="Chuyển khối xuống"
-                    onClick={() => moveBlock(index, 1)}
+                    onClick={(event) => moveBlock(index, 1, event.detail > 0)}
                   >
                     <ArrowDown size={13} aria-hidden="true" />
                   </button>

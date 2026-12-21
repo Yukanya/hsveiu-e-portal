@@ -415,7 +415,7 @@ export function WorkCalendar({ account, state }: { account: Account; state: Oper
               Array.from(new Set(agendaItems.map((item) => item.date.slice(0, 10)))).map((dayIso) => (
                 <div key={dayIso}>
                   <div className={styles.dayGroupHead} data-today={dayIso === today ? 'true' : undefined}>
-                    <span className={styles.serifNum}>{dayLabel(dayIso)}</span>
+                    <span className="eiu-serif-date">{dayLabel(dayIso)}</span>
                     {dayIso === today && <span>Hôm nay</span>}
                   </div>
                   <ul className={styles.list}>
@@ -552,12 +552,15 @@ export function WorkCalendar({ account, state }: { account: Account; state: Oper
                 {CALENDAR_CATEGORY_LABELS[selectedItem.category]}
               </span>
             </div>
-            <p className={styles.serifNum}>
-              Thời gian: {dayLabel(selectedItem.date)}
-              {!selectedItem.allDay && selectedItem.date.includes('T')
-                ? ` lúc ${selectedItem.date.slice(11, 16)}`
-                : ' (Cả ngày)'}
-              {selectedItem.endDate ? ` – ${dayLabel(selectedItem.endDate)}` : ''}
+            <p>
+              Thời gian:{' '}
+              <span className="eiu-serif-date">
+                {dayLabel(selectedItem.date)}
+                {!selectedItem.allDay && selectedItem.date.includes('T')
+                  ? ` lúc ${selectedItem.date.slice(11, 16)}`
+                  : ' (Cả ngày)'}
+                {selectedItem.endDate ? ` – ${dayLabel(selectedItem.endDate)}` : ''}
+              </span>
             </p>
             {selectedItem.location && <p>Địa điểm: {selectedItem.location}</p>}
             {selectedItem.notes && <p>{selectedItem.notes}</p>}

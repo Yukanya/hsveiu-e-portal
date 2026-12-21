@@ -78,8 +78,8 @@ function StaffCompactCard({
         <span className="font-bold font-eiu-display tracking-wide">
           {initials}
         </span>
-        <span className="text-[11px] font-eiu-serif text-[#DED1BE] leading-none mt-0.5">
-          {member.cohortYear ? `K${member.cohortYear}` : 'EIU'}
+        <span className="text-[11px] text-[#DED1BE] leading-none mt-0.5">
+          <span className="eiu-serif-code">{member.cohortYear ? `K${member.cohortYear}` : 'EIU'}</span>
         </span>
       </div>
 
@@ -95,8 +95,8 @@ function StaffCompactCard({
             {roleHighlight}
           </span>
           {member.positions.length > 1 && (
-            <span className="px-1.5 py-0.5 bg-[#EAE3D2] text-[#133F68] font-eiu-serif text-[11px] font-bold">
-              {member.positions.length} vị trí
+            <span className="px-1.5 py-0.5 bg-[#EAE3D2] text-[#133F68] text-[11px] font-bold">
+              <span className="eiu-serif-number">{member.positions.length} vị trí</span>
             </span>
           )}
         </div>
@@ -118,7 +118,7 @@ function StaffCompactCard({
             {facultyMeta.shortCode} — {member.majorName}
           </span>
           <span aria-hidden="true">•</span>
-          <span className="font-eiu-serif text-slate-500 break-all">
+          <span className="eiu-serif-code text-slate-500 break-all">
             {member.email}
           </span>
         </div>
@@ -341,8 +341,8 @@ function GioiThieuContent({
                           <Calendar className="w-3.5 h-3.5 text-[#0054A6]" />
                           <span>Đại hội I (Thành lập)</span>
                         </div>
-                        <div className="font-eiu-serif font-bold text-base text-[#133F68]">
-                          Ngày {HSV_EIU_OVERVIEW.foundingCongressDate}
+                        <div className="font-bold text-base text-[#133F68]">
+                          <span className="eiu-serif-date">Ngày {HSV_EIU_OVERVIEW.foundingCongressDate}</span>
                         </div>
                         <div className="text-slate-600">
                           {HSV_EIU_OVERVIEW.foundingTerm}
@@ -354,8 +354,8 @@ function GioiThieuContent({
                           <Flag className="w-3.5 h-3.5 text-[#C10230]" />
                           <span>Đại hội đại biểu lần thứ II</span>
                         </div>
-                        <div className="font-eiu-serif font-bold text-base text-[#C10230]">
-                          Ngày {HSV_EIU_OVERVIEW.secondCongressDate}
+                        <div className="font-bold text-base text-[#C10230]">
+                          <span className="eiu-serif-date">Ngày {HSV_EIU_OVERVIEW.secondCongressDate}</span>
                         </div>
                         <div className="text-slate-600">
                           {HSV_EIU_OVERVIEW.secondCongressVenue}
@@ -560,8 +560,8 @@ function GioiThieuContent({
                   <div className="text-xs sm:text-sm font-extrabold uppercase tracking-wide font-eiu-display">
                     ĐẠI HỘI ĐẠI BIỂU HỘI SINH VIÊN VIỆT NAM TRƯỜNG ĐHQTMĐ
                   </div>
-                  <div className="text-xs font-eiu-serif text-[#FCB900] mt-1">
-                    Lần thứ II, Nhiệm kỳ 2026 – 2028 (Cơ quan lãnh đạo cao nhất)
+                  <div className="text-xs text-[#FCB900] mt-1">
+                    <span className="eiu-serif-date">Lần thứ II, Nhiệm kỳ 2026 – 2028 (Cơ quan lãnh đạo cao nhất)</span>
                   </div>
                 </div>
 
@@ -594,8 +594,8 @@ function GioiThieuContent({
                       <span className="text-xs sm:text-sm font-bold uppercase tracking-wider font-eiu-display text-[#00BCFF]">
                         Ban Chấp hành Hội Sinh viên Trường
                       </span>
-                      <span className="px-2 py-0.5 bg-white/15 font-eiu-serif text-xs font-bold shrink-0">
-                        15 đồng chí
+                      <span className="px-2 py-0.5 bg-white/15 text-xs font-bold shrink-0">
+                        <span className="eiu-serif-number">15 đồng chí</span>
                       </span>
                     </div>
                     <p className="text-xs text-white/90 mt-1.5 font-sans">
@@ -619,8 +619,8 @@ function GioiThieuContent({
                       <span className="text-xs sm:text-sm font-bold uppercase tracking-wider font-eiu-display text-[#FCB900]">
                         Ban Thư ký và Thường trực Hội
                       </span>
-                      <span className="px-2 py-0.5 bg-white/20 font-eiu-serif text-xs font-bold shrink-0">
-                        05 đồng chí
+                      <span className="px-2 py-0.5 bg-white/20 text-xs font-bold shrink-0">
+                        <span className="eiu-serif-number">05 đồng chí</span>
                       </span>
                     </div>
                     <p className="text-xs text-white/95 mt-1.5 leading-relaxed font-sans">
@@ -654,8 +654,8 @@ function GioiThieuContent({
                           <ShieldCheck className="w-4 h-4 shrink-0" />
                           <span>Ban Kiểm tra HSV Trường</span>
                         </span>
-                        <span className="px-2 py-0.5 bg-[#C10230] text-white font-eiu-serif text-xs font-bold shrink-0">
-                          05 đ/c
+                        <span className="px-2 py-0.5 bg-[#C10230] text-white text-xs font-bold shrink-0">
+                          <span className="eiu-serif-number">05 đ/c</span>
                         </span>
                       </div>
                       <p className="text-xs text-slate-700 leading-relaxed font-sans">
@@ -723,8 +723,8 @@ function GioiThieuContent({
                       >
                         <div className="space-y-2.5">
                           <div className="flex items-center justify-between gap-2">
-                            <span className="px-2 py-0.5 bg-[#133F68] text-white text-[11px] font-eiu-serif font-bold">
-                              {dept.badge}
+                            <span className="px-2 py-0.5 bg-[#133F68] text-white text-[11px] font-bold">
+                              <span className="eiu-serif-number">{dept.badge}</span>
                             </span>
                             <IconComponent className="w-4 h-4 text-[#0054A6]" />
                           </div>
@@ -1080,8 +1080,8 @@ function GioiThieuContent({
                   <div className="text-sm font-bold font-eiu-display truncate">
                     HỒ SƠ CÁN BỘ — Đ/c {selectedStaff.fullName}
                   </div>
-                  <div className="text-[11px] font-eiu-serif text-[#DED1BE] truncate">
-                    {selectedStaff.email}
+                  <div className="text-[11px] text-[#DED1BE] truncate">
+                    <span className="eiu-serif-code">{selectedStaff.email}</span>
                   </div>
                 </div>
               </div>

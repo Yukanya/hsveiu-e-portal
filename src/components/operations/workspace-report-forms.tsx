@@ -34,6 +34,7 @@ import {
 } from './ui';
 
 interface Props {
+  changes: ReturnType<typeof useChange>;
   account: Account;
   saved: (id: string) => void;
 }
@@ -44,11 +45,12 @@ function groupsFor(unit: Unit) {
   return ['all', 'clubs', groupOf(unit), 'category-' + unit.clubCategory];
 }
 
-export function RequestEditor({ state, account, saved }: Props & { state: OperationsState }) {
-  const { run, feedback } = useChange();
+export function RequestEditor({ state, account, saved, changes }: Props & { state: OperationsState }) {
+  const { run, feedback } = changes;
   const [id] = useState(() => crypto.randomUUID());
   const [recipients, setRecipients] = useState<string[]>([]);
   const [questions, setQuestions] = useState<ReportQuestion[]>([]);
+  const [addedQuestion, setAddedQuestion] = useState<string>();
   const [busy, setBusy] = useState(false);
   const [group, setGroup] = useState('all');
   const [query, setQuery] = useState('');
@@ -216,7 +218,8 @@ export function RequestEditor({ state, account, saved }: Props & { state: Operat
       <fieldset className={styles.reportGroup}>
         <legend>Mẫu trả lời</legend>
         {questions.map((q, index) => (
-          <div key={q.id} className={styles.reportQuestion}>
+          <div key={q.id} className={styles.reportQuestion}
+            data-question-motion={addedQuestion === q.id ? 'pointer' : undefined}>
             <div className={styles.formGrid}>
               <Field label={'Câu hỏi ' + (index + 1)}>
                 <input
@@ -274,12 +277,14 @@ export function RequestEditor({ state, account, saved }: Props & { state: Operat
         <button
           type="button"
           className={styles.secondary}
-          onClick={() =>
+          onClick={(event) => {
+            const questionId = crypto.randomUUID();
+            setAddedQuestion(event.detail > 0 ? questionId : undefined);
             setQuestions([
               ...questions,
-              { id: crypto.randomUUID(), label: '', kind: 'short', required: false, choices: [] },
-            ])
-          }
+              { id: questionId, label: '', kind: 'short', required: false, choices: [] },
+            ]);
+          }}
         >
           <Plus size={15} />
           Thêm câu hỏi
@@ -294,12 +299,13 @@ export function RequestEditor({ state, account, saved }: Props & { state: Operat
 }
 
 export function ReportEditor({
+  changes,
   account,
   request,
   previous,
   saved,
 }: Props & { request?: ReportRequest; previous?: SubmittedReport }) {
-  const { run, feedback } = useChange();
+  const { run, feedback } = changes;
   const [id] = useState(() => previous?.id ?? crypto.randomUUID());
   const [busy, setBusy] = useState(false);
   const last = previous?.versions.at(-1);

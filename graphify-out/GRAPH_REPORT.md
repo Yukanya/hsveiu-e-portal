@@ -1,17 +1,17 @@
-# Graph Report - CỔNG THÔNG TIN ĐIỆN TỬ HSV TRƯỜNG  (2026-12-13)
+# Graph Report - CỔNG THÔNG TIN ĐIỆN TỬ HSV TRƯỜNG  (2026-12-21)
 
 ## Corpus Check
-- 146 files · ~461,064 words
+- 222 files · ~637,246 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 74 file(s) not represented in the graph (top: .css 70, (none) 2, .ico 2)
 
 ## Summary
-- 1903 nodes · 5716 edges · 143 communities (138 shown, 5 thin omitted)
-- Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 153 edges (avg confidence: 0.9)
+- 2357 nodes · 6623 edges · 165 communities (159 shown, 6 thin omitted)
+- Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 366 edges (avg confidence: 0.88)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `fa806c25`
+- Built from commit: `8c96cff4`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -23,17 +23,17 @@
 - BÁO CÁO ĐÁNH GIÁ THIẾT KẾ (DESIGN CRITIQUE REPORT)
 - Document: 01_PRD.md
 - contest-system.tsx
-- workflows.ts
-- to-chuc/page.tsx
-- to-chuc/[slug]/page.tsx
+- Field
+- SvgCanvas
+- react
 - HSV Organization Structure
 - E-Office và Hồ sơ Hội viên HSV EIU
-- react
+- mock-data.ts
 - EIU Stylesheet Manifest
 - SV 5 Tốt Regulations & Criteria
 - workspace-organization.tsx
 - Product Strategy & Accessibility
-- member-workflows.test.mts
+- workspace-activity-register.tsx
 - lucide-react
 - Product Requirements & Core Modules
 - Chuong Trinh Cu Nhan
@@ -119,51 +119,73 @@
 - Design System & Typography
 - Sinh Vien Html
 - Tin Tuyen Sinh Html
-- member-social.ts
+- build_report_docx.py
 - Readme Md
-- member-records.tsx
+- member-profile.tsx
 - Student Handbook Guidelines
 - Sustainability Initiatives
 - about-data.ts
 - Modal
 - member-card.test.mts
-- the-hoi-vien/[token]/page.tsx
+- 3.8.2 Data Dictionary
 - workspace-review.tsx
+- capture_screenshots.mjs
 - model.ts
-- Empty
+- member-records.tsx
 - workspace.tsx
 - membership.ts
 - store.ts
-- mock-data.ts
-- workspace-calendar.tsx
 - BRANCH_UNITS
+- workspace-calendar.tsx
+- fixtures.ts
 - ui-layout-standards.md
-- review-reliability.test.mts
-- contests.ts
-- WorkspaceEditor
+- workspace-report-forms.tsx
+- 3.6.1 Detailed Swimlane Activity Diagrams
+- member-portal.tsx
 - useChange
-- public-content.ts
-- Attendance
-- public-content.ts
-- gioi-thieu/page.tsx
-- member-registration.tsx
+- workspace-documents.tsx
+- lucide-react
+- workspace-report-forms.tsx
+- next
+- certificateSnapshot
 - cuoc-thi/page.tsx
 - Critique toàn bộ E-Office HSV EIU
-- ui.tsx
-- member-activities.tsx
-- publication.ts
-- 2.1. Phân hệ Tổ chức, Hồ sơ Sinh viên & Phân quyền Đa vị trí (Giai đoạn 2 & 6)
-- cuoc-thi/page.tsx
+- OpenModal
+- CHAPTER 3. PROPOSED APPROACH, SYSTEM ANALYSIS, AND DESIGN
+- CSW480_Students' Association of Eastern International University e-Portal and e-Office_Truong Chau Phuoc Loc_Bui Nhat Linh_Vu Duc Tung_Nguyen Xuan Cuong_9dcc2eef.md
+- member-card.test.mts
+- 004 — Thống nhất cách mở phiếu sự kiện, văn bản và hồ sơ cán bộ
 - Workspace
-- useFocusTrap
-- Memberships
+- 4.2 Application Screens and Functional Walkthrough
+- 4.2 Application Screens and Functional Walkthrough
+- 002 — Đưa thông báo đăng ký vào và ra từ cùng một cạnh
+- app/layout.tsx
+- 001 — Xác nhận điểm danh và số HSVPoint vừa nhận
+- 006 — Mở bảng lọc Cơ sở Hội từ đúng nút kích hoạt
+- CHAPTER 1. INTRODUCTION
+- CHAPTER 2. RELATED WORKS
+- 005 — Phản hồi khi nhấn ngôi sao lưu sự kiện
+- 007 — Chỉ rõ trạng thái mở của Giới thiệu và Sổ tay
+- 3.6 Behavioral and Dynamic Modeling
+- CHAPTER 1. INTRODUCTION
+- CHAPTER 2. RELATED WORKS
+- 003 — Làm rõ kết quả phê duyệt trên bảng E-Office
+- APPENDIX
+- Kế hoạch chuyển động cho HSV EIU Portal
+- 00_front_matter.md
+- CHAPTER 5. CONCLUSION AND FUTURE WORKS
+- 3.4 Data Flow Modeling (Structured Analysis)
+- 3.8 Database Design
+- 3.5 Functional Modeling (UML 2.5 Use Case Analysis)
+- 3.7 System Architecture and Security Design
+- APPENDIX
 
 ## God Nodes (most connected - your core abstractions)
-1. `useChange()` - 89 edges
+1. `useChange()` - 90 edges
 2. `Field()` - 72 edges
 3. `textField()` - 71 edges
-4. `react` - 70 edges
-5. `Modal()` - 65 edges
+4. `react` - 71 edges
+5. `Modal()` - 66 edges
 6. `all_stylesheets` - 65 edges
 7. `localDay()` - 56 edges
 8. `OfficeForm()` - 55 edges
@@ -185,47 +207,47 @@
 ## Import Cycles
 - None detected.
 
-## Communities (143 total, 5 thin omitted)
+## Communities (165 total, 6 thin omitted)
 
 ### Community 0 - "van-ban/page.tsx"
-Cohesion: 0.23
-Nodes (14): buildPrintableHtml(), DOC_TYPE_PILLS, DocTypeFilter, downloadDocumentFile(), escapeHtml(), FIELD_OPTIONS, formatDateInputMasked(), formatSignedDateParts() (+6 more)
+Cohesion: 0.09
+Nodes (31): GioiThieuContent(), GioiThieuPage(), GioiThieuSearchBridge(), MainTabId, OrgBranchId, StaffCompactCard(), buildPrintableHtml(), DOC_TYPE_PILLS (+23 more)
 
 ### Community 1 - "SV5T Awardees & Portfolios"
 Cohesion: 0.05
 Nodes (43): Image: [HSV] [PRO5] LIÊU GIA KỲ.jpg, SV5T Awardee: [Hsv] [Pro5] LiêU Gia Kỳ, Image: [HSV] [PRO5] LƯƠNG GIA HÂN.jpg, SV5T Awardee: [Hsv] [Pro5] LưƠNg Gia HâN, Image: [HSV] [PRO5] NGUYỄN HOÀNG THỊ BÍCH NGỌC.png, SV5T Awardee: [Hsv] [Pro5] NguyễN HoàNg Thị BíCh NgọC, Image: [HSV] [PRO5] NGUYỄN MAI GIA TƯỜNG.jpg, SV5T Awardee: [Hsv] [Pro5] NguyễN Mai Gia TưỜNg (+35 more)
 
 ### Community 2 - "workspace-editor.tsx"
-Cohesion: 0.06
-Nodes (68): readImageAttachment(), saveAttachments(), UploadMaintenance(), inspect(), remove(), CONTEST_TOPICS, editorDefaults(), EditorFields (+60 more)
+Cohesion: 0.07
+Nodes (65): UploadMaintenance(), inspect(), remove(), CONTEST_TOPICS, editorDefaults(), EditorFields, EditorInner(), addQuestion() (+57 more)
 
 ### Community 3 - "Tooling & Package Dependencies"
-Cohesion: 0.07
-Nodes (38): eslintConfig, dependencies, jsqr@^1.4.0, lucide-react@^1.63.0, next@16.4.6, qrcode.react@^4.2.0, react@19.3.0, react-dom@19.3.0 (+30 more)
+Cohesion: 0.06
+Nodes (40): eslintConfig, dependencies, jsqr@^1.4.0, lucide-react@^1.63.0, next@16.4.6, qrcode.react@^4.2.0, react@19.3.0, react-dom@19.3.0 (+32 more)
 
 ### Community 4 - "BÁO CÁO ĐÁNH GIÁ THIẾT KẾ (DESIGN CRITIQUE REPORT)"
 Cohesion: 0.22
 Nodes (8): BÁO CÁO ĐÁNH GIÁ THIẾT KẾ (DESIGN CRITIQUE REPORT), Câu hỏi mang tính Đột phá (Provocative Questions), Design Health Score (Nielsen's 10 Heuristics), Design Specificity Verdict: ĐẠT (PASS), Rủi ro theo Chân dung Người dùng (Persona Red Flags), Tổng quan Nhận định (Overall Impression), Vấn đề Ưu tiên Cải thiện (Priority Issues), Điểm sáng Nổi bật (What's Working)
 
 ### Community 5 - "Document: 01_PRD.md"
-Cohesion: 0.11
-Nodes (19): Document: 01_PRD.md, 1. TỔNG QUAN & MỤC TIÊU HỆ THỐNG, 2.1. Các Khối Đơn vị (`units`) trong Hệ thống (Chuẩn hóa theo Sơ đồ Cơ cấu Tổ ch, 2. CƠ CẤU TỔ CHỨC NGHIỆP VỤ (THEO VĂN BẢN PHÁP LÝ KHÓA II, NK 2026 – 2028), 3.1. Ma trận Phân quyền 6 Cấp độ (`role_level` từ 1 đến 6), 3.2. Cơ chế Kiêm nhiệm Đa vị trí (Multi-Role & Context Switcher), 3. HỆ THỐNG PHÂN QUYỀN 6 CẤP & CƠ CHẾ KIÊM NHIỆM ĐA VAI TRÒ (RBAC + CONTEXT SWIT, 4.1. Tự động Nhận diện Hồ sơ Sinh viên từ Email `@eiu.edu.vn` & Giải mã MSSV 10  (+11 more)
+Cohesion: 0.10
+Nodes (20): Document: 01_PRD.md, 1. TỔNG QUAN & MỤC TIÊU HỆ THỐNG, 2.1. Các Khối Đơn vị (`units`) trong Hệ thống (Chuẩn hóa theo Sơ đồ Cơ cấu Tổ ch, 2. CƠ CẤU TỔ CHỨC NGHIỆP VỤ (THEO VĂN BẢN PHÁP LÝ KHÓA II, NK 2026 – 2028), 3.1. Ma trận Phân quyền 6 Cấp độ (`role_level` từ 1 đến 6), 3.2. Cơ chế Kiêm nhiệm Đa vị trí (Multi-Role & Context Switcher), 3. HỆ THỐNG PHÂN QUYỀN 6 CẤP & CƠ CHẾ KIÊM NHIỆM ĐA VAI TRÒ (RBAC + CONTEXT SWIT, 4.1. Tự động Nhận diện Hồ sơ Sinh viên từ Email `@eiu.edu.vn` & Giải mã MSSV 10  (+12 more)
 
 ### Community 6 - "contest-system.tsx"
-Cohesion: 0.08
-Nodes (45): beVietnamPro, crimsonText, metadata, montserrat, RootLayout(), ExamRecovery(), changed(), recover() (+37 more)
+Cohesion: 0.07
+Nodes (67): ContestEvidence(), confirm(), ExamRecovery(), changed(), recover(), run(), lock(), marker() (+59 more)
 
-### Community 7 - "workflows.ts"
-Cohesion: 0.08
-Nodes (32): certificateSnapshot(), confirmedVolunteerDays(), hoursBySlot, Area, CertificateSnapshot, Dossier, LeadershipAccount, MEETING_ROOMS (+24 more)
+### Community 7 - "Field"
+Cohesion: 0.16
+Nodes (24): ComposeMessage(), MessageBody(), MessageReview(), Props, Field(), RequiredMark(), MemberChoice(), Props (+16 more)
 
-### Community 8 - "to-chuc/page.tsx"
-Cohesion: 0.13
-Nodes (17): Image: hsv-bchđh2.png, BCH HSV Khóa II Photo, Image: hsv-bch-dh2.png, BCH HSV Khóa II Photo, ClubCard(), ClubFilter, ClusterFilter, MainOrgTab (+9 more)
+### Community 8 - "SvgCanvas"
+Cohesion: 0.06
+Nodes (37): ActorBox, build_swimlane_activity(), CircleBox, DiamondBox, esc(), _measure_swimlane_node(), OvalBox, RectBox (+29 more)
 
-### Community 9 - "to-chuc/[slug]/page.tsx"
-Cohesion: 0.43
-Nodes (7): Document: Danh Sách Câu Lạc Bộ EIU_87912758.md, Khối Học thuật & Kỹ năng, Khối Thể dục Thể thao, Khối Tình nguyện Xã hội, Khối Văn hóa Nghệ thuật, Sheet: Infor CLB, CLUB_UNITS
+### Community 9 - "react"
+Cohesion: 0.14
+Nodes (24): RFC-4180, react, TraCuuGcnContent(), TraCuuGcnPage(), TraCuuSearchBridge(), CertificatePreviewPhuLuc2(), DeterministicQrCode(), DeterministicQrCodeProps (+16 more)
 
 ### Community 10 - "HSV Organization Structure"
 Cohesion: 0.11
@@ -235,9 +257,9 @@ Nodes (18): compilerOptions, allowJs, esModuleInterop, incremental, isolatedModu
 Cohesion: 0.15
 Nodes (12): 1. Bản mẫu nghiệm thu, 2. Tài khoản, 3. Quy trình, 4. Định tuyến và dữ liệu, 5. Kịch bản nghiệm thu, E-Office và Hồ sơ Hội viên HSV EIU, Hồ sơ Hội viên, Quy trình chung (+4 more)
 
-### Community 12 - "react"
-Cohesion: 0.14
-Nodes (24): RFC-4180, Phân hệ Tra cứu GCN & Xác thực QR (QĐ 28), TraCuuGcnContent(), TraCuuGcnPage(), TraCuuSearchBridge(), CertificatePreviewPhuLuc2(), decodeEiuStudentId(), OFFICIAL_DOCUMENTS (+16 more)
+### Community 12 - "mock-data.ts"
+Cohesion: 0.09
+Nodes (30): GradeRequestBody, UnifiedDocRow, ContestCardMeta, ONLINE_CONTESTS, ONLINE_QUIZ_QUESTIONS, certificateSnapshot(), confirmedVolunteerDays(), hoursBySlot (+22 more)
 
 ### Community 13 - "EIU Stylesheet Manifest"
 Cohesion: 0.12
@@ -248,20 +270,20 @@ Cohesion: 0.13
 Nodes (15): Document: 2026-11-03T09-26-34Z__src-app-public-page-tsx.md, Design Health Score (Điểm Sức khỏe Thiết kế), Design Specificity Verdict (Độ Đặc thù Bản sắc Thiết kế), Minor Observations (Quan sát Nhỏ), Overall Impression (Ấn tượng Tổng thể), [P1] "Hội chứng Avatar Vô danh" tại Mục Gương sáng SV5T & Tin tức, [P1] Thiếu Lối vào Hành động tại Hero Banner (Zero Primary CTA), [P2] Băng chuyền Tự cuộn SV5T Vi phạm Tiếp cận & Gây Xung đột Cảm ứng (+7 more)
 
 ### Community 15 - "workspace-organization.tsx"
-Cohesion: 0.05
-Nodes (80): write-excel-file@^4.1.13, write-excel-file, ContestEvidence(), confirm(), UnitAttributes(), download(), BOARD_ROLES, BOARD_TITLES (+72 more)
+Cohesion: 0.12
+Nodes (32): BOARD_ROLES, BOARD_TITLES, BRANCH_CLUSTERS, canHoverCluster(), CLUB_CATEGORIES, CLUB_CLUSTERS, ClusterPanel, FACULTIES (+24 more)
 
 ### Community 16 - "Product Strategy & Accessibility"
 Cohesion: 0.14
 Nodes (14): Document: PRODUCT.md, Accessibility & Inclusion, Brand Commitments, Capabilities and Constraints, Chức năng Cốt lõi (Confirmed Capabilities), Evidence on Hand, Operating Context, Platform (+6 more)
 
-### Community 17 - "member-workflows.test.mts"
-Cohesion: 0.15
-Nodes (14): Audience, audienceMembers(), canReviewMessage(), Draft, messageReviews(), reviewMessage(), sendMemberMessage(), MemberMessage (+6 more)
+### Community 17 - "workspace-activity-register.tsx"
+Cohesion: 0.27
+Nodes (12): ActivityForm(), submit(), ActivityRegister(), options(), activityScales, activityTypes, activityWorkbook(), metricNames (+4 more)
 
 ### Community 18 - "lucide-react"
-Cohesion: 0.14
-Nodes (28): Phân hệ Quản lý Sự kiện & Check-in, Phase 3: Events & QR Check-in, EVENT_CRITERIA_PILLS, getReducedMotionSnapshot(), HOME_NEWS_FALLBACK_IMAGES, HomePage(), subscribeEmpty(), subscribeReducedMotion() (+20 more)
+Cohesion: 0.10
+Nodes (42): Phân hệ Quản lý Sự kiện & Check-in, Phase 3: Events & QR Check-in, EVENT_CRITERIA_PILLS, getReducedMotionSnapshot(), HOME_NEWS_FALLBACK_IMAGES, HomePage(), subscribeEmpty(), subscribeReducedMotion() (+34 more)
 
 ### Community 19 - "Product Requirements & Core Modules"
 Cohesion: 0.25
@@ -309,11 +331,11 @@ Nodes (8): HTML: tuyen-sinh.html, THAM QUAN EIU, Tuyển Sinh EIU – Chương T
 
 ### Community 30 - "PublicNavbar"
 Cohesion: 0.05
-Nodes (53): Document: 02_DESIGN_SYSTEM.md, 1. Triết lý Hòa phối Thương hiệu: "70% Di sản Học thuật EIU × 30% Bản sắc Thanh , 2. Hệ Màu Quy Chuẩn (Chromatic Architecture), 3. Hệ thống Chữ viết 3 Bộ Font Chuẩn (Typography Scale), 4. Quy chuẩn Hình học & Khung Lưới 3 Khu vực (Geometry & Layout Grids), BỘ QUY CHUẨN THIẾT KẾ CỐT LÕI (EIU × HSV DESIGN SPECIFICATION), EIU Gold Accent (#D4AF37), EIU Navy Primary (#002855) (+45 more)
+Nodes (54): Document: 02_DESIGN_SYSTEM.md, 1. Triết lý Hòa phối Thương hiệu: "70% Di sản Học thuật EIU × 30% Bản sắc Thanh , 2. Hệ Màu Quy Chuẩn (Chromatic Architecture), 3. Hệ thống Chữ viết 3 Bộ Font Chuẩn (Typography Scale), 4. Quy chuẩn Hình học & Khung Lưới 3 Khu vực (Geometry & Layout Grids), BỘ QUY CHUẨN THIẾT KẾ CỐT LÕI (EIU × HSV DESIGN SPECIFICATION), EIU Gold Accent (#D4AF37), EIU Navy Primary (#002855) (+46 more)
 
 ### Community 31 - "5. Các Mẫu Thành Phần Nhận Diện Chuẩn (Signature Component Patterns)"
 Cohesion: 0.10
-Nodes (19): 1. Triết lý Thiết kế Cốt lõi (Design Philosophy), 2. Hệ Thống Màu Nhận Diện (Chromatic Architecture), 3. Hệ Thống Kiểu Chữ 3 Bộ Font Chuẩn (Typography Scale), 4.1. Quy tắc Bo góc Kiến trúc (Corner Radius Hierarchy), 4.2. Khung Lưới Chiều Rộng (Container Max-Widths), 4. Quy Chuẩn Hình Học & Khung Lưới (Geometry & Spatial System), 5.1. Banner Hero Học thuật với Khối Đa giác Nghiêng EIU, 5.3. Lưới Bento Showcases 4 Cột (Khám phá Hội Sinh viên EIU) (+11 more)
+Nodes (20): 1. Triết lý Thiết kế Cốt lõi (Design Philosophy), 2. Hệ Thống Màu Nhận Diện (Chromatic Architecture), 3.1. Cân bằng kích thước khi đặt chữ có chân cạnh chữ không chân, 3. Hệ Thống Kiểu Chữ 3 Bộ Font Chuẩn (Typography Scale), 4.1. Quy tắc Bo góc Kiến trúc (Corner Radius Hierarchy), 4.2. Khung Lưới Chiều Rộng (Container Max-Widths), 4. Quy Chuẩn Hình Học & Khung Lưới (Geometry & Spatial System), 5.1. Banner Hero Học thuật với Khối Đa giác Nghiêng EIU (+12 more)
 
 ### Community 32 - "Introduction & Overview Page"
 Cohesion: 0.29
@@ -599,165 +621,249 @@ Nodes (6): HTML: sinh-vien.html, AAO, Instagram, moodle, Sinh viên EIU | Easter
 Cohesion: 0.33
 Nodes (6): HTML: tin-tuyen-sinh.html, Instagram, TIN TUYỂN SINH, Tin Tuyển sinh | Eastern International University, Trang chủ/Tuyển sinh/Tin tuyển sinh, Tuyển sinh
 
-### Community 103 - "member-social.ts"
-Cohesion: 0.14
-Nodes (24): PhotoField(), ProfileEditor(), Sharing(), Stamp(), ComposeField, Owner, time, validMilestone() (+16 more)
+### Community 103 - "build_report_docx.py"
+Cohesion: 0.08
+Nodes (30): add_cover_page(), c_para(), add_field_block(), add_figure(), add_heading(), add_inline_runs(), add_seq_caption(), clear_footer() (+22 more)
 
 ### Community 104 - "Readme Md"
 Cohesion: 0.40
 Nodes (5): Document: README.md, Deploy on Vercel, Getting Started, Learn More, or
 
-### Community 105 - "member-records.tsx"
-Cohesion: 0.18
-Nodes (22): Certificates(), guidance, PersonalNotebook(), Go(), academicInfo(), affiliations(), certificateProgress(), certificatesForMember() (+14 more)
+### Community 105 - "member-profile.tsx"
+Cohesion: 0.13
+Nodes (28): Avatar(), Gallery(), PhotoField(), ProfileEditor(), ProfileHero(), Sharing(), Stamp(), Compose() (+20 more)
 
 ### Community 108 - "about-data.ts"
-Cohesion: 0.11
-Nodes (23): AwardItem, CharterArticle, CharterChapter, ChiHoiBoardMember, ChiHoiClusterMeta, ChiHoiItem, ClubBoardMember, CongressEra (+15 more)
+Cohesion: 0.06
+Nodes (43): Image: hsv-bchđh2.png, BCH HSV Khóa II Photo, Image: hsv-bch-dh2.png, BCH HSV Khóa II Photo, HoiSinhVienVietNamPage(), ClubCard(), ClubFilter, ClusterFilter (+35 more)
 
 ### Community 109 - "Modal"
-Cohesion: 0.25
-Nodes (23): lucide-react, DetailHeader(), Modal(), Status(), ContestsManagerPanel(), DOC_FIELDS, DOC_TYPES, DocumentsPanel() (+15 more)
+Cohesion: 0.28
+Nodes (21): Modal(), Status(), ContestsManagerPanel(), EventsManagerPanel(), NewsManagerPanel(), PublicationControls(), save(), PublicationHistory() (+13 more)
 
 ### Community 110 - "member-card.test.mts"
-Cohesion: 0.30
-Nodes (14): IssuedCard(), MembershipCard(), cardRequest(), CardRequest, CardSnapshot, snapshot(), validStudentId(), cardRank() (+6 more)
+Cohesion: 0.17
+Nodes (21): cardOrigin(), POST(), CardPage(), Lookup(), metadata, Props, CardFace(), IssuedCard() (+13 more)
 
-### Community 111 - "the-hoi-vien/[token]/page.tsx"
-Cohesion: 0.20
-Nodes (10): cardOrigin(), POST(), CardPage(), Lookup(), metadata, Props, CardFace(), DeterministicQrCode() (+2 more)
+### Community 111 - "3.8.2 Data Dictionary"
+Cohesion: 0.07
+Nodes (34): 3.8.2.10 `area_grants` Table, 3.8.2.11 `wall_posts` Table, 3.8.2.12 `wall_comments` Table, 3.8.2.13 `violation_reports` Table, 3.8.2.14 `private_evidences` Table, 3.8.2.15 `member_messages` Table, 3.8.2.16 `contents` Table, 3.8.2.17 `publication_controls` Table (+26 more)
 
 ### Community 112 - "workspace-review.tsx"
-Cohesion: 0.14
-Nodes (45): EvidenceEditor(), AttachmentField(), dialogActionTone(), MobileEmptyGroups(), orderDialogActions(), readAttachments(), ResponseFields(), textField() (+37 more)
+Cohesion: 0.20
+Nodes (36): EvidenceEditor(), AttachmentField(), DetailHeader(), OfficeForm(), readAttachments(), ResponseFields(), textField(), WorkCard() (+28 more)
+
+### Community 113 - "capture_screenshots.mjs"
+Cohesion: 0.16
+Nodes (12): { chromium }, dismissModals(), main(), OUT_DIR, require, results, signInMemberDemo(), signInOffice() (+4 more)
 
 ### Community 114 - "model.ts"
-Cohesion: 0.08
-Nodes (31): UnifiedDocRow, ActivityReport, Application, Appointment, Asset, Attachment, BroadcastMessage, Checkin (+23 more)
+Cohesion: 0.06
+Nodes (32): ActivityReport, Application, Appointment, Area, Asset, BroadcastMessage, Checkin, ContentStatus (+24 more)
 
-### Community 115 - "Empty"
-Cohesion: 0.18
-Nodes (18): CheckIn(), Scanner(), QuickMessages(), PositionReviews(), Empty(), Section(), ActivityForm(), submit() (+10 more)
+### Community 115 - "member-records.tsx"
+Cohesion: 0.20
+Nodes (24): Activities(), Certificates(), guidance, PersonalNotebook(), Go(), getEventCardMeta(), academicInfo(), affiliations() (+16 more)
 
 ### Community 116 - "workspace.tsx"
-Cohesion: 0.15
-Nodes (37): Feedback(), approvalItems(), buildCalendarItems(), remainingWeekCount(), COMMON, NavEntry, NavGroup, NotificationFilter (+29 more)
+Cohesion: 0.07
+Nodes (75): dialogActionTone(), MobileEmptyGroups(), orderDialogActions(), approvalItems(), COMMON, NavEntry, NavGroup, NotificationFilter (+67 more)
 
 ### Community 117 - "membership.ts"
-Cohesion: 0.24
-Nodes (19): BranchApplication(), decodeEiuEmail(), decideUnitRequest(), entry(), isOpen(), proposeCore(), proposeRemoval(), proposeTransfer() (+11 more)
+Cohesion: 0.17
+Nodes (28): BranchApplication(), Memberships(), views, addCohort(), applyToClub(), canApply(), cohorts(), decideUnitRequest() (+20 more)
 
 ### Community 118 - "store.ts"
-Cohesion: 0.12
-Nodes (35): reset(), LoginForm(), finishLogin(), submit(), loginHref(), preserveIssuedCertificates(), commit(), dataSnapshot() (+27 more)
+Cohesion: 0.11
+Nodes (40): RegisterPage(), MemberRegistration(), submit(), AuthFrame(), ForgotMemberPassword(), request(), reset(), LoginForm() (+32 more)
 
-### Community 119 - "mock-data.ts"
-Cohesion: 0.12
-Nodes (23): Document: 03_DATABASE_SCHEMA.md, 1. DANH MỤC KIỂU DỮ LIỆU ĐỊNH ĐỊNH NGHĨA TRƯỚC (ENUM TYPES), Table: certificates, Table: events, Table: news_articles, Table: plan_submissions, Table: profiles, Table: units (+15 more)
+### Community 119 - "BRANCH_UNITS"
+Cohesion: 0.07
+Nodes (41): Document: 03_DATABASE_SCHEMA.md, 1. DANH MỤC KIỂU DỮ LIỆU ĐỊNH ĐỊNH NGHĨA TRƯỚC (ENUM TYPES), 2.1. Phân hệ Tổ chức, Hồ sơ Sinh viên & Phân quyền Đa vị trí (Giai đoạn 2 & 6), 2.2. Phân hệ Cổng thông tin Truyền thông - Public CMS (Giai đoạn 3), 2.3. Phân hệ Sự kiện, QR Check-in, Ngày tình nguyện & E-Certificate (Giai đoạn 4, 2.4. Phân hệ Thi Trắc nghiệm Trực tuyến - Online Quiz (Giai đoạn 4), 2.5. Phân hệ Số hóa Xét duyệt "Sinh viên 5 Tốt" & "Tập thể SV5T" (Giai đoạn 5 – , 2.6. Phân hệ E-Office, Văn thư Lưu trữ, Phòng 206.B06 & Họp Không Giấy (Giai đoạ (+33 more)
 
 ### Community 120 - "workspace-calendar.tsx"
-Cohesion: 0.16
-Nodes (14): edit(), addDays(), CALENDAR_CATEGORY_LABELS, CalendarCategory, CalendarItem, hours, mondayOfWeek(), monthTitle() (+6 more)
+Cohesion: 0.20
+Nodes (13): addDays(), buildCalendarItems(), CALENDAR_CATEGORY_LABELS, CalendarCategory, CalendarItem, hours, mondayOfWeek(), monthTitle() (+5 more)
 
-### Community 121 - "BRANCH_UNITS"
-Cohesion: 0.17
-Nodes (20): HTML: CƠ CẤU TỔ CHỨC ĐẦY ĐỦ.html, Ban Chấp hành HSV, Ban Học tập, Ban Kiểm tra, Ban Thư ký, Ban Tuyên giáo, Ban Tuyên giáo - Phong trào, Ban Tổ chức (+12 more)
+### Community 121 - "fixtures.ts"
+Cohesion: 0.11
+Nodes (14): demoLog(), demoUnits, INITIAL_STATE, PREVIEW_PASSWORD, systemAccounts, HistoryEntry, VICE_CHAIRS, VICE_IDS (+6 more)
 
-### Community 123 - "review-reliability.test.mts"
+### Community 123 - "workspace-report-forms.tsx"
+Cohesion: 0.25
+Nodes (14): ReportQuestion, ReportRequest, ReportVersion, SubmittedReport, checkManager(), error(), extendDeadline(), publishRequest() (+6 more)
+
+### Community 124 - "3.6.1 Detailed Swimlane Activity Diagrams"
+Cohesion: 0.08
+Nodes (24): 3.6.1.10 Wall Post Publishing and Violation Moderation, 3.6.1.11 Private SV5T 5-Criteria Evidence Notebook, 3.6.1.12 Chair Approval Delegation Configuration, 3.6.1.13 Content Editorial, Multi-Stage Review, and Public Publishing, 3.6.1.14 Unpublish, Restore, and Permanent News Erasure, 3.6.1.15 Direct Unit Notice and Standing-Approved Quick Member Broadcast, 3.6.1.17 Timed QR Attendance Session and Idempotent HSVPoint Awarding, 3.6.1.18 Multi-Stage Certificate Dossier Approval and Decision Recording (+16 more)
+
+### Community 125 - "member-portal.tsx"
 Cohesion: 0.14
-Nodes (10): daySegments(), demoLog(), demoUnits, INITIAL_STATE, PREVIEW_PASSWORD, systemAccounts, HistoryEntry, VICE_CHAIRS (+2 more)
-
-### Community 124 - "contests.ts"
-Cohesion: 0.29
-Nodes (20): Contests(), MemberContest(), answer(), contestConfigError(), contestQuestionIssues(), contestQuestions(), contestWindow(), gradeContestEssays() (+12 more)
-
-### Community 125 - "WorkspaceEditor"
-Cohesion: 0.16
-Nodes (24): react, LoginPage(), metadata, Page(), Profile(), MemberPortalPage(), WorkspaceEditorPage(), MemberDesk() (+16 more)
+Nodes (25): LoginPage(), metadata, Page(), Profile(), MemberPortalPage(), WorkspaceEditorPage(), showActiveTab(), MemberDesk() (+17 more)
 
 ### Community 126 - "useChange"
+Cohesion: 0.13
+Nodes (36): Boundaries, Steps, startScan(), QuickMessages(), PositionReviews(), Request(), Empty(), Feedback() (+28 more)
+
+### Community 127 - "workspace-documents.tsx"
+Cohesion: 0.09
+Nodes (37): Control, isFormControl(), reportFieldErrors(), RESPONSE_REQUIRED_MESSAGE, validateRequiredText(), validationMessage(), ATTACHMENT_MIME, attachmentError() (+29 more)
+
+### Community 128 - "lucide-react"
+Cohesion: 0.20
+Nodes (12): lucide-react, CheckIn(), confirm(), Scanner(), start(), MemberProps, SaveEvent(), toggle() (+4 more)
+
+### Community 129 - "workspace-report-forms.tsx"
+Cohesion: 0.20
+Nodes (17): UnitAttributes(), openEditUnit(), groupOf(), groupsFor(), BranchFacultyShort, Unit, branchNumber(), categoryNames (+9 more)
+
+### Community 130 - "next"
+Cohesion: 0.16
+Nodes (15): Document: Danh Sách Câu Lạc Bộ EIU_87912758.md, Khối Học thuật & Kỹ năng, Khối Thể dục Thể thao, Khối Tình nguyện Xã hội, Khối Văn hóa Nghệ thuật, Sheet: Infor CLB, nextConfig, next (+7 more)
+
+### Community 131 - "certificateSnapshot"
 Cohesion: 0.12
-Nodes (40): AwardForm(), PositionForm(), ProfileHistory(), ComposeMessage(), MessageBody(), MessageReview(), Props, Gallery() (+32 more)
-
-### Community 127 - "public-content.ts"
-Cohesion: 0.29
-Nodes (9): documentAuthorities(), isSchoolDocumentIssuer(), SCHOOL_DOCUMENT_ISSUERS, SchoolIssuer, CATEGORY_LABELS, publicContests(), publicDocuments(), published() (+1 more)
-
-### Community 128 - "Attendance"
-Cohesion: 0.60
-Nodes (6): Attendance(), certificate(), open(), canOpenCheckin(), openEventCheckin(), requestEventCertificate()
-
-### Community 129 - "public-content.ts"
-Cohesion: 0.23
-Nodes (18): FILTER_PILLS, getCategorySemantic(), getLatestPostYearMonth(), getPostLevel(), isPostInLatestMonth(), matchesFilterPill(), NewsFilterPillId, TinTucContent() (+10 more)
-
-### Community 130 - "gioi-thieu/page.tsx"
-Cohesion: 0.19
-Nodes (12): GioiThieuContent(), GioiThieuPage(), GioiThieuSearchBridge(), MainTabId, OrgBranchId, StaffCompactCard(), CHI_HOI_SUMMARY_STATS, EIU_CLUBS_DIRECTORY (+4 more)
-
-### Community 131 - "member-registration.tsx"
-Cohesion: 0.31
-Nodes (9): RegisterPage(), MemberRegistration(), submit(), AuthFrame(), addCohort(), cohorts(), MEMBER_FACULTIES, registerMember() (+1 more)
+Nodes (19): 3.1 Software Engineering Methodology and Requirements Engineering, 3.2.1 Functional Requirements, 3.2.2 Non-Functional Requirements, 3.2 System Requirements Specification, 3.3 Stakeholder and Role-Based Access Control (RBAC) Analysis, 3.4.1 Context Diagram (DFD Level 0), 3.4.2 System Overview Diagram (DFD Level 1), 3.4.3 Detailed Data Flow Diagrams (DFD Level 2) (+11 more)
 
 ### Community 132 - "cuoc-thi/page.tsx"
-Cohesion: 0.15
-Nodes (18): Design Health Score, Design Specificity Verdict, Minor Observations, Overall Impression, Persona Red Flags, Priority Issues, Questions to Consider, What's Working (+10 more)
+Cohesion: 0.13
+Nodes (25): Design Health Score, Design Specificity Verdict, Minor Observations, Overall Impression, Persona Red Flags, Priority Issues, Questions to Consider, What's Working (+17 more)
 
 ### Community 133 - "Critique toàn bộ E-Office HSV EIU"
 Cohesion: 0.22
 Nodes (8): Bằng chứng detector, Critique toàn bộ E-Office HSV EIU, Câu chữ đề xuất, Hướng hoàn thiện, Nhận định, Tình huống sử dụng, Điểm Nielsen, Ưu tiên
 
-### Community 134 - "ui.tsx"
-Cohesion: 0.13
-Nodes (26): Control, isFormControl(), reportFieldErrors(), RESPONSE_REQUIRED_MESSAGE, validateRequiredText(), validationMessage(), ATTACHMENT_MIME, attachmentError() (+18 more)
+### Community 134 - "OpenModal"
+Cohesion: 0.67
+Nodes (4): modalFieldValue(), OpenModal(), rememberFields(), requestClose()
 
-### Community 135 - "member-activities.tsx"
+### Community 135 - "CHAPTER 3. PROPOSED APPROACH, SYSTEM ANALYSIS, AND DESIGN"
 Cohesion: 0.17
-Nodes (18): nextConfig, next, contestHref(), showActiveTab(), views, eventHref(), MemberBell(), mark() (+10 more)
+Nodes (12): 3.1 Software Engineering Methodology and Requirements Engineering, 3.2.1 Functional Requirements, 3.2.2 Non-Functional Requirements, 3.2 System Requirements Specification, 3.3 Stakeholder and Role-Based Access Control (RBAC) Analysis, 3.6.1 Detailed Swimlane Activity Diagrams, 3.6.2 Technical Sequence Diagrams, 3.6 Behavioral and Dynamic Modeling (+4 more)
 
-### Community 136 - "publication.ts"
+### Community 136 - "CSW480_Students' Association of Eastern International University e-Portal and e-Office_Truong Chau Phuoc Loc_Bui Nhat Linh_Vu Duc Tung_Nguyen Xuan Cuong_9dcc2eef.md"
 Cohesion: 0.18
-Nodes (10): GradeRequestBody, EVENT_ITEMS, ONLINE_CONTESTS, catalog, eraseWithdrawnNews(), PublicationKind, publicationRecord(), withdrawnPublications() (+2 more)
+Nodes (10): 5.1 Conclusion, 5.2 Future Works, ABSTRACT, ACKNOWLEDGEMENT, CHAPTER 5. CONCLUSION AND FUTURE WORKS, LIST OF ABBREVIATIONS, LIST OF FIGURES, LIST OF TABLES (+2 more)
 
-### Community 138 - "2.1. Phân hệ Tổ chức, Hồ sơ Sinh viên & Phân quyền Đa vị trí (Giai đoạn 2 & 6)"
-Cohesion: 0.20
-Nodes (10): 2.1. Phân hệ Tổ chức, Hồ sơ Sinh viên & Phân quyền Đa vị trí (Giai đoạn 2 & 6), 2.2. Phân hệ Cổng thông tin Truyền thông - Public CMS (Giai đoạn 3), 2.3. Phân hệ Sự kiện, QR Check-in, Ngày tình nguyện & E-Certificate (Giai đoạn 4, 2.4. Phân hệ Thi Trắc nghiệm Trực tuyến - Online Quiz (Giai đoạn 4), 2.5. Phân hệ Số hóa Xét duyệt "Sinh viên 5 Tốt" & "Tập thể SV5T" (Giai đoạn 5 – , 2.6. Phân hệ E-Office, Văn thư Lưu trữ, Phòng 206.B06 & Họp Không Giấy (Giai đoạ, 2. CẤU TRÚC BẢNG CHI TIẾT (CORE TABLES), Bảng `profiles` (Hồ sơ Sinh viên & Cán bộ Hội – Liên kết `auth.users`) (+2 more)
-
-### Community 139 - "cuoc-thi/page.tsx"
+### Community 138 - "member-card.test.mts"
 Cohesion: 0.24
-Nodes (12): CONTEST_CRITERIA_PILLS, CriteriaFilter, CuocThiContent(), CuocThiPage(), CuocThiSearchBridge(), matchesBenefit(), matchesContestDuration(), matchesContestStatus() (+4 more)
+Nodes (12): AwardForm(), PositionForm(), ProfileHistory(), decidePosition(), department, offices, positionUnits(), requestPosition() (+4 more)
+
+### Community 139 - "004 — Thống nhất cách mở phiếu sự kiện, văn bản và hồ sơ cán bộ"
+Cohesion: 0.25
+Nodes (7): 004 — Thống nhất cách mở phiếu sự kiện, văn bản và hồ sơ cán bộ, Boundaries, Problem, Repo conventions to follow, Steps, Target, Verification
 
 ### Community 140 - "Workspace"
 Cohesion: 0.29
 Nodes (7): Phân hệ Workspace Cán bộ Hội (Giai đoạn 4 & 5), Document: Roadmap_Cong_Thong_Tin_HSV_EIU.pdf, Phase 1: Public CMS, Phase 2: Organization & RBAC, Phase 4: SV5T & E-Certificate, WorkspacePage(), Workspace()
 
-### Community 141 - "useFocusTrap"
-Cohesion: 0.43
-Nodes (5): ConfirmDialog(), ConfirmDialogProps, FOCUSABLE_SELECTOR, getFocusableElements(), useFocusTrap()
+### Community 142 - "4.2 Application Screens and Functional Walkthrough"
+Cohesion: 0.20
+Nodes (9): 4.1 Technology Stack and Visual Design System, 4.2.1 Public E-Portal Screens, 4.2.2 Authentication and Student Member Portal Screens, 4.2.3 E-Office Workspace: Leadership, Office, and Propaganda Screens, 4.2.4 E-Office Workspace: Movement, Organization, and Grassroots Unit Screens, 4.2 Application Screens and Functional Walkthrough, 4.3 System Verification and Test Results, 4.4 Technical Discussion and Current Limitations (+1 more)
 
-### Community 142 - "Memberships"
-Cohesion: 0.83
-Nodes (4): Memberships(), applyToClub(), canApply(), receivingClubs()
+### Community 143 - "4.2 Application Screens and Functional Walkthrough"
+Cohesion: 0.22
+Nodes (9): 4.1 Technology Stack and Visual Design System, 4.2.1 Public E-Portal Screens, 4.2.2 Authentication and Student Member Portal Screens, 4.2.3 E-Office Workspace: Leadership, Office, and Propaganda Screens, 4.2.4 E-Office Workspace: Movement, Organization, and Grassroots Unit Screens, 4.2 Application Screens and Functional Walkthrough, 4.3 System Verification and Test Results, 4.4 Technical Discussion and Current Limitations (+1 more)
+
+### Community 144 - "002 — Đưa thông báo đăng ký vào và ra từ cùng một cạnh"
+Cohesion: 0.22
+Nodes (8): 002 — Đưa thông báo đăng ký vào và ra từ cùng một cạnh, Boundaries, Problem, Repo conventions to follow, Steps, Target, Verification, showToast()
+
+### Community 145 - "app/layout.tsx"
+Cohesion: 0.20
+Nodes (7): beVietnamPro, crimsonText, metadata, montserrat, RootLayout(), StorageGuard(), previewEnabled
+
+### Community 147 - "001 — Xác nhận điểm danh và số HSVPoint vừa nhận"
+Cohesion: 0.25
+Nodes (7): 001 — Xác nhận điểm danh và số HSVPoint vừa nhận, Boundaries, Problem, Repo conventions to follow, Steps, Target, Verification
+
+### Community 148 - "006 — Mở bảng lọc Cơ sở Hội từ đúng nút kích hoạt"
+Cohesion: 0.29
+Nodes (7): 006 — Mở bảng lọc Cơ sở Hội từ đúng nút kích hoạt, Boundaries, Problem, Repo conventions to follow, Steps, Target, Verification
+
+### Community 149 - "CHAPTER 1. INTRODUCTION"
+Cohesion: 0.29
+Nodes (6): 1.1 Background and Organizational Context, 1.2 Problem Statement and Motivation, 1.3 Project Objectives, 1.4 Scope of the System, 1.5 Report Organization, CHAPTER 1. INTRODUCTION
+
+### Community 150 - "CHAPTER 2. RELATED WORKS"
+Cohesion: 0.29
+Nodes (6): 2.1 Commercial Higher-Education Student Engagement Platforms, 2.2 Fragmented Ad-Hoc Workflows in Vietnamese University Student Unions, 2.3 Traditional Administrative E-Office Systems, 2.4 Comparative Feature Analysis, 2.5 Gap Analysis and Positioning, CHAPTER 2. RELATED WORKS
+
+### Community 152 - "005 — Phản hồi khi nhấn ngôi sao lưu sự kiện"
+Cohesion: 0.29
+Nodes (7): 005 — Phản hồi khi nhấn ngôi sao lưu sự kiện, Boundaries, Problem, Repo conventions to follow, Steps, Target, Verification
+
+### Community 153 - "007 — Chỉ rõ trạng thái mở của Giới thiệu và Sổ tay"
+Cohesion: 0.29
+Nodes (7): 007 — Chỉ rõ trạng thái mở của Giới thiệu và Sổ tay, Boundaries, Problem, Repo conventions to follow, Steps, Target, Verification
+
+### Community 154 - "3.6 Behavioral and Dynamic Modeling"
+Cohesion: 0.33
+Nodes (5): 3.6.2 Technical Sequence Diagrams, 3.6 Behavioral and Dynamic Modeling, 3.7.1 Production Three-Zone Architecture, 3.7.2 Security, Cryptographic Verification, and Concurrency Mechanisms, 3.7 System Architecture and Security Design
+
+### Community 155 - "CHAPTER 1. INTRODUCTION"
+Cohesion: 0.33
+Nodes (6): 1.1 Background and Organizational Context, 1.2 Problem Statement and Motivation, 1.3 Project Objectives, 1.4 Scope of the System, 1.5 Report Organization, CHAPTER 1. INTRODUCTION
+
+### Community 156 - "CHAPTER 2. RELATED WORKS"
+Cohesion: 0.33
+Nodes (6): 2.1 Commercial Higher-Education Student Engagement Platforms, 2.2 Fragmented Ad-Hoc Workflows in Vietnamese University Student Unions, 2.3 Traditional Administrative E-Office Systems, 2.4 Comparative Feature Analysis, 2.5 Gap Analysis and Positioning, CHAPTER 2. RELATED WORKS
+
+### Community 157 - "003 — Làm rõ kết quả phê duyệt trên bảng E-Office"
+Cohesion: 0.33
+Nodes (5): 003 — Làm rõ kết quả phê duyệt trên bảng E-Office, Problem, Repo conventions to follow, Target, Verification
+
+### Community 158 - "APPENDIX"
+Cohesion: 0.40
+Nodes (4): APPENDIX, Appendix A. HSV EIU Term II (2026-2028) Organizational Directory, Appendix B. Core System Business Rules and Validation Constraints, REFERENCES
+
+### Community 159 - "Kế hoạch chuyển động cho HSV EIU Portal"
+Cohesion: 0.40
+Nodes (5): Các thông số được tinh chỉnh khi lập kế hoạch, Giới hạn chung, Kế hoạch chuyển động cho HSV EIU Portal, Thứ tự đề xuất, Điều phối thay đổi
+
+### Community 161 - "00_front_matter.md"
+Cohesion: 0.50
+Nodes (3): ABSTRACT, ACKNOWLEDGEMENT, LIST OF ABBREVIATIONS
+
+### Community 162 - "CHAPTER 5. CONCLUSION AND FUTURE WORKS"
+Cohesion: 0.50
+Nodes (3): 5.1 Conclusion, 5.2 Future Works, CHAPTER 5. CONCLUSION AND FUTURE WORKS
+
+### Community 163 - "3.4 Data Flow Modeling (Structured Analysis)"
+Cohesion: 0.50
+Nodes (4): 3.4.1 Context Diagram (DFD Level 0), 3.4.2 System Overview Diagram (DFD Level 1), 3.4.3 Detailed Data Flow Diagrams (DFD Level 2), 3.4 Data Flow Modeling (Structured Analysis)
+
+### Community 166 - "3.5 Functional Modeling (UML 2.5 Use Case Analysis)"
+Cohesion: 0.67
+Nodes (3): 3.5.1 General Use Case Diagram, 3.5.2 Detailed Subsystem Use Case Diagrams and Specifications, 3.5 Functional Modeling (UML 2.5 Use Case Analysis)
+
+### Community 167 - "3.7 System Architecture and Security Design"
+Cohesion: 0.67
+Nodes (3): 3.7.1 Production Three-Zone Architecture, 3.7.2 Security, Cryptographic Verification, and Concurrency Mechanisms, 3.7 System Architecture and Security Design
+
+### Community 168 - "APPENDIX"
+Cohesion: 0.67
+Nodes (3): APPENDIX, Appendix A. HSV EIU Term II (2026-2028) Organizational Directory, Appendix B. Core System Business Rules and Validation Constraints
 
 ## Knowledge Gaps
 - **118 isolated node(s):** `RFC-4180`, `Image: [HSV] [PRO5] LIÊU GIA KỲ.jpg`, `Image: [HSV] [PRO5] LƯƠNG GIA HÂN.jpg`, `Image: [HSV] [PRO5] NGUYỄN HOÀNG THỊ BÍCH NGỌC.png`, `Image: [HSV] [PRO5] NGUYỄN MAI GIA TƯỜNG.jpg` (+113 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 711 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **5 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 929 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **6 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `react` connect `WorkspaceEditor` to `van-ban/page.tsx`, `public-content.ts`, `gioi-thieu/page.tsx`, `Tooling & Package Dependencies`, `cuoc-thi/page.tsx`, `member-registration.tsx`, `contest-system.tsx`, `member-activities.tsx`, `to-chuc/page.tsx`, `ui.tsx`, `workspace-editor.tsx`, `cuoc-thi/page.tsx`, `react`, `Workspace`, `useFocusTrap`, `workspace-organization.tsx`, `lucide-react`, `PublicNavbar`, `member-social.ts`, `member-records.tsx`, `about-data.ts`, `Modal`, `member-card.test.mts`, `the-hoi-vien/[token]/page.tsx`, `workspace-review.tsx`, `Empty`, `workspace.tsx`, `store.ts`, `workspace-calendar.tsx`, `contests.ts`, `useChange`?**
-  _High betweenness centrality (0.058) - this node is a cross-community bridge._
-- **Are the 3 inferred relationships involving `useChange()` (e.g. with `clearFeedback()` and `edit()`) actually correct?**
-  _`useChange()` has 3 INFERRED edges - model-reasoned connections that need verification._
+- **Why does `react` connect `react` to `van-ban/page.tsx`, `lucide-react`, `next`, `Tooling & Package Dependencies`, `cuoc-thi/page.tsx`, `workspace-editor.tsx`, `contest-system.tsx`, `Field`, `member-card.test.mts`, `Workspace`, `workspace-organization.tsx`, `app/layout.tsx`, `lucide-react`, `workspace-activity-register.tsx`, `PublicNavbar`, `member-profile.tsx`, `about-data.ts`, `Modal`, `member-card.test.mts`, `workspace-review.tsx`, `member-records.tsx`, `workspace.tsx`, `membership.ts`, `store.ts`, `workspace-calendar.tsx`, `workspace-report-forms.tsx`, `member-portal.tsx`, `useChange`, `workspace-documents.tsx`?**
+  _High betweenness centrality (0.043) - this node is a cross-community bridge._
+- **Are the 5 inferred relationships involving `useChange()` (e.g. with `Boundaries` and `Steps`) actually correct?**
+  _`useChange()` has 5 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `RFC-4180`, `Image: [HSV] [PRO5] LIÊU GIA KỲ.jpg`, `Image: [HSV] [PRO5] LƯƠNG GIA HÂN.jpg` to the rest of the system?**
   _118 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Should `van-ban/page.tsx` be split into smaller, more focused modules?**
+  _Cohesion score 0.08636977058029689 - nodes in this community are weakly interconnected._
+- **Why does `3.8.2 Data Dictionary` connect `3.8.2 Data Dictionary` to `certificateSnapshot`, `3.8 Database Design`?**
+  _High betweenness centrality (0.026) - this node is a cross-community bridge._
 - **Should `SV5T Awardees & Portfolios` be split into smaller, more focused modules?**
   _Cohesion score 0.046511627906976744 - nodes in this community are weakly interconnected._
-- **Why does `all_stylesheets` connect `Https: Eiu Edu Vn` to `EIU Stylesheet Manifest`, `EIU Stylesheet Manifest`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Design System & Typography`, `Design System & Typography`, `Design System & Typography`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Design System & Typography`, `Design System & Typography`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Navigation & Header Components`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Https: Eiu Edu Vn`, `Design System & Typography`, `Design System & Typography`?**
-  _High betweenness centrality (0.046) - this node is a cross-community bridge._
-- **Should `workspace-editor.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.0645045045045045 - nodes in this community are weakly interconnected._
-- **Why does `next` connect `member-activities.tsx` to `van-ban/page.tsx`, `public-content.ts`, `gioi-thieu/page.tsx`, `Tooling & Package Dependencies`, `cuoc-thi/page.tsx`, `member-registration.tsx`, `contest-system.tsx`, `ui.tsx`, `publication.ts`, `to-chuc/page.tsx`, `workspace-editor.tsx`, `cuoc-thi/page.tsx`, `react`, `lucide-react`, `PublicNavbar`, `member-social.ts`, `member-records.tsx`, `about-data.ts`, `Modal`, `the-hoi-vien/[token]/page.tsx`, `workspace-review.tsx`, `workspace.tsx`, `WorkspaceEditor`?**
-  _High betweenness centrality (0.026) - this node is a cross-community bridge._
+- **Why does `next` connect `next` to `van-ban/page.tsx`, `lucide-react`, `workspace-editor.tsx`, `Tooling & Package Dependencies`, `cuoc-thi/page.tsx`, `contest-system.tsx`, `react`, `mock-data.ts`, `app/layout.tsx`, `lucide-react`, `PublicNavbar`, `member-profile.tsx`, `about-data.ts`, `Modal`, `member-card.test.mts`, `member-records.tsx`, `workspace.tsx`, `membership.ts`, `store.ts`, `member-portal.tsx`, `workspace-documents.tsx`?**
+  _High betweenness centrality (0.024) - this node is a cross-community bridge._

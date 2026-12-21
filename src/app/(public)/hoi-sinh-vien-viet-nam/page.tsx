@@ -227,7 +227,7 @@ export default function HoiSinhVienVietNamPage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
             <div className="lg:col-span-8 space-y-2">
               <h2 className="text-xl sm:text-2xl font-extrabold uppercase tracking-wide text-[#133F68] font-eiu-display leading-snug text-balance">
-                <span className="font-eiu-serif text-[#C10230] tabular-nums mr-2.5">
+                <span className="eiu-serif-date text-[#C10230] mr-2.5">
                   {HSV_VN_JANUARY_9.dateLabel}
                 </span>
                 – {HSV_VN_JANUARY_9.headline}
@@ -269,8 +269,8 @@ export default function HoiSinhVienVietNamPage() {
                 <p className="text-xs font-semibold text-[#133F68] font-sans leading-snug">
                   {HSV_VN_JANUARY_9.photos[0].caption}
                 </p>
-                <p className="text-[11px] font-eiu-serif italic text-slate-500">
-                  {HSV_VN_JANUARY_9.photos[0].credit}
+                <p className="text-[11px] italic text-slate-500">
+                  <span className="eiu-serif-text">{HSV_VN_JANUARY_9.photos[0].credit}</span>
                 </p>
               </figcaption>
             </figure>
@@ -361,11 +361,11 @@ export default function HoiSinhVienVietNamPage() {
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span
-                      className={`font-eiu-serif font-bold text-base tabular-nums ${
+                      className={`font-bold text-base tabular-nums ${
                         selected ? 'text-[#C10230]' : 'text-[#8E6D3E]'
                       }`}
                     >
-                      {era.period}
+                      <span className="eiu-serif-date">{era.period}</span>
                     </span>
                     <span className="text-[11px] font-bold uppercase font-eiu-display text-slate-500">
                       {era.roman}
@@ -413,8 +413,8 @@ export default function HoiSinhVienVietNamPage() {
                   <p className="text-xs text-[#133F68] font-medium leading-snug font-sans">
                     {activeEra.imageCaption}
                   </p>
-                  <p className="text-[11px] font-eiu-serif italic text-slate-500">
-                    {activeEra.imageCredit}
+                  <p className="text-[11px] italic text-slate-500">
+                    <span className="eiu-serif-text">{activeEra.imageCredit}</span>
                   </p>
                 </figcaption>
               </figure>
@@ -445,9 +445,9 @@ export default function HoiSinhVienVietNamPage() {
                     <h3 className="text-base font-bold text-[#133F68] font-eiu-display">
                       {cg.label}
                     </h3>
-                    <span className="inline-flex items-center gap-1.5 font-eiu-serif font-bold text-sm text-[#C10230] tabular-nums">
+                    <span className="inline-flex items-center gap-1.5 font-bold text-sm text-[#C10230] tabular-nums">
                       <Calendar className="w-3.5 h-3.5" />
-                      <span>{cg.date}</span>
+                      <span className="eiu-serif-date">{cg.date}</span>
                     </span>
                   </div>
 
@@ -520,8 +520,8 @@ export default function HoiSinhVienVietNamPage() {
                 <p className="text-xs text-white/95 leading-snug font-sans">
                   {HSV_HCM_ARCHIVE_PHOTO.caption}
                 </p>
-                <p className="text-[11px] font-eiu-serif italic text-[#DED1BE]">
-                  {HSV_HCM_ARCHIVE_PHOTO.credit}
+                <p className="text-[11px] italic text-[#DED1BE]">
+                  <span className="eiu-serif-text">{HSV_HCM_ARCHIVE_PHOTO.credit}</span>
                 </p>
               </figcaption>
             </figure>
@@ -572,8 +572,8 @@ export default function HoiSinhVienVietNamPage() {
                     ) : (
                       <div className="w-full h-full eiu-arch-pattern bg-[#02294E]" />
                     )}
-                    <span className="absolute top-3 left-3 px-2.5 py-0.5 bg-[#02294E]/90 text-[#FCB900] font-eiu-serif font-bold text-xs tabular-nums">
-                      {mv.tag}
+                    <span className="absolute top-3 left-3 px-2.5 py-0.5 bg-[#02294E]/90 text-[#FCB900] font-bold text-xs tabular-nums">
+                      <span className="eiu-serif-text">{mv.tag}</span>
                     </span>
                   </div>
                   <div className="p-5 flex-1 flex flex-col justify-between gap-3">
@@ -585,8 +585,8 @@ export default function HoiSinhVienVietNamPage() {
                         {mv.detail}
                       </p>
                     </div>
-                    <div className="text-[11px] font-eiu-serif italic text-[#DED1BE] pt-2 border-t border-white/10">
-                      Nguồn ảnh: {mv.imageCredit}
+                    <div className="text-[11px] italic text-[#DED1BE] pt-2 border-t border-white/10">
+                      <span className="eiu-serif-text">Nguồn ảnh: {mv.imageCredit}</span>
                     </div>
                   </div>
                 </article>
@@ -636,9 +636,11 @@ export default function HoiSinhVienVietNamPage() {
                     className="w-48 h-48 object-contain"
                   />
                 )}
-                <p className="text-xs text-center font-eiu-serif italic text-[#8E6D3E]">
-                  Biểu trưng chuẩn – Nền xanh Cyan 100%, cánh chim bồ câu – ngọn
-                  lửa và ngôi sao trắng
+                <p className="text-xs text-center italic text-[#8E6D3E]">
+                  <span className="eiu-serif-text">
+                    Biểu trưng chuẩn – Nền xanh Cyan 100%, cánh chim bồ câu – ngọn
+                    lửa và ngôi sao trắng
+                  </span>
                 </p>
               </div>
 
@@ -701,8 +703,8 @@ export default function HoiSinhVienVietNamPage() {
                     <h3 className="text-xs font-bold uppercase tracking-wider text-[#133F68] font-eiu-display">
                       Lời bài hát chuẩn
                     </h3>
-                    <span className="text-xs font-eiu-serif italic text-[#8E6D3E]">
-                      NS. Trần Hoàng Tiến
+                    <span className="text-xs italic text-[#8E6D3E]">
+                      <span className="eiu-serif-text">NS. Trần Hoàng Tiến</span>
                     </span>
                   </div>
 
@@ -774,8 +776,8 @@ export default function HoiSinhVienVietNamPage() {
                       <h3 className="text-base sm:text-lg font-bold font-eiu-display leading-snug">
                         {award.name}
                       </h3>
-                      <div className="text-[11.5px] font-eiu-serif text-[#FCB900] font-semibold">
-                        {award.sinceYear}
+                      <div className="text-[11.5px] text-[#FCB900] font-semibold">
+                        <span className="eiu-serif-date">{award.sinceYear}</span>
                       </div>
                     </div>
                   </figure>
@@ -795,8 +797,8 @@ export default function HoiSinhVienVietNamPage() {
                     <strong className="text-[#133F68]">Trọng tâm xét chọn: </strong>
                     {award.criteriaHighlight}
                   </div>
-                  <div className="text-[11px] font-eiu-serif italic text-slate-500">
-                    {award.imageCaption}
+                  <div className="text-[11px] italic text-slate-500">
+                    <span className="eiu-serif-text">{award.imageCaption}</span>
                   </div>
                 </div>
               </article>
@@ -841,11 +843,11 @@ export default function HoiSinhVienVietNamPage() {
                     >
                       <div className="space-y-0.5">
                         <div
-                          className={`text-xs font-eiu-serif font-bold ${
+                          className={`text-xs font-bold ${
                             selected ? 'text-[#FCB900]' : 'text-[#C10230]'
                           }`}
                         >
-                          {chapter.chapterNumber}
+                          <span className="eiu-serif-code">{chapter.chapterNumber}</span>
                         </div>
                         <div className="text-[13px] font-bold font-eiu-display leading-snug">
                           {chapter.title}
@@ -866,7 +868,7 @@ export default function HoiSinhVienVietNamPage() {
                 <div className="space-y-6">
                   <div className="pb-4 border-b border-slate-200">
                     <h3 className="text-lg sm:text-xl font-extrabold uppercase text-[#133F68] font-eiu-display">
-                      <span className="font-eiu-serif text-[#C10230] mr-2">
+                      <span className="eiu-serif-code text-[#C10230] mr-2">
                         {activeChapter.chapterNumber}:
                       </span>
                       {activeChapter.title}
@@ -896,19 +898,19 @@ export default function HoiSinhVienVietNamPage() {
                 </div>
 
                 {/* Điều hướng Chương trước / Chương tiếp theo */}
-                <div className="pt-4 border-t border-slate-200 flex items-center justify-between gap-3">
+                <div className="pt-4 border-t border-slate-200 flex items-center justify-between gap-1 sm:gap-3">
                   <button
                     type="button"
                     disabled={activeChapterIndex <= 0}
                     onClick={handlePrevChapter}
-                    className="min-h-[42px] px-3.5 py-2 border border-slate-300 hover:border-[#133F68] disabled:opacity-35 disabled:pointer-events-none text-xs font-bold uppercase tracking-wider text-[#133F68] font-eiu-display inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                    className="min-h-[42px] px-1.5 sm:px-3.5 py-2 border border-slate-300 hover:border-[#133F68] disabled:opacity-35 disabled:pointer-events-none text-xs font-bold uppercase tracking-wider text-[#133F68] font-eiu-display inline-flex items-center gap-1.5 cursor-pointer transition-colors"
                   >
                     <ArrowLeft className="w-3.5 h-3.5" />
                     <span>Chương trước</span>
                   </button>
 
-                  <span className="text-xs font-eiu-serif text-slate-500 tabular-nums">
-                    {activeChapterIndex + 1} / {HSV_VN_CHARTER_CHAPTERS.length}
+                  <span className="text-xs text-slate-500 whitespace-nowrap">
+                    <span className="eiu-serif-number">{activeChapterIndex + 1} / {HSV_VN_CHARTER_CHAPTERS.length}</span>
                   </span>
 
                   <button
@@ -917,7 +919,7 @@ export default function HoiSinhVienVietNamPage() {
                       activeChapterIndex >= HSV_VN_CHARTER_CHAPTERS.length - 1
                     }
                     onClick={handleNextChapter}
-                    className="min-h-[42px] px-3.5 py-2 bg-[#133F68] hover:bg-[#0054A6] disabled:opacity-35 disabled:pointer-events-none text-xs font-bold uppercase tracking-wider text-white font-eiu-display inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                    className="min-h-[42px] px-1.5 sm:px-3.5 py-2 bg-[#133F68] hover:bg-[#0054A6] disabled:opacity-35 disabled:pointer-events-none text-xs font-bold uppercase tracking-wider text-white font-eiu-display inline-flex items-center gap-1.5 cursor-pointer transition-colors"
                   >
                     <span>Chương tiếp theo</span>
                     <ArrowRight className="w-3.5 h-3.5" />

@@ -1,7 +1,7 @@
 'use client';
 
-import type { ComponentProps, FormEvent, ReactNode } from 'react';
-import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import type { ComponentProps, FormEvent, ReactNode, RefObject } from 'react';
+import { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -33,24 +33,56 @@ export { styles };
 
 export const textField = (data: FormData, key: string) => String(data.get(key) || '').trim();
 
+const OfficePointer = createContext<RefObject<MouseEvent | null> | null>(null);
+
+export function OfficeApp({ children }: { children: ReactNode }) {
+  const click = useRef<MouseEvent | null>(null);
+  return (
+    <OfficePointer value={click}>
+      <div className={styles.app}
+        onKeyDownCapture={() => { click.current = null; }}
+        onClickCapture={({ detail, nativeEvent, target }) => {
+          click.current = detail > 0 && target instanceof Element && target.closest('button') ? nativeEvent : null;
+          // Include native form submission in this click, but never carry it to a later action.
+          if (click.current) window.setTimeout(() => {
+            if (click.current === nativeEvent) click.current = null;
+          }, 0);
+        }}>
+        {children}
+      </div>
+    </OfficePointer>
+  );
+}
+
 export function useChange() {
-  const [message, setMessage] = useState('');
+  const click = useContext(OfficePointer);
+  const status = useRef<HTMLParagraphElement>(null);
+  const revision = useRef(0);
+  const [message, setMessage] = useState<{ text: string; pointer: boolean; id: number }>();
   const [error, setError] = useState('');
+  // Only the status present at completion gets motion. Remounting old feedback stays static.
+  useLayoutEffect(() => {
+    if (message?.pointer && status.current) status.current.dataset.motion = 'pointer';
+  }, [message]);
   function clearFeedback() {
-    setMessage('');
+    revision.current++;
+    setMessage(undefined);
     setError('');
   }
   function run(work: (uploaded: string[]) => unknown, success = 'Đã lưu thay đổi.', form?: HTMLFormElement) {
     clearFeedback();
+    const id = revision.current;
+    const pointer = Boolean(click?.current);
     const uploaded: string[] = [];
     return Promise.resolve()
       .then(() => work(uploaded))
       .finally(() => releaseUploads(uploaded))
       .then(() => {
-        setMessage(success);
+        if (!click || id === revision.current) setMessage({ text: success, pointer, id });
         return true;
       })
       .catch((cause: unknown) => {
+        if (click && id !== revision.current) return false;
         if (form && cause instanceof FieldErrors && reportFieldErrors(form, cause.fields)) return false;
         setError(cause instanceof Error ? cause.message : 'Thao tác chưa hoàn tất. Vui lòng thử lại.');
         return false;
@@ -59,11 +91,15 @@ export function useChange() {
   function edit(change: (state: OperationsState) => OperationsState, success?: string, form?: HTMLFormElement) {
     return run(() => saveOperationsChange(change), success, form);
   }
-  const feedback = <Feedback message={message} error={error} />;
+  const feedback = <Feedback key={click ? message?.id : undefined} status={status} message={message?.text} error={error} />;
   return { run, edit, feedback, clearFeedback };
 }
 
-export function Feedback({ message, error }: { message?: string; error?: string }) {
+export function Feedback({ message, error, status }: {
+  message?: string;
+  error?: string;
+  status?: RefObject<HTMLParagraphElement | null>;
+}) {
   return (
     <>
       {error && (
@@ -72,7 +108,7 @@ export function Feedback({ message, error }: { message?: string; error?: string 
         </p>
       )}
       {message && (
-        <p role="status" className={styles.success}>
+        <p ref={status} role="status" className={styles.success}>
           {message}
         </p>
       )}
@@ -280,20 +316,34 @@ export function AttachmentField({ name = 'attachments', label = 'Tệp đính k�
   label?: string;
   required?: boolean;
 }) {
-  const [files, setFiles] = useState<string[]>([]);
+  const office = useContext(OfficePointer);
+  const picker = useRef(false);
+  const [selection, setSelection] = useState({ names: '', pointer: false, id: 0 });
   return (
     <Field label={label} support={<small className={styles.hint}>PDF, DOCX, JPG, PNG hoặc WebP. Tối đa {MAX_UPLOAD_MB} MB mỗi tệp.</small>}>
       <span className={styles.uploadControl}>
         <input name={name} type="file" aria-label={label} accept={ATTACHMENT_TYPES} required={required} multiple
+          ref={(input) => {
+            if (!input || !office) return;
+            const cancel = () => { picker.current = false; };
+            input.addEventListener('cancel', cancel);
+            return () => input.removeEventListener('cancel', cancel);
+          }}
+          onClick={(event) => { picker.current = Boolean(office) && event.detail > 0; }}
           onChange={(event) => {
             const selected = Array.from(event.currentTarget.files ?? []);
-            setFiles(selected.map((file) => file.name));
-            if (event.currentTarget.form?.hasAttribute('data-office-form')) {
-              event.currentTarget.setCustomValidity(selected.map(attachmentError).find(Boolean) ?? '');
-            }
+            const error = selected.map(attachmentError).find(Boolean) ?? '';
+            const pointer = picker.current && selected.length > 0 && !error;
+            picker.current = false;
+            const names = selected.map((file) => file.name).join(', ');
+            setSelection((previous) => ({ names, pointer, id: previous.id + 1 }));
+            if (event.currentTarget.form?.hasAttribute('data-office-form')) event.currentTarget.setCustomValidity(error);
           }} />
         <span className={styles.uploadButton} aria-hidden="true">Chọn tệp</span>
-        <span className={styles.uploadNames} aria-hidden="true">{files.length ? files.join(', ') : 'Chưa chọn tệp'}</span>
+        <span key={selection.id} className={styles.uploadNames} aria-hidden="true"
+          data-motion={selection.pointer ? 'pointer' : undefined}>
+          {selection.names || 'Chưa chọn tệp'}
+        </span>
       </span>
     </Field>
   );
@@ -370,22 +420,24 @@ export function History({ entries, expanded }: { entries: HistoryEntry[]; expand
   return (
     <details className={styles.history} open={expanded || undefined}>
       <summary>
-        Lịch sử xử lý <span>{entries.length}</span>
+        Lịch sử xử lý <span className="eiu-serif-number">{entries.length}</span>
       </summary>
       <ol>
         {[...entries].reverse().map((entry, index) => (
           <li key={`${entry.at}-${index}`}>
             <strong>{entry.action}</strong>
-            <small className={styles.serifNum}>
+            <small>
               {state.accounts.find((item) => item.id === entry.actor)?.name ??
                 state.members.find((item) => item.id === entry.actor)?.name ??
                 entry.actor}{' '}
-              · {dayLabel(entry.at)}{' '}
-              {new Date(entry.at).toLocaleTimeString('vi-VN', {
-                timeZone: 'Asia/Ho_Chi_Minh',
-                hour: '2-digit',
-                minute: '2-digit',
-              })}
+              · <span className="eiu-serif-date">
+                {dayLabel(entry.at)}{' '}
+                {new Date(entry.at).toLocaleTimeString('vi-VN', {
+                  timeZone: 'Asia/Ho_Chi_Minh',
+                  hour: '2-digit',
+                  minute: '2-digit',
+                })}
+              </span>
             </small>
             {entry.note && <p className={styles.longNote}>{entry.note}</p>}
             <FileLinks files={entry.attachments} />
@@ -443,6 +495,7 @@ function OpenModal({
   wide = false,
   guardChanges = true,
 }: Omit<ModalProps, 'open'>) {
+  const office = useContext(OfficePointer);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const initialValues = useRef(new WeakMap<Element, string | boolean>());
   const [confirmExit, setConfirmExit] = useState(false);
@@ -460,6 +513,8 @@ function OpenModal({
     const observer = new MutationObserver(rememberFields);
     observer.observe(dialog, { childList: true, subtree: true });
     const opener = document.activeElement;
+    // Keyboard, history, and direct links open at their final position.
+    if (office && !office.current) dialog.dataset.motion = 'instant';
     dialog.showModal();
     return () => {
       observer.disconnect();
@@ -471,7 +526,7 @@ function OpenModal({
         document.querySelector<HTMLElement>('#main-content[tabindex]')?.focus();
       }
     };
-  }, []);
+  }, [office]);
 
   function requestClose() {
     const initial = initialValues.current;
@@ -700,7 +755,7 @@ function LoginForm({ type, next, registered }: { type: LoginType; next: string |
       {state.members.filter((row) => !row.password).map((row) => (
         <button key={row.id} type="button" onClick={() => select(row.email)}>
           <strong>{row.name}</strong>
-          <small>{row.email}</small>
+          <small><span className="eiu-serif-code">{row.email}</span></small>
         </button>
       ))}
     </div>
@@ -789,7 +844,7 @@ function LoginForm({ type, next, registered }: { type: LoginType; next: string |
                           }}
                         >
                           <strong>{row.name}</strong>
-                          <small>{row.id}</small>
+                          <small><span className="eiu-serif-code">{row.id}</span></small>
                         </button>
                       ))}
                     </div>

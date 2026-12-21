@@ -108,7 +108,7 @@ export function EventsManagerPanel({
         <section className={styles.kanbanCol} aria-label="Cột Đang chờ duyệt">
           <div className={styles.kanbanColHead}>
             <h2>Đang chờ duyệt</h2>
-            <span className={`${styles.tagChip} ${styles.serifNum}`}>{waitingApproval.length}</span>
+            <span className={styles.tagChip}><span className="eiu-serif-number">{waitingApproval.length}</span></span>
           </div>
           <div className={styles.kanbanList}>
             {waitingApproval.length ? (
@@ -121,7 +121,7 @@ export function EventsManagerPanel({
                   >
                     {item.title}
                   </button>
-                  <div className={`${styles.kanbanCardMeta} ${styles.serifNum}`}>{dayLabel(item.date)}</div>
+                  <div className={styles.kanbanCardMeta}><span className="eiu-serif-date">{dayLabel(item.date)}</span></div>
                   <div>
                     <Status value="review" />
                   </div>
@@ -136,7 +136,7 @@ export function EventsManagerPanel({
         <section className={styles.kanbanCol} aria-label="Cột Cần chỉnh sửa">
           <div className={styles.kanbanColHead}>
             <h2>Cần chỉnh sửa</h2>
-            <span className={`${styles.tagChip} ${styles.serifNum}`}>{needsRevision.length}</span>
+            <span className={styles.tagChip}><span className="eiu-serif-number">{needsRevision.length}</span></span>
           </div>
           <div className={styles.kanbanList}>
             {needsRevision.length ? (
@@ -168,7 +168,7 @@ export function EventsManagerPanel({
         <section className={styles.kanbanCol} aria-label="Cột Công bố và điểm danh">
           <div className={styles.kanbanColHead}>
             <h2>Công bố và điểm danh</h2>
-            <span className={`${styles.tagChip} ${styles.serifNum}`}>{approvedActive.length}</span>
+            <span className={styles.tagChip}><span className="eiu-serif-number">{approvedActive.length}</span></span>
           </div>
           <div className={styles.kanbanList}>
             {approvedActive.length ? (
@@ -241,7 +241,7 @@ export function EventsManagerPanel({
         <section className={styles.kanbanCol} aria-label="Cột Đã hoàn tất">
           <div className={styles.kanbanColHead}>
             <h2>Đã hoàn tất</h2>
-            <span className={`${styles.tagChip} ${styles.serifNum}`}>{completedCol.length}</span>
+            <span className={styles.tagChip}><span className="eiu-serif-number">{completedCol.length}</span></span>
           </div>
           <div className={styles.kanbanList}>
             {completedCol.length ? (
@@ -259,7 +259,7 @@ export function EventsManagerPanel({
                       Đã hoàn tất
                     </span>
                   </div>
-                  <div className={`${styles.kanbanCardMeta} ${styles.serifNum}`}>{dayLabel(item.date)}</div>
+                  <div className={styles.kanbanCardMeta}><span className="eiu-serif-date">{dayLabel(item.date)}</span></div>
                   <div className={styles.kanbanHoverActions}>
                     <button
                       type="button"
@@ -292,7 +292,7 @@ export function EventsManagerPanel({
       {/* LƯỚI SỰ KIỆN 3x4 */}
       <Section
         title="Sự kiện đã công bố trên Cổng thông tin"
-        side={<span className={`${styles.hint} ${styles.serifNum}`}>{allGridEvents.length} sự kiện</span>}
+        side={<span className={styles.hint}><span className="eiu-serif-number">{allGridEvents.length} sự kiện</span></span>}
       >
         <div className={styles.padded}>
           {pageItems.length ? (
@@ -308,8 +308,8 @@ export function EventsManagerPanel({
                             {ev.sv5tCriterion}
                           </span>
                           {ev.baseVolunteerDays > 0 && (
-                            <span className={`px-2 py-0.5 bg-[var(--eiu-amber)] text-[var(--eiu-navy-deep)] font-bold text-[10px] ${styles.serifNum}`}>
-                              +{ev.baseVolunteerDays} ngày TN
+                            <span className="px-2 py-0.5 bg-[var(--eiu-amber)] text-[var(--eiu-navy-deep)] font-bold text-[10px]">
+                              <span className="eiu-serif-number">+{ev.baseVolunteerDays} ngày TN</span>
                             </span>
                           )}
                         </div>
@@ -323,8 +323,8 @@ export function EventsManagerPanel({
                       </div>
                       <div className={styles.portalCardBody}>
                         <h3>{ev.title}</h3>
-                        <p className={styles.serifNum}>
-                          {ev.registeredCount}/{ev.maxParticipants || '∞'} đăng ký · {ev.statusTag || 'Đang mở'}
+                        <p>
+                          <span className="eiu-serif-number">{ev.registeredCount}/{ev.maxParticipants || '∞'} đăng ký · {ev.statusTag || 'Đang mở'}</span>
                         </p>
                       </div>
                     </div>
@@ -375,8 +375,8 @@ export function EventsManagerPanel({
               >
                 Trước
               </button>
-              <span className={`px-3 text-sm font-semibold text-[var(--eiu-navy-primary)] ${styles.serifNum}`}>
-                Trang {safePage} / {totalPages}
+              <span className="px-3 text-sm font-semibold text-[var(--eiu-navy-primary)]">
+                <span className="eiu-serif-number">Trang {safePage} / {totalPages}</span>
               </span>
               <button
                 type="button"

@@ -789,15 +789,15 @@ function SuKienContent({
 
                         {/* Cột các box bên phải (thu nhỏ còn 75% kích thước) */}
                         <div className="flex flex-col items-end gap-1 shrink-0">
-                          <span className="font-eiu-serif text-[9px] font-bold px-2 py-0.5 bg-white text-[#133F68] text-right shadow-2xs">
-                            Tiêu chuẩn: {ev.sv5tCriterion}
+                          <span className="text-[9px] font-bold px-2 py-0.5 bg-white text-[#133F68] text-right shadow-2xs">
+                            <span className="eiu-serif-text">Tiêu chuẩn: {ev.sv5tCriterion}</span>
                           </span>
-                          {eventVolunteerDays(ev) > 0 && <span className="font-eiu-serif text-[9px] font-bold px-2 py-0.5 bg-[#FCB900] text-[#02294E] text-right shadow-2xs">
-                            +{eventVolunteerDays(ev).toFixed(1)} Ngày TN
+                          {eventVolunteerDays(ev) > 0 && <span className="text-[9px] font-bold px-2 py-0.5 bg-[#FCB900] text-[#02294E] text-right shadow-2xs">
+                            <span className="eiu-serif-number">+{eventVolunteerDays(ev).toFixed(1)} Ngày TN</span>
                           </span>}
                           {ev.hasTrainingPoints && (
-                            <span className="font-eiu-serif text-[9px] font-bold px-2 py-0.5 bg-[#EAE3D2] text-[#133F68] text-right shadow-2xs">
-                              +{ev.trainingPoints ?? 1} ĐRL
+                            <span className="text-[9px] font-bold px-2 py-0.5 bg-[#EAE3D2] text-[#133F68] text-right shadow-2xs">
+                              <span className="eiu-serif-number">+{ev.trainingPoints ?? 1} ĐRL</span>
                             </span>
                           )}
                         </div>

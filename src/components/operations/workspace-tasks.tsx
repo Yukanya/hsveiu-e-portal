@@ -32,7 +32,7 @@ import { TicketDetail } from './workspace-requests';
 import { ContentDetail } from './workspace-review';
 
 export function TasksPanel({ account, state, initialId }: { account: Account; state: OperationsState; initialId?: string }) {
-  const { run, feedback } = useChange();
+  const { run, feedback, clearFeedback } = useChange();
   const [formOpen, setFormOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [detailId, setDetailId] = useState(initialId ?? null);
@@ -87,6 +87,11 @@ export function TasksPanel({ account, state, initialId }: { account: Account; st
     );
   }
 
+  function closeDetail() {
+    clearFeedback();
+    setDetailId(null);
+  }
+
   async function submitSelfTask(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
@@ -122,7 +127,6 @@ export function TasksPanel({ account, state, initialId }: { account: Account; st
         </button>
       </div>
 
-      {!formOpen && feedback}
       <div className={styles.kanban3}>
         {columns.map(({ title, cards }) => (
           <section key={title} className={styles.kanbanCol} aria-label={title}>
@@ -134,7 +138,7 @@ export function TasksPanel({ account, state, initialId }: { account: Account; st
         ))}
       </div>
 
-      <Modal open={formOpen} title="Thêm đầu việc cho bản thân" onClose={() => setFormOpen(false)}>
+      <Modal open={formOpen} title="Thêm đầu việc cho bản thân" onClose={() => { clearFeedback(); setFormOpen(false); }}>
         <OfficeForm className={styles.form} onSubmit={submitSelfTask}>
           <Field label="Tên đầu việc"><input name="title" required maxLength={160} /></Field>
           <Field label="Mô tả chi tiết"><textarea name="description" rows={5} /></Field>
@@ -149,8 +153,9 @@ export function TasksPanel({ account, state, initialId }: { account: Account; st
       </Modal>
 
       <Modal open={Boolean(detailTask || detailTicket || detailContent)} wide
-        title={detailContent ? 'Chi tiết nội dung' : 'Chi tiết đầu việc'} onClose={() => setDetailId(null)}>
-        {detailTask && <PersonalTaskDetail key={detailTask.id} account={account} task={detailTask} close={() => setDetailId(null)} />}
+        title={detailContent ? 'Chi tiết nội dung' : 'Chi tiết đầu việc'} onClose={closeDetail}>
+        {detailTask && !formOpen && feedback}
+        {detailTask && <PersonalTaskDetail key={detailTask.id} account={account} task={detailTask} close={closeDetail} />}
         {detailTicket && <TicketDetail key={detailTicket.id} account={account} state={state} item={detailTicket} view="receiver" />}
         {detailContent && <ContentDetail key={detailContent.id} account={account} state={state} item={detailContent} workActions />}
       </Modal>
@@ -160,7 +165,7 @@ export function TasksPanel({ account, state, initialId }: { account: Account; st
 
 function PersonalTaskDetail({ account, task, close }: { account: Account; task: Task; close: () => void }) {
   const { run, edit, feedback } = useChange();
-  const [adding, setAdding] = useState(false);
+  const [adding, setAdding] = useState<'pointer' | 'keyboard'>();
   const [saving, setSaving] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
@@ -186,7 +191,7 @@ function PersonalTaskDetail({ account, task, close }: { account: Account; task: 
       })));
     }, 'Đã lưu thông tin bổ sung.');
     setSaving(false);
-    if (ok) setAdding(false);
+    if (ok) setAdding(undefined);
   }
 
   return (
@@ -201,16 +206,17 @@ function PersonalTaskDetail({ account, task, close }: { account: Account; task: 
             ...current, done: !task.done, status: task.done ? 'working' : 'done',
           })), task.done ? 'Đã mở lại đầu việc.' : 'Đã hoàn thành đầu việc.');
         }}>{task.done ? 'Mở lại' : 'Hoàn thành'}</button>
-        <button type="button" className={styles.secondary} aria-expanded={adding} onClick={() => setAdding(!adding)}>
+        <button type="button" className={styles.secondary} aria-expanded={Boolean(adding)}
+          onClick={(event) => setAdding(adding ? undefined : event.detail > 0 ? 'pointer' : 'keyboard')}>
           Bổ sung thông tin
         </button>
         {task.done && <button type="button" className={styles.secondary} data-tone="danger" onClick={() => setConfirmDelete(true)}>Xóa</button>}
       </div>
-      {adding && <OfficeForm className={styles.form} onSubmit={addInformation}>
+      {adding && <OfficeForm className={styles.form} data-motion={adding} onSubmit={addInformation}>
         <ResponseFields />
         <div className={styles.dialogActions}>
           <button className={styles.primary} disabled={saving}>Lưu thông tin</button>
-          <button className={styles.secondary} data-tone="danger" type="button" onClick={() => setAdding(false)}>Hủy</button>
+          <button className={styles.secondary} data-tone="danger" type="button" onClick={() => setAdding(undefined)}>Hủy</button>
         </div>
       </OfficeForm>}
       {confirmDelete && <div className={styles.form}>

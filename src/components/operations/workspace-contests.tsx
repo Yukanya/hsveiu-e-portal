@@ -102,15 +102,15 @@ export function ContestsManagerPanel({
         <section className={styles.kanbanCol} aria-label="Cột Bản thảo">
           <div className={styles.kanbanColHead}>
             <h2>Bản thảo</h2>
-            <span className={`${styles.tagChip} ${styles.serifNum}`}>{drafts.length}</span>
+            <span className={styles.tagChip}><span className="eiu-serif-number">{drafts.length}</span></span>
           </div>
           <div className={styles.kanbanList}>
             {drafts.length ? (
               drafts.map((item) => (
                 <article key={item.id} className={styles.kanbanCard}>
                   <span className={styles.kanbanCardTitle}>{item.title}</span>
-                  <div className={`${styles.kanbanCardMeta} ${styles.serifNum}`}>
-                    {item.contestQuestions?.length || 1} câu · {item.durationMinutes ?? 15} phút
+                  <div className={styles.kanbanCardMeta}>
+                    <span className="eiu-serif-number">{item.contestQuestions?.length || 1} câu · {item.durationMinutes ?? 15} phút</span>
                   </div>
                   <div className={styles.kanbanHoverActions}>
                     <Link href={`/workspace/editor?kind=contest&id=${item.id}`} className={styles.kanbanMiniBtn}>
@@ -142,7 +142,7 @@ export function ContestsManagerPanel({
         <section className={styles.kanbanCol} aria-label="Cột Chờ duyệt">
           <div className={styles.kanbanColHead}>
             <h2>Chờ duyệt</h2>
-            <span className={`${styles.tagChip} ${styles.serifNum}`}>{inReview.length}</span>
+            <span className={styles.tagChip}><span className="eiu-serif-number">{inReview.length}</span></span>
           </div>
           <div className={styles.kanbanList}>
             {inReview.length ? (
@@ -155,7 +155,7 @@ export function ContestsManagerPanel({
                   >
                     {item.title}
                   </button>
-                  <div className={`${styles.kanbanCardMeta} ${styles.serifNum}`}>{dayLabel(item.date)}</div>
+                  <div className={styles.kanbanCardMeta}><span className="eiu-serif-date">{dayLabel(item.date)}</span></div>
                   <div>
                     <Status value="review" />
                   </div>
@@ -170,7 +170,7 @@ export function ContestsManagerPanel({
         <section className={styles.kanbanCol} aria-label="Cột Cần chỉnh sửa">
           <div className={styles.kanbanColHead}>
             <h2>Cần chỉnh sửa</h2>
-            <span className={`${styles.tagChip} ${styles.serifNum}`}>{needsRevision.length}</span>
+            <span className={styles.tagChip}><span className="eiu-serif-number">{needsRevision.length}</span></span>
           </div>
           <div className={styles.kanbanList}>
             {needsRevision.length ? (
@@ -202,7 +202,7 @@ export function ContestsManagerPanel({
         <section className={styles.kanbanCol} aria-label="Cột Kết quả">
           <div className={styles.kanbanColHead}>
             <h2>Kết quả</h2>
-            <span className={`${styles.tagChip} ${styles.serifNum}`}>{results.length}</span>
+            <span className={styles.tagChip}><span className="eiu-serif-number">{results.length}</span></span>
           </div>
           <div className={styles.kanbanList}>
             {results.length ? (
@@ -263,7 +263,7 @@ export function ContestsManagerPanel({
 
       <Section
         title="Cuộc thi trực tuyến đã công bố"
-        side={<span className={`${styles.hint} ${styles.serifNum}`}>{allGridContests.length} cuộc thi</span>}
+        side={<span className={styles.hint}><span className="eiu-serif-number">{allGridContests.length} cuộc thi</span></span>}
       >
         <div className={styles.padded}>
           {pageItems.length ? (
@@ -281,16 +281,16 @@ export function ContestsManagerPanel({
                         </div>
                         <div className="flex items-center justify-between text-[11px] text-[var(--eiu-sand)]">
                           <span className="truncate">{contest.topic}</span>
-                          <span className={`inline-flex items-center gap-1 ${styles.serifNum}`}>
+                          <span className="inline-flex items-center gap-1">
                             <Clock size={11} aria-hidden="true" />
-                            {contest.durationMinutes} phút
+                            <span className="eiu-serif-date">{contest.durationMinutes} phút</span>
                           </span>
                         </div>
                       </div>
                       <div className={styles.portalCardBody}>
                         <h3>{contest.title}</h3>
-                        <p className={styles.serifNum}>
-                          {contest.questionCount} câu · Đạt {contest.passScore}% · {contest.participantsCount} lượt
+                        <p>
+                          <span className="eiu-serif-number">{contest.questionCount} câu · Đạt {contest.passScore}% · {contest.participantsCount} lượt</span>
                         </p>
                       </div>
                     </div>
@@ -330,8 +330,8 @@ export function ContestsManagerPanel({
               >
                 Trước
               </button>
-              <span className={`px-3 text-sm font-semibold text-[var(--eiu-navy-primary)] ${styles.serifNum}`}>
-                Trang {safePage} / {totalPages}
+              <span className="px-3 text-sm font-semibold text-[var(--eiu-navy-primary)]">
+                <span className="eiu-serif-number">Trang {safePage} / {totalPages}</span>
               </span>
               <button
                 type="button"

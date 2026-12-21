@@ -111,9 +111,9 @@ function SubmissionDetail({
 }) {
   const version = report.versions.at(-1)!;
   const { edit, feedback } = useChange();
-  const [returning, setReturning] = useState(false);
+  const [returning, setReturning] = useState<'pointer' | 'keyboard'>();
   return (
-    <div className={styles.stack}>
+    <div className={styles.stack} data-expandable-report={manager || undefined}>
       <DetailAttributes>
         {Object.entries({
           'Cơ sở gửi': unitName,
@@ -143,6 +143,7 @@ function SubmissionDetail({
       {manager && report.status === 'submitted' && (
         <OfficeForm
           className={styles.form}
+          data-motion={returning}
           onSubmit={async (e) => {
             e.preventDefault();
             const form = e.currentTarget;
@@ -155,7 +156,7 @@ function SubmissionDetail({
                 form
               )
             )
-              setReturning(false);
+              setReturning(undefined);
           }}
         >
           {returning && (
@@ -169,7 +170,7 @@ function SubmissionDetail({
                 <button data-tone="supplement" className={styles.secondary}>
                   Gửi yêu cầu bổ sung
                 </button>
-                <button type="button" className={styles.secondary} onClick={() => setReturning(false)}>
+                <button type="button" className={styles.secondary} onClick={() => setReturning(undefined)}>
                   Quay lại
                 </button>
               </>
@@ -180,7 +181,7 @@ function SubmissionDetail({
                   type="button"
                   data-tone="supplement"
                   className={styles.secondary}
-                  onClick={() => setReturning(true)}
+                  onClick={(event) => setReturning(event.detail > 0 ? 'pointer' : 'keyboard')}
                 >
                   Trả bổ sung
                 </button>
@@ -216,11 +217,11 @@ function RequestDetail({
   open: (id: string) => void;
   onSubmit: () => void;
 }) {
-  const [extend, setExtend] = useState(false);
+  const [extend, setExtend] = useState<'pointer' | 'keyboard'>();
   const { edit, feedback } = useChange();
   const own = reports.find((r) => r.unitId === account.unitId);
   return (
-    <div className={styles.stack}>
+    <div className={styles.stack} data-expandable-report={manager || undefined}>
       <DetailAttributes>
         <div>
           <dt>Hạn báo cáo</dt>
@@ -278,6 +279,7 @@ function RequestDetail({
           {extend ? (
             <OfficeForm
               className={styles.form}
+              data-motion={extend}
               onSubmit={async (e) => {
                 e.preventDefault();
                 const form = e.currentTarget;
@@ -288,7 +290,7 @@ function RequestDetail({
                     form
                   )
                 )
-                  setExtend(false);
+                  setExtend(undefined);
               }}
             >
               <Field label="Hạn báo cáo mới">
@@ -297,7 +299,7 @@ function RequestDetail({
               <button className={styles.primary}>Lưu hạn mới</button>
             </OfficeForm>
           ) : (
-            <button className={styles.secondary} onClick={() => setExtend(true)}>
+            <button className={styles.secondary} onClick={(event) => setExtend(event.detail > 0 ? 'pointer' : 'keyboard')}>
               Gia hạn báo cáo
             </button>
           )}
@@ -326,6 +328,7 @@ export function ReportingPanel({
   state: OperationsState;
   id?: string;
 }) {
+  const creation = useChange();
   const manager = canOperate(account, 'tcxdh');
   const requests = state.reportRequests.filter((r) => visibleRequest(account, r));
   const reports = state.submittedReports.filter((r) => visibleReport(account, r));
@@ -344,6 +347,7 @@ export function ReportingPanel({
     setSelection(id);
   };
   const close = () => {
+    creation.clearFeedback();
     setEditor(undefined);
     setSelection(undefined);
   };
@@ -454,10 +458,11 @@ export function ReportingPanel({
               : (request?.title ?? report?.versions.at(-1)?.title ?? 'Báo cáo')
         }
       >
+        {!editor && creation.feedback}
         {editor?.kind === 'request' ? (
-          <RequestEditor account={account} state={state} saved={show} />
+          <RequestEditor changes={creation} account={account} state={state} saved={show} />
         ) : editor ? (
-          <ReportEditor account={account} request={editor.request} previous={editor.previous} saved={show} />
+          <ReportEditor changes={creation} account={account} request={editor.request} previous={editor.previous} saved={show} />
         ) : request ? (
           <RequestDetail
             request={request}
@@ -465,7 +470,7 @@ export function ReportingPanel({
             account={account}
             manager={manager}
             reports={reports.filter((r) => r.requestId === request.id)}
-            open={show}
+            open={(id) => { creation.clearFeedback(); show(id); }}
             onSubmit={() => setEditor({ kind: 'submit', request })}
           />
         ) : (
@@ -476,7 +481,7 @@ export function ReportingPanel({
               report={report}
               request={parent}
               unitName={state.units.find((u) => u.id === report.unitId)?.name ?? report.unitId}
-              onEdit={() => setEditor({ kind: 'submit', request: parent, previous: report })}
+              onEdit={() => { creation.clearFeedback(); setEditor({ kind: 'submit', request: parent, previous: report }); }}
             />
           )
         )}

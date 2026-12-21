@@ -85,6 +85,7 @@ import {
   Empty,
   Go,
   LoginRedirect,
+  OfficeApp,
   Modal,
   Section,
   styles,
@@ -589,15 +590,17 @@ function NotificationsPanel({
                       <small className="block text-[#475569] mt-0.5">{item.summary}</small>
                       {!openable && <small className={styles.hint}>Hồ sơ đã chuyển bước hoặc không còn thuộc phạm vi truy cập.</small>}
                       {item.at && (
-                        <small className={`block text-[var(--muted)] mt-0.5 ${styles.serifNum}`}>
-                          {dayLabel(item.at)}{' '}
-                          {item.at.includes('T')
-                            ? new Date(item.at).toLocaleTimeString('vi-VN', {
-                                timeZone: 'Asia/Ho_Chi_Minh',
-                                hour: '2-digit',
-                                minute: '2-digit',
-                              })
-                            : ''}
+                        <small className="block text-[var(--muted)] mt-0.5">
+                          <span className="eiu-serif-date">
+                            {dayLabel(item.at)}{' '}
+                            {item.at.includes('T')
+                              ? new Date(item.at).toLocaleTimeString('vi-VN', {
+                                  timeZone: 'Asia/Ho_Chi_Minh',
+                                  hour: '2-digit',
+                                  minute: '2-digit',
+                                })
+                              : ''}
+                          </span>
                         </small>
                       )}
                     </span>
@@ -675,8 +678,8 @@ function NotificationsPanel({
                 <span className={styles.priorityChip} data-priority={broadcastModal.priority}>
                   {PRIORITY_LABELS[broadcastModal.priority]}
                 </span>
-                <span className={`text-xs text-[var(--eiu-sand)] ${styles.serifNum}`}>
-                  {dayLabel(broadcastModal.at)}
+                <span className="text-xs text-[var(--eiu-sand)]">
+                  <span className="eiu-serif-date">{dayLabel(broadcastModal.at)}</span>
                 </span>
               </div>
               <h3 className="font-eiu-display font-extrabold text-xl text-white leading-snug">
@@ -727,7 +730,7 @@ function Progress({ account, state }: { account: Account; state: OperationsState
             <section key={area} className={styles.kanbanCol} aria-label={AREAS[area]}>
               <div className={styles.kanbanColHead}>
                 <h2>{AREAS[area]}</h2>
-                <span className={`${styles.tagChip} ${styles.serifNum}`}>{items.length}</span>
+                <span className={styles.tagChip}><span className="eiu-serif-number">{items.length}</span></span>
               </div>
               <div className={styles.kanbanList}>
                 {items.length ? (
@@ -744,8 +747,8 @@ function Progress({ account, state }: { account: Account; state: OperationsState
                       </div>
                       <div className={styles.kanbanCardMeta}>{item.ownerLabel}</div>
                       {item.due && (
-                        <div className={`${styles.kanbanCardMeta} ${styles.serifNum}`}>
-                          Hạn: {dayLabel(item.due)}
+                        <div className={styles.kanbanCardMeta}>
+                          Hạn: <span className="eiu-serif-date">{dayLabel(item.due)}</span>
                         </div>
                       )}
                       {item.canDismiss && (
@@ -879,7 +882,7 @@ function OfficeDesk({ account, state }: { account: Account; state: OperationsSta
       case 'tasks':
         return <TasksPanel key={id} account={account} state={state} initialId={id} />;
       case 'tickets':
-        return <TicketsPanel key={id} account={account} state={state} id={id} navigate={navigate} />;
+        return <TicketsPanel account={account} state={state} id={id} navigate={navigate} />;
       case 'approval':
         return <ApprovalPanel key={id} state={state} account={account} id={id} />;
       case 'delegation':
@@ -924,7 +927,7 @@ function OfficeDesk({ account, state }: { account: Account; state: OperationsSta
   }
 
   return (
-    <div className={styles.app}>
+    <OfficeApp>
       <AppHeader
         type="office"
         account={account.name}
@@ -947,7 +950,7 @@ function OfficeDesk({ account, state }: { account: Account; state: OperationsSta
                   <span>{label}</span>
                   {commonId === 'notifications' && unreadNotifs > 0 && (
                     <span className={styles.navBadge} aria-hidden="true">
-                      {unreadNotifs}
+                      <span className="eiu-serif-number">{unreadNotifs}</span>
                     </span>
                   )}
                 </Link>
@@ -989,7 +992,7 @@ function OfficeDesk({ account, state }: { account: Account; state: OperationsSta
         </main>
       </div>
       <AppFooter />
-    </div>
+    </OfficeApp>
   );
 }
 

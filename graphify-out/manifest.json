@@ -48,9 +48,9 @@
     "semantic_hash": ""
   },
   "src/app/(public)/gioi-thieu/page.tsx": {
-    "mtime": 1796619041.7601447,
-    "seen": 1796619409.829777,
-    "ast_hash": "e29c4398afc7d2fd0ab0ffa6df59cc48",
+    "mtime": 1797818822.0574734,
+    "seen": 1797819214.218345,
+    "ast_hash": "0aea1ea974803dfc6f25ff3873b88ee9",
     "semantic_hash": ""
   },
   "src/app/(public)/layout.tsx": {
@@ -60,51 +60,51 @@
     "semantic_hash": ""
   },
   "src/app/(public)/page.tsx": {
-    "mtime": 1797155606.9685323,
-    "seen": 1797156099.550269,
-    "ast_hash": "933885916dd62f68e05ae397aaa41a77",
+    "mtime": 1797818822.0345907,
+    "seen": 1797819214.218357,
+    "ast_hash": "82fd33d745e067c191199071ce5fedd2",
     "semantic_hash": ""
   },
   "src/app/(public)/su-kien/page.tsx": {
-    "mtime": 1797155790.6904647,
-    "seen": 1797156099.550273,
-    "ast_hash": "226421b04e0e0d1c34868057c2759a46",
+    "mtime": 1797818822.0399182,
+    "seen": 1797819214.21836,
+    "ast_hash": "05a0f2cdff07fcecfcc3c42af8de33ab",
     "semantic_hash": ""
   },
   "src/app/(public)/tin-tuc/[slug]/page.tsx": {
-    "mtime": 1796620876.2895596,
-    "seen": 1796622106.561192,
-    "ast_hash": "c8882107705a2cc5b3481ae18a3e1b99",
+    "mtime": 1797818879.844548,
+    "seen": 1797819214.218364,
+    "ast_hash": "3906cd962aa7f7b8d1e62dedf4cf112a",
     "semantic_hash": ""
   },
   "src/app/(public)/tin-tuc/page.tsx": {
-    "mtime": 1796620876.2887192,
-    "seen": 1796622106.561196,
-    "ast_hash": "3edc4265776fc66f7ebb13f49378b3f1",
+    "mtime": 1797819049.6478446,
+    "seen": 1797819214.2183669,
+    "ast_hash": "3d16348eb75d74b2708fe497fa96b7b5",
     "semantic_hash": ""
   },
   "src/app/(public)/to-chuc/[slug]/page.tsx": {
-    "mtime": 1797169955.1846364,
-    "seen": 1797170431.518765,
-    "ast_hash": "a0382d1958ee3134217457517794c81b",
+    "mtime": 1797819183.4584582,
+    "seen": 1797819214.2183712,
+    "ast_hash": "fcda52da25d6b0da722b99aad9e74894",
     "semantic_hash": ""
   },
   "src/app/(public)/to-chuc/page.tsx": {
-    "mtime": 1795982746.296254,
-    "seen": 1796059689.434186,
-    "ast_hash": "135ce7e190e56c6f031433f83406a88a",
+    "mtime": 1797819183.458033,
+    "seen": 1797819214.2183738,
+    "ast_hash": "c7dd380d6fe232ec6363806cd16f6aa5",
     "semantic_hash": ""
   },
   "src/app/(public)/tra-cuu-gcn/page.tsx": {
-    "mtime": 1796422309.010875,
-    "seen": 1796422821.231224,
-    "ast_hash": "51a595d8f78693d2eef0ba2dfc85ec28",
+    "mtime": 1797819183.4597027,
+    "seen": 1797819214.218378,
+    "ast_hash": "b7268f75b73bcc543a6bb3aa2dc85975",
     "semantic_hash": ""
   },
   "src/app/(public)/van-ban/page.tsx": {
-    "mtime": 1796620876.2911184,
-    "seen": 1796622106.561214,
-    "ast_hash": "88548564e42b25c97b4213966a37d5a1",
+    "mtime": 1797819183.4592729,
+    "seen": 1797819214.2183812,
+    "ast_hash": "82ac0c7ffb29e66e8eacc35f433ea4fa",
     "semantic_hash": ""
   },
   "src/app/(student-portal)/portal/page.tsx": {
@@ -132,9 +132,9 @@
     "semantic_hash": ""
   },
   "src/components/public/public-navbar.tsx": {
-    "mtime": 1797169309.9586723,
-    "seen": 1797170431.519018,
-    "ast_hash": "b1bdd3de6ca2aa539ef4628b7e6e9ae7",
+    "mtime": 1797818822.0740395,
+    "seen": 1797819214.218573,
+    "ast_hash": "96b52791383d456e28e8f769473d5872",
     "semantic_hash": ""
   },
   "src/components/public/subpage-banner.tsx": {
@@ -300,9 +300,9 @@
     "semantic_hash": ""
   },
   "docs/02_DESIGN_SYSTEM.md": {
-    "mtime": 1797172490.9276316,
-    "seen": 1797172581.5392241,
-    "ast_hash": "fedf9c173de3d61a0bbf2d35a009d8e0",
+    "mtime": 1797818982.0285566,
+    "seen": 1797819214.2188668,
+    "ast_hash": "eb5938a0046725e28dd0188975963d5e",
     "semantic_hash": ""
   },
   "docs/03_DATABASE_SCHEMA.md": {
@@ -594,9 +594,9 @@
     "semantic_hash": "a3e7536d8c501acfb670a5cc64b7c1ab"
   },
   "DESIGN.md": {
-    "mtime": 1797170413.2785623,
-    "seen": 1797170431.519274,
-    "ast_hash": "766bf5f0f5afd3d4ad5d4565fd6d1c58",
+    "mtime": 1797818982.0280359,
+    "seen": 1797819214.218786,
+    "ast_hash": "31e0decfc7b3ec942c06e496acf41542",
     "semantic_hash": ""
   },
   "package-lock.json": {
@@ -624,9 +624,9 @@
     "semantic_hash": ""
   },
   "src/components/shared/contest-system.tsx": {
-    "mtime": 1797156014.2962363,
-    "seen": 1797156099.5504901,
-    "ast_hash": "cb0490761331d574297a8e7f1ceddc78",
+    "mtime": 1797818879.8456788,
+    "seen": 1797819214.218591,
+    "ast_hash": "fd28aac12968ec4f77db9c8ff5197bfa",
     "semantic_hash": ""
   },
   ".impeccable/critique/2026-11-18T10-00-49Z__src-app-public.md": {
@@ -654,9 +654,9 @@
     "semantic_hash": ""
   },
   "src/app/(public)/hoi-sinh-vien-viet-nam/page.tsx": {
-    "mtime": 1795639550.3348103,
-    "seen": 1795684926.7469912,
-    "ast_hash": "14530f680f3d09369c10550f190cbd0c",
+    "mtime": 1797819183.4588704,
+    "seen": 1797819214.218349,
+    "ast_hash": "beade6bf6b7499bedca7e10eaea8ca5b",
     "semantic_hash": ""
   },
   "src/data/about-data.ts": {
@@ -690,9 +690,9 @@
     "semantic_hash": ""
   },
   "src/components/shared/certificate-preview.tsx": {
-    "mtime": 1795982747.3447073,
-    "seen": 1796059689.434243,
-    "ast_hash": "dc39261bc834d56546006a3b8391b758",
+    "mtime": 1797818879.845904,
+    "seen": 1797819214.218584,
+    "ast_hash": "14aff11e1d426abc7c252128e866cba4",
     "semantic_hash": ""
   },
   "src/app/api/contests/grade/route.ts": {
@@ -756,27 +756,27 @@
     "semantic_hash": ""
   },
   "src/components/operations/ui.tsx": {
-    "mtime": 1797172896.83745,
-    "seen": 1797172974.56988,
-    "ast_hash": "cf59761c450483cc75466a59988abb6b",
+    "mtime": 1797818879.8434246,
+    "seen": 1797819214.218494,
+    "ast_hash": "5b8336bfaa765f9074f3a1c51b545434",
     "semantic_hash": ""
   },
   "src/components/operations/workspace-requests.tsx": {
-    "mtime": 1797169999.6364906,
-    "seen": 1797170431.518991,
-    "ast_hash": "3d87bd4779ee4dcfde2b6ffe74e48d93",
+    "mtime": 1797819049.6506095,
+    "seen": 1797819214.218552,
+    "ast_hash": "2618c3a9a6b28142089c66ecc5af8de7",
     "semantic_hash": ""
   },
   "src/components/operations/workspace-review.tsx": {
-    "mtime": 1797169750.1016734,
-    "seen": 1797170431.518996,
-    "ast_hash": "ce41478c9bd249dd401f59d84a3a619f",
+    "mtime": 1797819183.460233,
+    "seen": 1797819214.218555,
+    "ast_hash": "4c341d94c58ac623cf5b1e1182d80d01",
     "semantic_hash": ""
   },
   "src/components/operations/workspace.tsx": {
-    "mtime": 1797169859.0146985,
-    "seen": 1797170431.5190039,
-    "ast_hash": "55da74b616c0ef5a92b36fd204bdbc0f",
+    "mtime": 1797819049.6509497,
+    "seen": 1797819214.2185621,
+    "ast_hash": "c801a63d29df3b7a2ed594da19991910",
     "semantic_hash": ""
   },
   "src/lib/operations/fixtures.ts": {
@@ -816,21 +816,21 @@
     "semantic_hash": ""
   },
   "src/components/operations/workspace-calendar.tsx": {
-    "mtime": 1797155790.6884325,
-    "seen": 1797156099.550412,
-    "ast_hash": "dc7a25ac5fc7a5bd6629a99f0f10263c",
+    "mtime": 1797819049.6500547,
+    "seen": 1797819214.2185118,
+    "ast_hash": "93407e33da1e7a22f0a87048b71ff8b0",
     "semantic_hash": ""
   },
   "src/components/operations/workspace-documents.tsx": {
-    "mtime": 1797155607.068908,
-    "seen": 1797156099.5504189,
-    "ast_hash": "2cda302db09aecc176e7023a7fb8e840",
+    "mtime": 1797819049.6491084,
+    "seen": 1797819214.2185202,
+    "ast_hash": "f2084ae0f525876d68a1cfb6cf3f80ee",
     "semantic_hash": ""
   },
   "src/components/operations/workspace-tasks.tsx": {
-    "mtime": 1797155607.0707982,
-    "seen": 1797156099.5504582,
-    "ast_hash": "49b5dca6f5a8b9a77c3c8149196542b8",
+    "mtime": 1797796372.1771326,
+    "seen": 1797796419.345196,
+    "ast_hash": "7de15fe112d7c95a5f553229a1b6e478",
     "semantic_hash": ""
   },
   "src/app/(workspace)/workspace/editor/page.tsx": {
@@ -840,39 +840,39 @@
     "semantic_hash": ""
   },
   "src/components/operations/workspace-contests.tsx": {
-    "mtime": 1796742937.8762236,
-    "seen": 1796743325.6199338,
-    "ast_hash": "9d4c32d3191adeecc0c0425080e9e2fb",
+    "mtime": 1797818821.9817212,
+    "seen": 1797819214.2185159,
+    "ast_hash": "44caa257426ef9fba32faf406aa51ed4",
     "semantic_hash": ""
   },
   "src/components/operations/workspace-editor.tsx": {
-    "mtime": 1797156014.295008,
-    "seen": 1797156099.5504231,
-    "ast_hash": "6e6bebf9a914611190c974eae85022db",
+    "mtime": 1797819049.6495135,
+    "seen": 1797819214.2185228,
+    "ast_hash": "34ed4c22e57400b7bf67993eacb74ddf",
     "semantic_hash": ""
   },
   "src/components/operations/workspace-events.tsx": {
-    "mtime": 1796627304.1408734,
-    "seen": 1796627390.865077,
-    "ast_hash": "b598678ed2b77695acb114b10ca22113",
+    "mtime": 1797818821.9973977,
+    "seen": 1797819214.218527,
+    "ast_hash": "8fcc31d468ed3f6d5f81ca0238762298",
     "semantic_hash": ""
   },
   "src/components/operations/workspace-news.tsx": {
-    "mtime": 1796627304.1415868,
-    "seen": 1796627390.865082,
-    "ast_hash": "14391d25fac9c754454180efb033dc91",
+    "mtime": 1797818821.989932,
+    "seen": 1797819214.218534,
+    "ast_hash": "1a74e6928ee82b6576c5d852e124df73",
     "semantic_hash": ""
   },
   "src/components/operations/workspace-organization.tsx": {
-    "mtime": 1797172896.8390691,
-    "seen": 1797172974.569935,
-    "ast_hash": "12c9b3877aec7a1cf0d4b2f9457ec525",
+    "mtime": 1797818879.8425746,
+    "seen": 1797819214.2185369,
+    "ast_hash": "280020bafae7846ec899af82b4b455d8",
     "semantic_hash": ""
   },
   "src/components/operations/wysiwyg-editor.tsx": {
-    "mtime": 1796627304.1434681,
-    "seen": 1796627390.865113,
-    "ast_hash": "3ab4122b0b5cdb75e18cd161af85612b",
+    "mtime": 1797795948.4316912,
+    "seen": 1797796419.345202,
+    "ast_hash": "fd39d88b8a146b7f9beee6f6b2a87b23",
     "semantic_hash": ""
   },
   "src/components/operations/member-contest.tsx": {
@@ -990,21 +990,21 @@
     "semantic_hash": ""
   },
   "src/components/operations/workspace-activity-register.tsx": {
-    "mtime": 1797025687.415585,
-    "seen": 1797025762.172234,
-    "ast_hash": "7fc15622376e7c7b3a39c956ea49cdc5",
+    "mtime": 1797796218.377469,
+    "seen": 1797796419.345147,
+    "ast_hash": "ba97142b89ab0eca518fd512bb9b8989",
     "semantic_hash": ""
   },
   "src/components/operations/workspace-report-forms.tsx": {
-    "mtime": 1797155607.0729606,
-    "seen": 1797156099.550445,
-    "ast_hash": "d30eabc7886eb0d33e2f5b204adb948b",
+    "mtime": 1797796218.3764524,
+    "seen": 1797796419.345182,
+    "ast_hash": "f92537045f7c8edb20dfc0c419ab2cd4",
     "semantic_hash": ""
   },
   "src/components/operations/workspace-reporting.tsx": {
-    "mtime": 1797025586.107892,
-    "seen": 1797025610.5090728,
-    "ast_hash": "a5054ddbb9e34e08ff828df3cf4b031d",
+    "mtime": 1797796529.3397465,
+    "seen": 1797796566.404358,
+    "ast_hash": "0e36712cc0fb22992ce0ea2da06943bd",
     "semantic_hash": ""
   },
   "src/lib/operations/activity-register.ts": {
@@ -1050,15 +1050,15 @@
     "semantic_hash": ""
   },
   "src/components/operations/member-profile.tsx": {
-    "mtime": 1797155607.0754397,
-    "seen": 1797156099.5503738,
-    "ast_hash": "9b99e573d95b5be570ec571281aaa5aa",
+    "mtime": 1797818821.9668124,
+    "seen": 1797819214.2184691,
+    "ast_hash": "f38b4c3ed482c77fd5e456c26f31c749",
     "semantic_hash": ""
   },
   "src/components/operations/member-records.tsx": {
-    "mtime": 1797155607.0702164,
-    "seen": 1797156099.550377,
-    "ast_hash": "6f337f5f24bf1489ca0755a6bae3e9f4",
+    "mtime": 1797192184.2990477,
+    "seen": 1797796419.345112,
+    "ast_hash": "c1c8b7a48627e829fef194c2c1e9f7ec",
     "semantic_hash": ""
   },
   "src/components/operations/member-wall.tsx": {
@@ -1128,9 +1128,9 @@
     "semantic_hash": ""
   },
   "src/components/operations/member-checkin.tsx": {
-    "mtime": 1797113257.038119,
-    "seen": 1797113393.931843,
-    "ast_hash": "eb0cf7e2473016234006b806e2ccb240",
+    "mtime": 1797192184.2487516,
+    "seen": 1797796419.345088,
+    "ast_hash": "daf08b7e8296695ce13b1ee4b8239ef0",
     "semantic_hash": ""
   },
   "src/components/operations/member-history.tsx": {
@@ -1146,9 +1146,9 @@
     "semantic_hash": ""
   },
   "src/components/operations/save-event.tsx": {
-    "mtime": 1797155091.336609,
-    "seen": 1797156099.550391,
-    "ast_hash": "091aabf0d85012ce26d52f96da48556d",
+    "mtime": 1797192184.2859063,
+    "seen": 1797796419.345126,
+    "ast_hash": "d98238ecb4cf86f7933f625cfd305f91",
     "semantic_hash": ""
   },
   "src/lib/operations/member-card.ts": {
@@ -1263,6 +1263,1344 @@
     "mtime": 1797172940.2034671,
     "seen": 1797172974.570177,
     "ast_hash": "d63bd53626f5ebdcdd80b003b416467e",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D01.meta.json": {
+    "mtime": 1797232616.7442257,
+    "seen": 1797796419.3447838,
+    "ast_hash": "53c79375f5e4e6a7f35f755aad48028a",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D02.meta.json": {
+    "mtime": 1797232616.9158459,
+    "seen": 1797796419.344788,
+    "ast_hash": "f692c750b787ac9717478e545748d00b",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D03.meta.json": {
+    "mtime": 1797232617.0607607,
+    "seen": 1797796419.3447921,
+    "ast_hash": "67c6175e88bdf4b4db5f16947a5992e3",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D04.meta.json": {
+    "mtime": 1797232617.1877518,
+    "seen": 1797796419.344796,
+    "ast_hash": "7dbadd324b99b9b2053dc9b3e58dd3d4",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D05.meta.json": {
+    "mtime": 1797232617.3669894,
+    "seen": 1797796419.344799,
+    "ast_hash": "de1f9cf8916f9dfed8a8e3b3492d7109",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D06.meta.json": {
+    "mtime": 1797232617.484027,
+    "seen": 1797796419.3448021,
+    "ast_hash": "287c046da4f511602d49eedc342870b2",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D07.meta.json": {
+    "mtime": 1797232617.600329,
+    "seen": 1797796419.344806,
+    "ast_hash": "a3cb6418faf25b2310b477fef4ad6541",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D08.meta.json": {
+    "mtime": 1797232617.7128723,
+    "seen": 1797796419.344809,
+    "ast_hash": "837e3c29ab54b9832b31e5a091047885",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D09.meta.json": {
+    "mtime": 1797232617.8250504,
+    "seen": 1797796419.344812,
+    "ast_hash": "ee0aacb303f74457b39834c0d7fea18f",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D10.meta.json": {
+    "mtime": 1797232617.977155,
+    "seen": 1797796419.344815,
+    "ast_hash": "bc2bec739f89cf0c2d3c6d43a644309f",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D11.meta.json": {
+    "mtime": 1797232618.1116476,
+    "seen": 1797796419.3448188,
+    "ast_hash": "b37eaa28143b46c3d814af1fafc8d4c5",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D12.meta.json": {
+    "mtime": 1797232618.2556303,
+    "seen": 1797796419.344822,
+    "ast_hash": "ea72a8311a6cf6fab3cf61d40c8e94ac",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D13.meta.json": {
+    "mtime": 1797232618.3994098,
+    "seen": 1797796419.344825,
+    "ast_hash": "5d2d5579c0412c41a6fa96ed33b7d6c8",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D14.meta.json": {
+    "mtime": 1797232618.5316985,
+    "seen": 1797796419.3448288,
+    "ast_hash": "1e4729e2f1906498cd532225ac67160d",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D15.meta.json": {
+    "mtime": 1797232618.6761804,
+    "seen": 1797796419.344832,
+    "ast_hash": "f541b284dc1fb54781bf6d548011b62b",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D16.meta.json": {
+    "mtime": 1797232618.797755,
+    "seen": 1797796419.344835,
+    "ast_hash": "f8ede8dd4406a310e186233a9bd96309",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D17.meta.json": {
+    "mtime": 1797232618.9441943,
+    "seen": 1797796419.344838,
+    "ast_hash": "4d45de1ef2ffdc67a3ef0302b7a3d90e",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D18.meta.json": {
+    "mtime": 1797232619.1619809,
+    "seen": 1797796419.344842,
+    "ast_hash": "60e2829a1a6626ead45ef193a1f321bf",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D19.meta.json": {
+    "mtime": 1797232619.3293335,
+    "seen": 1797796419.344845,
+    "ast_hash": "a1b975cced953720a8e4057d45348214",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D20.meta.json": {
+    "mtime": 1797232619.5309346,
+    "seen": 1797796419.344848,
+    "ast_hash": "1268a48ac00f010b16103f82aeb2cf9b",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D21.meta.json": {
+    "mtime": 1797232619.7141128,
+    "seen": 1797796419.344852,
+    "ast_hash": "20f4001aebace231672ae5d125b5eb56",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D22.meta.json": {
+    "mtime": 1797232619.9311373,
+    "seen": 1797796419.344855,
+    "ast_hash": "94cb7f43956b06224cf665b0c8caa4ee",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D23.meta.json": {
+    "mtime": 1797232620.102375,
+    "seen": 1797796419.3448582,
+    "ast_hash": "ae7fe555ffb6d1db4f7bbba8619d3d39",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D24.meta.json": {
+    "mtime": 1797232620.268598,
+    "seen": 1797796419.344861,
+    "ast_hash": "c737cf2fc210fe707a11dc41767e0858",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D25.meta.json": {
+    "mtime": 1797232620.4505646,
+    "seen": 1797796419.344865,
+    "ast_hash": "e84aeb4f77d92b1e3e23faf7c0e6a8ad",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D26.meta.json": {
+    "mtime": 1797232620.6174188,
+    "seen": 1797796419.3448682,
+    "ast_hash": "d515939bfb90f7d1d9acf99a5f448412",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D27.meta.json": {
+    "mtime": 1797232620.7773135,
+    "seen": 1797796419.3448708,
+    "ast_hash": "17f80fcf81e1106c3c7148b2be33eac3",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D28.meta.json": {
+    "mtime": 1797232620.922748,
+    "seen": 1797796419.344874,
+    "ast_hash": "b0c217c7f8418f87ae2aebf8a390956c",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D29.meta.json": {
+    "mtime": 1797232621.0669227,
+    "seen": 1797796419.344877,
+    "ast_hash": "e44722efa342e996a80e7922f716940c",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D30.meta.json": {
+    "mtime": 1797232621.2492492,
+    "seen": 1797796419.34488,
+    "ast_hash": "09affcdfea731d2a7e3edf72265be45f",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D31.meta.json": {
+    "mtime": 1797232621.3959928,
+    "seen": 1797796419.344884,
+    "ast_hash": "8d88fe2a64548b032a355417daa4cf12",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D32.meta.json": {
+    "mtime": 1797232621.5605388,
+    "seen": 1797796419.344887,
+    "ast_hash": "648b593bfe40a26a660e06623e542249",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D33.meta.json": {
+    "mtime": 1797232621.758438,
+    "seen": 1797796419.34489,
+    "ast_hash": "b48070a20f1c4c44815dcd415e860c3d",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D34.meta.json": {
+    "mtime": 1797232621.9286678,
+    "seen": 1797796419.344893,
+    "ast_hash": "076fb8dc4f1d53c3e23e5109d20e34d2",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D35.meta.json": {
+    "mtime": 1797232622.0927792,
+    "seen": 1797796419.344896,
+    "ast_hash": "5c2e84c94b46ffdaad79982bd24306a0",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D36.meta.json": {
+    "mtime": 1797232622.2378483,
+    "seen": 1797796419.3448992,
+    "ast_hash": "c3536bbe8674fd6000d821a21e86dcdb",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D37.meta.json": {
+    "mtime": 1797232622.4153368,
+    "seen": 1797796419.344903,
+    "ast_hash": "8470d1ce41f09ae0d34b194e02487fc6",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D38.meta.json": {
+    "mtime": 1797232622.5808895,
+    "seen": 1797796419.344906,
+    "ast_hash": "819840b2b2ec03e7d489a7761ea8b446",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D39.meta.json": {
+    "mtime": 1797232622.7489436,
+    "seen": 1797796419.344909,
+    "ast_hash": "f7ff0dfc4b15eaecc47e2ae4d1d8f57f",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D40.meta.json": {
+    "mtime": 1797232622.9144523,
+    "seen": 1797796419.3449118,
+    "ast_hash": "41c88b10af894c709f7df460fa043076",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D41.meta.json": {
+    "mtime": 1797232623.0601058,
+    "seen": 1797796419.344915,
+    "ast_hash": "5d5e47ee8fc5331dfe0f16f37b60ef5d",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D42.meta.json": {
+    "mtime": 1797232623.213338,
+    "seen": 1797796419.344918,
+    "ast_hash": "61b71b0836cdd0f22321035ecf917839",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D43.meta.json": {
+    "mtime": 1797232623.359408,
+    "seen": 1797796419.344921,
+    "ast_hash": "ea0913dd4f36e937d182677576975955",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D44.meta.json": {
+    "mtime": 1797232623.4732504,
+    "seen": 1797796419.344925,
+    "ast_hash": "663d79edfd36f0fdc22da08454314a07",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D45.meta.json": {
+    "mtime": 1797232623.5895119,
+    "seen": 1797796419.344928,
+    "ast_hash": "b38af69b2527a1d53fdc1c1b7b1d4fc9",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D46.meta.json": {
+    "mtime": 1797232623.7014415,
+    "seen": 1797796419.3449311,
+    "ast_hash": "b769b6b502fd2c816e10112cc2152ded",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D47.meta.json": {
+    "mtime": 1797232623.8712144,
+    "seen": 1797796419.344934,
+    "ast_hash": "f433c939acb5d5f4b427f09f3ebe9408",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D48.meta.json": {
+    "mtime": 1797232624.0388024,
+    "seen": 1797796419.3449368,
+    "ast_hash": "b912d66fe6eec06b65179ffa8de4299e",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/scripts/build_report_docx.py": {
+    "mtime": 1797233579.1508684,
+    "seen": 1797796419.3449411,
+    "ast_hash": "9bd0cd1350fd61bd72a8d9fe21b2290e",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/scripts/capture_screenshots.mjs": {
+    "mtime": 1797223586.1825624,
+    "seen": 1797796419.344946,
+    "ast_hash": "e69a8c04adc2eb5e283496909876b8c9",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/scripts/diagram_primitives.py": {
+    "mtime": 1797233579.307449,
+    "seen": 1797796419.34495,
+    "ast_hash": "1f26e5e95b04dc2c581c37f12febef7d",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/scripts/diagrams_part1.py": {
+    "mtime": 1797233579.4364142,
+    "seen": 1797796419.344953,
+    "ast_hash": "e6f721b557bd1fd77d49fa4b9b387c8e",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/scripts/diagrams_part2.py": {
+    "mtime": 1797233579.4934645,
+    "seen": 1797796419.3449569,
+    "ast_hash": "54fb98d28e9d5636c07d60d13c09adae",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/scripts/diagrams_part3.py": {
+    "mtime": 1797233579.5632012,
+    "seen": 1797796419.34496,
+    "ast_hash": "255c70f591ff45afa2cd2601ba4749b9",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/scripts/generate_diagrams.py": {
+    "mtime": 1797223586.190246,
+    "seen": 1797796419.344964,
+    "ast_hash": "40e622d7eb015f7d78e6399418100a50",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/scripts/verify_diagrams.py": {
+    "mtime": 1797232309.904999,
+    "seen": 1797796419.344967,
+    "ast_hash": "09aeeefa037cd108a4e6217f446b0628",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/scripts/verify_report.py": {
+    "mtime": 1797233579.6663713,
+    "seen": 1797796419.34497,
+    "ast_hash": "d8714512b6f9ed2d10e3a037dfe01848",
+    "semantic_hash": ""
+  },
+  "src/hooks/use-public-dialog-motion.ts": {
+    "mtime": 1797192184.4112089,
+    "seen": 1797796419.345257,
+    "ast_hash": "cd239cef75a276296b5f48f78953e14c",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/markdown/00_front_matter.md": {
+    "mtime": 1797233578.7495623,
+    "seen": 1797796419.345503,
+    "ast_hash": "6155bda0735392c7506ef21986f00cac",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/markdown/01_chapter1_introduction.md": {
+    "mtime": 1797233578.807331,
+    "seen": 1797796419.3455071,
+    "ast_hash": "5462378a8c78069b83223dfe156bfc7b",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/markdown/02_chapter2_related_works.md": {
+    "mtime": 1797233578.8546295,
+    "seen": 1797796419.34551,
+    "ast_hash": "ba25249131d22eebe94bc37182c915b4",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/markdown/03a_chapter3_req_dfd_uc.md": {
+    "mtime": 1797233578.90417,
+    "seen": 1797796419.345514,
+    "ast_hash": "ad4c5e822f88e7640c4aa7180998044f",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/markdown/03b_chapter3_behavior_arch.md": {
+    "mtime": 1797233578.955574,
+    "seen": 1797796419.3455172,
+    "ast_hash": "06320c176cb65e2efb7f5756706b341b",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/markdown/03c_chapter3_database.md": {
+    "mtime": 1797232806.8822994,
+    "seen": 1797796419.345521,
+    "ast_hash": "ad260aaf8c3f27aaa9d025c1f32a00c3",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/markdown/04_chapter4_implementation_discussion.md": {
+    "mtime": 1797233579.0047743,
+    "seen": 1797796419.345524,
+    "ast_hash": "81791ee53fa8aea76c7df64e6a62a82c",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/markdown/05_chapter5_conclusion.md": {
+    "mtime": 1797233579.0537765,
+    "seen": 1797796419.3455281,
+    "ast_hash": "9f7b17c5a23aa095ce1a75930c3e829b",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/markdown/06_references_appendix.md": {
+    "mtime": 1797233579.0965052,
+    "seen": 1797796419.345531,
+    "ast_hash": "f00c1f31918b3eb5dc07d1f11a334eda",
+    "semantic_hash": ""
+  },
+  "graphify-out/converted/CSW480_Students' Association of Eastern International University e-Portal and e-Office_Truong Chau Phuoc Loc_Bui Nhat Linh_Vu Duc Tung_Nguyen Xuan Cuong_9dcc2eef.md": {
+    "mtime": 1797819207.2223485,
+    "seen": 1797819214.218956,
+    "ast_hash": "e7027e550fc7eb44fdeeee8980b0fdb4",
+    "semantic_hash": ""
+  },
+  "plans/001-qr-checkin.md": {
+    "mtime": 1797191017.123569,
+    "seen": 1797796419.34559,
+    "ast_hash": "3010eb6c740fcf09fda5692b012caeeb",
+    "semantic_hash": ""
+  },
+  "plans/002-event-toast.md": {
+    "mtime": 1797191049.8979414,
+    "seen": 1797796419.345593,
+    "ast_hash": "d6a14777dc32294e5bd6873c96ff912e",
+    "semantic_hash": ""
+  },
+  "plans/003-approval-feedback.md": {
+    "mtime": 1797191080.5063725,
+    "seen": 1797796419.345597,
+    "ast_hash": "dc93ea1264628293b981a102850c14d1",
+    "semantic_hash": ""
+  },
+  "plans/004-public-dialogs.md": {
+    "mtime": 1797191123.6363454,
+    "seen": 1797796419.3456,
+    "ast_hash": "13e47fa9e97a9ddd16e0d76b5f37298a",
+    "semantic_hash": ""
+  },
+  "plans/005-save-event-star.md": {
+    "mtime": 1797191152.7416704,
+    "seen": 1797796419.345603,
+    "ast_hash": "be4ddfd0508325f087bd38296f682992",
+    "semantic_hash": ""
+  },
+  "plans/006-organization-filters.md": {
+    "mtime": 1797191194.2252865,
+    "seen": 1797796419.3456059,
+    "ast_hash": "158f01e08282e566bd102b8807d9496f",
+    "semantic_hash": ""
+  },
+  "plans/007-profile-disclosures.md": {
+    "mtime": 1797191234.8318353,
+    "seen": 1797796419.34561,
+    "ast_hash": "ffee243a3336fb2fe72916612c7239a2",
+    "semantic_hash": ""
+  },
+  "plans/README.md": {
+    "mtime": 1797191276.096549,
+    "seen": 1797796419.345613,
+    "ast_hash": "397db335f716fee554ce3bc9c2141676",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/CSW480_Students' Association of Eastern International University e-Portal and e-Office_Truong Chau Phuoc Loc_Bui Nhat Linh_Vu Duc Tung_Nguyen Xuan Cuong.pdf": {
+    "mtime": 1797260492.7536795,
+    "seen": 1797796419.345629,
+    "ast_hash": "6abeae5e649352e008befb4e2f17a277",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D01.png": {
+    "mtime": 1797232616.9134908,
+    "seen": 1797796419.345699,
+    "ast_hash": "fdf98d97e929c125094839fd8ef60790",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D01.svg": {
+    "mtime": 1797232616.7438316,
+    "seen": 1797796419.345702,
+    "ast_hash": "5c9d8de89d1e69c8f99dfd992fe70043",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D02.png": {
+    "mtime": 1797232617.0592368,
+    "seen": 1797796419.345706,
+    "ast_hash": "d062edac7569196f741e512b40e47c20",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D02.svg": {
+    "mtime": 1797232616.9154649,
+    "seen": 1797796419.345709,
+    "ast_hash": "b6b86e0cb3a5666f2b117e88450eb6a8",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D03.png": {
+    "mtime": 1797232617.1853838,
+    "seen": 1797796419.3457122,
+    "ast_hash": "8331f9d5a887688d9f5d903b8021deb4",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D03.svg": {
+    "mtime": 1797232617.060427,
+    "seen": 1797796419.345715,
+    "ast_hash": "8f1f92c5af2e6167d9ef6577f24c1943",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D04.png": {
+    "mtime": 1797232617.3650584,
+    "seen": 1797796419.345718,
+    "ast_hash": "feb2806b3bd4360d6846278e8c692317",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D04.svg": {
+    "mtime": 1797232617.187082,
+    "seen": 1797796419.3457222,
+    "ast_hash": "6c76df5520c3b0639d230baa8c7f22e0",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D05.png": {
+    "mtime": 1797232617.4822474,
+    "seen": 1797796419.3457248,
+    "ast_hash": "15f503c49d77e3ea0afd0483885c307b",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D05.svg": {
+    "mtime": 1797232617.3664632,
+    "seen": 1797796419.345728,
+    "ast_hash": "6c07cfca0baceeb2014278d630f70135",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D06.png": {
+    "mtime": 1797232617.5990283,
+    "seen": 1797796419.345731,
+    "ast_hash": "5c04144a1c9b69fcfcf53cc2c89cb513",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D06.svg": {
+    "mtime": 1797232617.4836397,
+    "seen": 1797796419.345734,
+    "ast_hash": "5283899dfa63a0477dcc4cd350f1080e",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D07.png": {
+    "mtime": 1797232617.710908,
+    "seen": 1797796419.345737,
+    "ast_hash": "a174d1c9180cc99ce7dcf69d469c21d3",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D07.svg": {
+    "mtime": 1797232617.6000185,
+    "seen": 1797796419.34574,
+    "ast_hash": "cfe6ad31a54dc4b551c666660a3badda",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D08.png": {
+    "mtime": 1797232617.8231783,
+    "seen": 1797796419.3457432,
+    "ast_hash": "7a672bc6318fe46cb03dfe9dc452e1cd",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D08.svg": {
+    "mtime": 1797232617.7125716,
+    "seen": 1797796419.345747,
+    "ast_hash": "2462d62e72ce23dca4fe78ee2b21fe47",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D09.png": {
+    "mtime": 1797232617.974683,
+    "seen": 1797796419.34575,
+    "ast_hash": "48eb3c1a7071deb3dfdec5a00eb60d94",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D09.svg": {
+    "mtime": 1797232617.8242955,
+    "seen": 1797796419.3457532,
+    "ast_hash": "b75d40189b84a92272417a086822e3c5",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D10.png": {
+    "mtime": 1797232618.1093524,
+    "seen": 1797796419.3457558,
+    "ast_hash": "559f51f7b5f837725a8cab3e7a020c6f",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D10.svg": {
+    "mtime": 1797232617.9767604,
+    "seen": 1797796419.345759,
+    "ast_hash": "d08940a95349e3a98e3d5f55b0fd4d78",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D11.png": {
+    "mtime": 1797232618.2540545,
+    "seen": 1797796419.345762,
+    "ast_hash": "30bc4ccd1a8f37eb97ba2e314fe2ce69",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D11.svg": {
+    "mtime": 1797232618.111231,
+    "seen": 1797796419.345765,
+    "ast_hash": "6c93ece49f5c6b4eccb4a45b9dad12d1",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D12.png": {
+    "mtime": 1797232618.3967109,
+    "seen": 1797796419.345769,
+    "ast_hash": "2303ae2c1e8cddfe3e573a88304477fe",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D12.svg": {
+    "mtime": 1797232618.2551777,
+    "seen": 1797796419.345772,
+    "ast_hash": "908d9d3153e1bf4a62e22538c65fdc98",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D13.png": {
+    "mtime": 1797232618.5294228,
+    "seen": 1797796419.3457751,
+    "ast_hash": "fbea3e4bf763e82808c5b685259dfbfe",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D13.svg": {
+    "mtime": 1797232618.3987672,
+    "seen": 1797796419.345778,
+    "ast_hash": "4a388559b8b4584410d27784126a8cbc",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D14.png": {
+    "mtime": 1797232618.6735325,
+    "seen": 1797796419.345781,
+    "ast_hash": "ecb38781a3bef2ba651661f2e01aa0e2",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D14.svg": {
+    "mtime": 1797232618.5313087,
+    "seen": 1797796419.345784,
+    "ast_hash": "7c557972b5c2816123ee6e509c95ef23",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D15.png": {
+    "mtime": 1797232618.7950573,
+    "seen": 1797796419.3457868,
+    "ast_hash": "66c5c5600e06449bb71fdc020c0d6252",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D15.svg": {
+    "mtime": 1797232618.6755564,
+    "seen": 1797796419.3457909,
+    "ast_hash": "6ba434b265e9a36d0bd6f44aa7acfe4f",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D16.png": {
+    "mtime": 1797232618.9425013,
+    "seen": 1797796419.345794,
+    "ast_hash": "51d37740eea855ff95ae6a4765a12005",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D16.svg": {
+    "mtime": 1797232618.79726,
+    "seen": 1797796419.345797,
+    "ast_hash": "fe207110fdd55738478d7626e3e26607",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D17.png": {
+    "mtime": 1797232619.1594398,
+    "seen": 1797796419.3458,
+    "ast_hash": "cb332482335a1066a6c39e0701658a08",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D17.svg": {
+    "mtime": 1797232618.9438477,
+    "seen": 1797796419.345803,
+    "ast_hash": "de03b203365a545a4a713774574918cc",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D18.png": {
+    "mtime": 1797232619.3278615,
+    "seen": 1797796419.3458061,
+    "ast_hash": "c915d3cb0cf330769e30b1b9eef8ac5e",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D18.svg": {
+    "mtime": 1797232619.1614575,
+    "seen": 1797796419.34581,
+    "ast_hash": "3a423c47b7e424ee6961387520343a08",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D19.png": {
+    "mtime": 1797232619.5284352,
+    "seen": 1797796419.345813,
+    "ast_hash": "5b5b84d75c47a3e4fb213ccf341e60f1",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D19.svg": {
+    "mtime": 1797232619.3289733,
+    "seen": 1797796419.3458161,
+    "ast_hash": "00706be4d02673d7c446c18d7c5ec108",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D20.png": {
+    "mtime": 1797232619.7119,
+    "seen": 1797796419.345819,
+    "ast_hash": "c177b8eea084233e899fa1cc2a312cea",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D20.svg": {
+    "mtime": 1797232619.5305526,
+    "seen": 1797796419.3458219,
+    "ast_hash": "31e79a884efae6a9e3505d0151a1b79b",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D21.png": {
+    "mtime": 1797232619.929865,
+    "seen": 1797796419.3458261,
+    "ast_hash": "3781fd6f78ad2110de3f1631b632d73b",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D21.svg": {
+    "mtime": 1797232619.7136874,
+    "seen": 1797796419.345829,
+    "ast_hash": "eb7017c1816608e2b4205d223a954ee0",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D22.png": {
+    "mtime": 1797232620.099981,
+    "seen": 1797796419.3458319,
+    "ast_hash": "9b267846de4dd861c01108bb1262a11e",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D22.svg": {
+    "mtime": 1797232619.9305964,
+    "seen": 1797796419.345835,
+    "ast_hash": "a5eb24a44675578900dcc40ca02c74bc",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D23.png": {
+    "mtime": 1797232620.2663753,
+    "seen": 1797796419.345838,
+    "ast_hash": "d94259488d94f65a20f9daeccebb72ec",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D23.svg": {
+    "mtime": 1797232620.1020522,
+    "seen": 1797796419.345841,
+    "ast_hash": "0d2d5b4513de62a325b2a2ff8cf21d33",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D24.png": {
+    "mtime": 1797232620.4485605,
+    "seen": 1797796419.345845,
+    "ast_hash": "91972e74c022461d126e01e90e1a2fdf",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D24.svg": {
+    "mtime": 1797232620.2682726,
+    "seen": 1797796419.345848,
+    "ast_hash": "7b92b2011467c0c18a7552d25bd44ad6",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D25.png": {
+    "mtime": 1797232620.616119,
+    "seen": 1797796419.345851,
+    "ast_hash": "39f32b24e3feb9ed6efcd7af7f99b793",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D25.svg": {
+    "mtime": 1797232620.4495318,
+    "seen": 1797796419.345854,
+    "ast_hash": "176ac990ec13e6c0315dd0fadeadc9b2",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D26.png": {
+    "mtime": 1797232620.7764273,
+    "seen": 1797796419.345857,
+    "ast_hash": "b70185edf9206ff5ab75e4b13c9f53b6",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D26.svg": {
+    "mtime": 1797232620.6171172,
+    "seen": 1797796419.34586,
+    "ast_hash": "3383448391b7bcb629cfe761dfc4b4ee",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D27.png": {
+    "mtime": 1797232620.920166,
+    "seen": 1797796419.3458638,
+    "ast_hash": "c36fa0e3f30142327f30842725fa2bf6",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D27.svg": {
+    "mtime": 1797232620.7770367,
+    "seen": 1797796419.345867,
+    "ast_hash": "bec880bfd6ce6a3954547244722d75a5",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D28.png": {
+    "mtime": 1797232621.064256,
+    "seen": 1797796419.3458729,
+    "ast_hash": "b241b90a232db96f28482187c972dc10",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D28.svg": {
+    "mtime": 1797232620.9220357,
+    "seen": 1797796419.345876,
+    "ast_hash": "3d6814a06513d45ae0f3831053babeb1",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D29.png": {
+    "mtime": 1797232621.2478054,
+    "seen": 1797796419.345879,
+    "ast_hash": "504492ff48aba99ca9cc9f69bfeba999",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D29.svg": {
+    "mtime": 1797232621.0662885,
+    "seen": 1797796419.3458822,
+    "ast_hash": "8051fb750b8ac7a3627b342a03de8097",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D30.png": {
+    "mtime": 1797232621.3946679,
+    "seen": 1797796419.345885,
+    "ast_hash": "c291a698ec9ba1df5504852cd31bca22",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D30.svg": {
+    "mtime": 1797232621.2484853,
+    "seen": 1797796419.345888,
+    "ast_hash": "f77d8f16f8faa1877c6829600613ad80",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D31.png": {
+    "mtime": 1797232621.558985,
+    "seen": 1797796419.3458922,
+    "ast_hash": "ed23e884fa548791665e2913592069e1",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D31.svg": {
+    "mtime": 1797232621.3954163,
+    "seen": 1797796419.3458948,
+    "ast_hash": "f2056b222e6c53e832ba8cc73428776c",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D32.png": {
+    "mtime": 1797232621.7559662,
+    "seen": 1797796419.345898,
+    "ast_hash": "06f725d6f7ee6092058442ceb062045c",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D32.svg": {
+    "mtime": 1797232621.5600843,
+    "seen": 1797796419.345901,
+    "ast_hash": "923927dde0fad993a5f76a62d0492e8b",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D33.png": {
+    "mtime": 1797232621.9262404,
+    "seen": 1797796419.345904,
+    "ast_hash": "c48c74a67284be28205158a0750c1f4c",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D33.svg": {
+    "mtime": 1797232621.7580764,
+    "seen": 1797796419.345907,
+    "ast_hash": "32b79d0df1963d307e33396f4295fdae",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D34.png": {
+    "mtime": 1797232622.0906768,
+    "seen": 1797796419.34591,
+    "ast_hash": "296850d5eb2ece6c3b8bf388cba0b66e",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D34.svg": {
+    "mtime": 1797232621.9282804,
+    "seen": 1797796419.3459132,
+    "ast_hash": "6dc05436201d1b78c6d0f32a2c5ecb1d",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D35.png": {
+    "mtime": 1797232622.2367206,
+    "seen": 1797796419.345917,
+    "ast_hash": "16f5be20d100c5eee22456169a70d9cb",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D35.svg": {
+    "mtime": 1797232622.092312,
+    "seen": 1797796419.34592,
+    "ast_hash": "9a621d3115adc975c3825d9549d4331a",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D36.png": {
+    "mtime": 1797232622.412403,
+    "seen": 1797796419.3459232,
+    "ast_hash": "7b1c9223fb67886f383ab85aae560d95",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D36.svg": {
+    "mtime": 1797232622.2374787,
+    "seen": 1797796419.3459258,
+    "ast_hash": "3f2aa61ead2a5d058294a7a57add594f",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D37.png": {
+    "mtime": 1797232622.5795183,
+    "seen": 1797796419.345929,
+    "ast_hash": "1d30b4dd47f6823b1dcd08dfd913d735",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D37.svg": {
+    "mtime": 1797232622.414894,
+    "seen": 1797796419.345932,
+    "ast_hash": "18eee812f19d0e8c950dd23843746b83",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D38.png": {
+    "mtime": 1797232622.7476113,
+    "seen": 1797796419.345935,
+    "ast_hash": "7ab2738749857b6891d987d29654904b",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D38.svg": {
+    "mtime": 1797232622.5805116,
+    "seen": 1797796419.345939,
+    "ast_hash": "b054c58a6b2e46523c3f3216825ea177",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D39.png": {
+    "mtime": 1797232622.911986,
+    "seen": 1797796419.345942,
+    "ast_hash": "a0ba9c1ccf0fed1bb8740cb1185d8254",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D39.svg": {
+    "mtime": 1797232622.748598,
+    "seen": 1797796419.3459451,
+    "ast_hash": "25118d5f58bff798b20fd980139be2d3",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D40.png": {
+    "mtime": 1797232623.059018,
+    "seen": 1797796419.345948,
+    "ast_hash": "d9ad965fb189655a2882a4047915a02a",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D40.svg": {
+    "mtime": 1797232622.9139392,
+    "seen": 1797796419.345951,
+    "ast_hash": "abcad948e61b2fdb57c1649874dc0615",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D41.png": {
+    "mtime": 1797232623.212295,
+    "seen": 1797796419.345954,
+    "ast_hash": "7baf1e28b4335da4a72b09fb457533d3",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D41.svg": {
+    "mtime": 1797232623.0597565,
+    "seen": 1797796419.345957,
+    "ast_hash": "be8744d0593d66d181e859cc87a062c9",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D42.png": {
+    "mtime": 1797232623.3583746,
+    "seen": 1797796419.34596,
+    "ast_hash": "b4db913cabd90dcd151b780b2434c01a",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D42.svg": {
+    "mtime": 1797232623.213026,
+    "seen": 1797796419.345963,
+    "ast_hash": "8be935ec9e16a72f837c10fa6d5f2247",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D43.png": {
+    "mtime": 1797232623.4713094,
+    "seen": 1797796419.345967,
+    "ast_hash": "8f4fda401f2d9af50c950ce850ec4a14",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D43.svg": {
+    "mtime": 1797232623.3590765,
+    "seen": 1797796419.34597,
+    "ast_hash": "ec77d186140730b87cc8c176a55d33af",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D44.png": {
+    "mtime": 1797232623.5877945,
+    "seen": 1797796419.345973,
+    "ast_hash": "f7505bb3fe41e2687d96596a84a7820f",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D44.svg": {
+    "mtime": 1797232623.4729238,
+    "seen": 1797796419.345976,
+    "ast_hash": "5cc9f84825b3be31e2c99dfa1810fbe0",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D45.png": {
+    "mtime": 1797232623.6995964,
+    "seen": 1797796419.345979,
+    "ast_hash": "6a172b8385bc2da6dc171bffbbc20313",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D45.svg": {
+    "mtime": 1797232623.5888388,
+    "seen": 1797796419.3459818,
+    "ast_hash": "7243626775c6b63447fade29fd22d109",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D46.png": {
+    "mtime": 1797232623.8687694,
+    "seen": 1797796419.345985,
+    "ast_hash": "1c3236e75e8acf49da1407b1d6ce9871",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D46.svg": {
+    "mtime": 1797232623.7010517,
+    "seen": 1797796419.345988,
+    "ast_hash": "424d7b190defda207fa0fd2d5a3c71bb",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D47.png": {
+    "mtime": 1797232624.0360193,
+    "seen": 1797796419.3459918,
+    "ast_hash": "e3b62426a2971f7b2937653d956f1660",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D47.svg": {
+    "mtime": 1797232623.8707182,
+    "seen": 1797796419.345995,
+    "ast_hash": "de300420e7f5a4058d2b0a6086a2e531",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D48.png": {
+    "mtime": 1797232624.197743,
+    "seen": 1797796419.345998,
+    "ast_hash": "268289e510a57c4b478650b07e22e922",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/diagrams/D48.svg": {
+    "mtime": 1797232624.038116,
+    "seen": 1797796419.346001,
+    "ast_hash": "c6a709e1c47f89bd84ab1867c52fa3c0",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/screenshots/S01_home_hero.png": {
+    "mtime": 1797223606.9416506,
+    "seen": 1797796419.346005,
+    "ast_hash": "79571f61ebd335a69f34472d74670d2f",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/screenshots/S02_home_bento_news_events.png": {
+    "mtime": 1797223608.221614,
+    "seen": 1797796419.346008,
+    "ast_hash": "2d3411a91dc392c1f215911cbaca1ca6",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/screenshots/S03_about_hsv_eiu.png": {
+    "mtime": 1797223609.8867865,
+    "seen": 1797796419.3460119,
+    "ast_hash": "b87fd9b51ee77a42921831fdf8e60bde",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/screenshots/S04_hsv_vietnam.png": {
+    "mtime": 1797223611.3918512,
+    "seen": 1797796419.346015,
+    "ast_hash": "781a32a38334379c531309327086afe9",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/screenshots/S05_organization_directory.png": {
+    "mtime": 1797223612.6845703,
+    "seen": 1797796419.346019,
+    "ast_hash": "bb6a5676911df947456950c870e9d941",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/screenshots/S06_organization_unit_detail.png": {
+    "mtime": 1797223613.2978652,
+    "seen": 1797796419.346022,
+    "ast_hash": "f6e98fb07a5ef879361cb9a027ed2f70",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/screenshots/S07_news_list.png": {
+    "mtime": 1797223614.7942593,
+    "seen": 1797796419.346026,
+    "ast_hash": "7b805856957ffae16953d4174f88827e",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/screenshots/S08_news_detail.png": {
+    "mtime": 1797223615.528903,
+    "seen": 1797796419.346029,
+    "ast_hash": "e350057daf4b8f3a074de5e9b5caab1f",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/screenshots/S09_events_catalog.png": {
+    "mtime": 1797223616.7510662,
+    "seen": 1797796419.3460321,
+    "ast_hash": "a64f11ed121333fb68c58dedf9bfe853",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/screenshots/S10_contests_catalog.png": {
+    "mtime": 1797223617.9532757,
+    "seen": 1797796419.346036,
+    "ast_hash": "9ea166fde434874ffaf849799c77d73c",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/screenshots/S11_documents_repository.png": {
+    "mtime": 1797223619.1800556,
+    "seen": 1797796419.346039,
+    "ast_hash": "72cde38d7c867730e80a8af4b56db10d",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/screenshots/S12_certificate_lookup_modal.png": {
+    "mtime": 1797223621.1867242,
+    "seen": 1797796419.3460429,
+    "ast_hash": "e708d56658d9a56368583bb6e57893b4",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/screenshots/S13_login_member_tab.png": {
+    "mtime": 1797223622.2932103,
+    "seen": 1797796419.346046,
+    "ast_hash": "c9a632b57f70921a96919e9e04de52ba",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/screenshots/S14_login_eoffice_tab.png": {
+    "mtime": 1797223623.474539,
+    "seen": 1797796419.34605,
+    "ast_hash": "1f88337a476577eb539b232162a32dcb",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/screenshots/S15_register_member.png": {
+    "mtime": 1797223624.5562239,
+    "seen": 1797796419.3460531,
+    "ast_hash": "9704203e59985a3d7c2672dac455317c",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/screenshots/S16_forgot_password_modal.png": {
+    "mtime": 1797223626.344599,
+    "seen": 1797796419.346057,
+    "ast_hash": "c94d60b6eee2faa7c0d3bc50c7f082f1",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/screenshots/S17_portal_profile_wall.png": {
+    "mtime": 1797223628.9294314,
+    "seen": 1797796419.34606,
+    "ast_hash": "441701397fb40943a2d14c02f3af5eb7",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/screenshots/S18_portal_edit_profile_modal.png": {
+    "mtime": 1797223629.8055043,
+    "seen": 1797796419.3460639,
+    "ast_hash": "bc9bfd3bc03d263e72d85db28ac812c2",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/screenshots/S19_portal_privacy_share_modal.png": {
+    "mtime": 1797223631.407802,
+    "seen": 1797796419.346067,
+    "ast_hash": "ad8f3063d8f8987da902cd0aa676d3e1",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/screenshots/S20_portal_digital_card.png": {
+    "mtime": 1797223633.7755904,
+    "seen": 1797796419.346071,
+    "ast_hash": "0a3a8f6b8b9b8aef00d9ddd572e41537",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/screenshots/S21_portal_shared_profile_guest.png": {
+    "mtime": 1797223635.270376,
+    "seen": 1797796419.346074,
+    "ast_hash": "84adbe11b81c92b76c92087e42102852",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/screenshots/S22_portal_units_applications.png": {
+    "mtime": 1797223636.3458314,
+    "seen": 1797796419.346078,
+    "ast_hash": "cd0b590cc07da10f7b6f24f5ac3cc215",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/screenshots/S23_portal_activities_qr_contest.png": {
+    "mtime": 1797223637.4805982,
+    "seen": 1797796419.346081,
+    "ast_hash": "eef9fcf47c089d81196d67351da14295",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/screenshots/S24_portal_certificates.png": {
+    "mtime": 1797223638.5683591,
+    "seen": 1797796419.346085,
+    "ast_hash": "0079c6fed330f0ce92e824d86997802a",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/screenshots/S25_portal_sv5t_notebook.png": {
+    "mtime": 1797223639.7169893,
+    "seen": 1797796419.346088,
+    "ast_hash": "df3aeaa07a847508a803e98e349cf28b",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/screenshots/S26_eoffice_ct_overview.png": {
+    "mtime": 1797223641.5219781,
+    "seen": 1797796419.346092,
+    "ast_hash": "aa598cb3819514e9115b18fb4fb4ca4a",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/screenshots/S27_eoffice_ct_approval_queue.png": {
+    "mtime": 1797223642.6499436,
+    "seen": 1797796419.346095,
+    "ast_hash": "9670f2e10cf8b41541ba07eb5ad654fb",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/screenshots/S28_eoffice_ct_delegation.png": {
+    "mtime": 1797223643.8055143,
+    "seen": 1797796419.346099,
+    "ast_hash": "5767e0ffa2849d4c9061b85cd8570779",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/screenshots/S29_eoffice_ct_progress.png": {
+    "mtime": 1797223644.9616125,
+    "seen": 1797796419.346102,
+    "ast_hash": "462a8c056d69e01c5d5eebf3099be24d",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/screenshots/S30_eoffice_calendar_modal.png": {
+    "mtime": 1797223646.766251,
+    "seen": 1797796419.346106,
+    "ast_hash": "eb9089177eb14598c5475e2bb5ad409a",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/screenshots/S31_eoffice_tasks_kanban_modal.png": {
+    "mtime": 1797223648.8548589,
+    "seen": 1797796419.346109,
+    "ast_hash": "e6c8bdf6ce16e273dbf0b0dfa099e411",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/screenshots/S32_eoffice_vphsv_documents.png": {
+    "mtime": 1797223653.1316152,
+    "seen": 1797796419.346113,
+    "ast_hash": "038e27b780fc720220f566ac07a5f046",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/screenshots/S33_eoffice_vphsv_assets_inventory.png": {
+    "mtime": 1797223654.5076184,
+    "seen": 1797796419.346116,
+    "ast_hash": "ad21e5cd44095a4532067037be8e2c7c",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/screenshots/S34_eoffice_vphsv_facility_review.png": {
+    "mtime": 1797223656.3599827,
+    "seen": 1797796419.3461199,
+    "ast_hash": "4d3838b4e4676057a365572d01e5b6e7",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/screenshots/S35_eoffice_tg_news_kanban.png": {
+    "mtime": 1797223660.9653308,
+    "seen": 1797796419.346123,
+    "ast_hash": "29804c56c90f606a2200f48e8d89fa4c",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/screenshots/S36_eoffice_tg_wysiwyg_editor.png": {
+    "mtime": 1797223662.3743038,
+    "seen": 1797796419.346127,
+    "ast_hash": "3a07f06c13a26f86665c93e2ecb98183",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/screenshots/S37_eoffice_tg_quick_broadcast.png": {
+    "mtime": 1797223663.4937222,
+    "seen": 1797796419.34613,
+    "ast_hash": "f6cea05469e001f43129d4fc7f8c4972",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/screenshots/S38_eoffice_consultation_modal.png": {
+    "mtime": 1797223665.2873082,
+    "seen": 1797796419.346134,
+    "ast_hash": "2dbb6066de794d61d2248ce9d5f3a4a6",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/screenshots/S39_eoffice_pt_events_qr.png": {
+    "mtime": 1797223669.689624,
+    "seen": 1797796419.346138,
+    "ast_hash": "8ddd57ee26958110be82e47fa2f651d6",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/screenshots/S40_eoffice_pt_certificates_dossier.png": {
+    "mtime": 1797223671.050554,
+    "seen": 1797796419.3461409,
+    "ast_hash": "2752a0e806af00749a38f84032cae75a",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/screenshots/S41_eoffice_pt_contests_builder.png": {
+    "mtime": 1797223672.2413468,
+    "seen": 1797796419.346145,
+    "ast_hash": "1cc0b24defcd050b5cb05aebc1e7d468",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/screenshots/S42_eoffice_pt_activity_register.png": {
+    "mtime": 1797223674.0168831,
+    "seen": 1797796419.346148,
+    "ast_hash": "94d07c0c34f083c81d9dff340515b360",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/screenshots/S43_eoffice_tcxdh_units_accounts.png": {
+    "mtime": 1797223677.5339248,
+    "seen": 1797796419.3461518,
+    "ast_hash": "4b3e1837487dbdbea52e7778dd177314",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/screenshots/S44_eoffice_tcxdh_unit_roster_modal.png": {
+    "mtime": 1797223678.922164,
+    "seen": 1797796419.3461561,
+    "ast_hash": "c742c899a104e32852e20a06ea5b9fbf",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/screenshots/S45_eoffice_tcxdh_position_reviews.png": {
+    "mtime": 1797223680.3690863,
+    "seen": 1797796419.3461592,
+    "ast_hash": "d134eb0b20db0355ce302f8c538c5236",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/screenshots/S46_eoffice_tcxdh_report_requests.png": {
+    "mtime": 1797223681.450694,
+    "seen": 1797796419.346163,
+    "ast_hash": "22432d7f47caab01781629f374e470e5",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/screenshots/S47_eoffice_branch_admissions.png": {
+    "mtime": 1797223684.8062603,
+    "seen": 1797796419.3461661,
+    "ast_hash": "d0ba1b232a1f528e9faac13806ded9f2",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/screenshots/S48_eoffice_facilities_request.png": {
+    "mtime": 1797223686.647488,
+    "seen": 1797796419.3461702,
+    "ast_hash": "2ebb56b9121ee11b5db1936cc9b3baec",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/screenshots/S49_eoffice_club_recruitment.png": {
+    "mtime": 1797223690.1738887,
+    "seen": 1797796419.3461728,
+    "ast_hash": "1b811dda9fbbb4d80fcefd7c24dbefd7",
+    "semantic_hash": ""
+  },
+  "docs/capstone-report/screenshots/S50_eoffice_notifications_center.png": {
+    "mtime": 1797223691.302434,
+    "seen": 1797796419.346177,
+    "ast_hash": "e56d4ebfd92ee9865e82d1893e459fe4",
     "semantic_hash": ""
   }
 }

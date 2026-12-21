@@ -150,7 +150,7 @@ function UnitMicrositeContent({ slug }: { slug: string }) {
               <div className="bg-white border border-slate-200">
                 <div className="bg-[#133F68] text-white px-5 py-3 text-xs font-bold uppercase tracking-wider flex items-center justify-between font-eiu-display">
                   <span>Hồ sơ Định danh và Cơ cấu Ban Chủ nhiệm</span>
-                  <span className="font-eiu-serif text-[#00BCFF]">{club.code}</span>
+                  <span className="eiu-serif-code text-[#00BCFF]">{club.code}</span>
                 </div>
 
                 <div className="divide-y divide-slate-200 text-[13.5px]">
@@ -248,9 +248,9 @@ function UnitMicrositeContent({ slug }: { slug: string }) {
                       Quy mô và Truyền thông:
                     </div>
                     <div className="sm:col-span-8 flex flex-wrap items-center gap-4">
-                      <span className="inline-flex items-center gap-1.5 font-eiu-serif text-xs font-bold text-[#133F68]">
+                      <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#133F68]">
                         <Users className="w-4 h-4 text-[#0054A6]" />
-                        {club.memberCount} thành viên đang sinh hoạt
+                        <span className="eiu-serif-number">{club.memberCount} thành viên đang sinh hoạt</span>
                       </span>
                       {club.fanpageUrl && (
                         <a
@@ -346,8 +346,8 @@ function UnitMicrositeContent({ slug }: { slug: string }) {
                         <div className="text-xs font-bold text-[#133F68] group-hover:text-[#C10230]">
                           {sc.name}
                         </div>
-                        <div className="text-[11px] text-slate-500 font-eiu-serif">
-                          {sc.code} • {sc.memberCount} TV
+                        <div className="text-[11px] text-slate-500">
+                          <span className="eiu-serif-code">{sc.code}</span> • <span className="eiu-serif-number">{sc.memberCount} TV</span>
                         </div>
                       </div>
                       <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />
@@ -405,15 +405,17 @@ function UnitMicrositeContent({ slug }: { slug: string }) {
                   </span>
                 </span>
                 <span
-                  className={`px-2 py-0.5 font-eiu-serif text-[11px] font-bold ${
+                  className={`px-2 py-0.5 text-[11px] font-bold ${
                     isCollectiveQualified
                       ? 'bg-[#51803A] text-white'
                       : 'bg-[#FCB900] text-[#02294E]'
                   }`}
                 >
-                  {isCollectiveQualified
-                    ? '✓ ĐỦ ĐIỀU KIỆN XÉT TẬP THỂ SV5T'
-                    : 'ĐANG PHẤN ĐẤU CHỈ TIÊU 30%'}
+                  <span className="eiu-serif-text">
+                    {isCollectiveQualified
+                      ? '✓ ĐỦ ĐIỀU KIỆN XÉT TẬP THỂ SV5T'
+                      : 'ĐANG PHẤN ĐẤU CHỈ TIÊU 30%'}
+                  </span>
                 </span>
               </div>
 
@@ -499,9 +501,10 @@ function UnitMicrositeContent({ slug }: { slug: string }) {
                   <div className="sm:col-span-4 font-bold text-slate-900">
                     Mã định danh và Khóa:
                   </div>
-                  <div className="sm:col-span-8 font-eiu-serif font-bold text-[#133F68]">
-                    {b.code} • Khóa tuyển sinh 20{b.cohortYear} ({b.totalMembers}{' '}
-                    hội viên)
+                  <div className="sm:col-span-8 font-bold text-[#133F68]">
+                    <span className="eiu-serif-code">{b.code}</span> • Khóa tuyển sinh{' '}
+                    <span className="eiu-serif-date">20{b.cohortYear}</span>{' '}
+                    (<span className="eiu-serif-number">{b.totalMembers}</span> hội viên)
                   </div>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-12 p-4 gap-1">
@@ -596,8 +599,8 @@ function UnitMicrositeContent({ slug }: { slug: string }) {
                     className="p-3.5 flex items-center justify-between gap-2 hover:bg-[#F5F5F5] transition-colors group"
                   >
                     <div>
-                      <div className="text-xs font-eiu-serif font-bold text-[#133F68] group-hover:text-[#C10230]">
-                        {sb.code} — Khóa 20{sb.cohortYear}
+                      <div className="text-xs font-bold text-[#133F68] group-hover:text-[#C10230]">
+                        <span className="eiu-serif-code">{sb.code} — Khóa 20{sb.cohortYear}</span>
                       </div>
                       <div className="text-[11px] text-slate-500">
                         {sb.totalMembers} HV • Đạt SV5T: {sb.sv5tAchievedRate}%

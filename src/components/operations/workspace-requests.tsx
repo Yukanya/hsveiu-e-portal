@@ -89,8 +89,9 @@ function ticketColumnGroup(ticket: Ticket): 'leadership' | 'vphsv' | 'tg_tgpt' |
 }
 
 export function TicketForm({
-  account, state, onDone,
+  account, state, onDone, changes,
 }: {
+  changes: ReturnType<typeof useChange>;
   account: Account;
   state: OperationsState;
   onDone: (id: string) => void;
@@ -101,7 +102,7 @@ export function TicketForm({
   const [targetError, setTargetError] = useState(false);
   const targetErrorId = useId();
   const [saving, setSaving] = useState(false);
-  const { run, feedback } = useChange();
+  const { run, feedback } = changes;
   const targetGroups: Array<{ label: string; choices: { id: TargetSelection; label: string }[] }> = [
     { label: 'Các ban chuyên môn', choices: AREA_IDS.map((id) => ({ id, label: AREAS[id] })) },
     { label: 'Chi hội, CLB, Đội, Nhóm', choices: unitAccounts.length ? [{ id: 'unit', label: 'Cơ sở Hội' }] : [] },
@@ -200,16 +201,18 @@ function facilityDateTime(value: string) {
   return `${value.slice(11, 16)} ${dayLabel(value)}`;
 }
 
-export function TicketDetail({ account, state, item, view = 'sender', onDone, onResponse }: {
+export function TicketDetail({ account, state, item, view = 'sender', onDone, onResponse, facilityChanges }: {
   account: Account;
   state: OperationsState;
   item: Ticket;
   view?: 'sender' | 'receiver';
   onDone?: (createdId: string) => void;
+  facilityChanges?: ReturnType<typeof useChange>;
   onResponse?: (action: string) => void;
 }) {
-  const { run, feedback } = useChange();
-  const [pending, setPending] = useState('');
+  const response = useChange();
+  const { run, feedback } = response;
+  const [pending, setPending] = useState<{ action: string; pointer: boolean }>();
   const [saving, setSaving] = useState(false);
   const [repeatLoan, setRepeatLoan] = useState(false);
   const unit = state.units.find((row) => row.id === item.unitId);
@@ -220,7 +223,7 @@ export function TicketDetail({ account, state, item, view = 'sender', onDone, on
   const allowed = ticketActions(account, item)
     .filter((action) => view === 'sender' ? senderActions.includes(action) : !senderActions.includes(action));
   if (canAddTicketInformation(account, item) && !allowed.includes('Gửi bổ sung')) allowed.push('Gửi thêm thông tin');
-  const validPending = allowed.includes(pending) ? pending : '';
+  const validPending = pending && allowed.includes(pending.action) ? pending.action : '';
   const reviewer = item.consultation?.assignedTo;
   const receiverName = item.consultation
     ? item.consultation.awaitingChair ? LEADERSHIP_ACCOUNTS.ct
@@ -242,13 +245,14 @@ export function TicketDetail({ account, state, item, view = 'sender', onDone, on
     }, 'Đã ghi nhận phản hồi.');
     setSaving(false);
     if (ok) {
-      setPending('');
+      setPending(undefined);
       onResponse?.(action);
     }
   }
 
   return (
     <div className={`${styles.stack} ${styles.detail}`}>
+      {!repeatLoan && facilityChanges?.feedback}
       <DetailHeader title={item.title} status={item.status} label={ticketStatusLabel(item)} />
       <p className={styles.longNote}>{item.description}</p>
       <DetailAttributes>
@@ -285,23 +289,23 @@ export function TicketDetail({ account, state, item, view = 'sender', onDone, on
           {orderDialogActions(allowed).map((action) => (
             <button key={action} type="button" className={styles.secondary} data-tone={dialogActionTone(action)} disabled={saving}
               aria-expanded={DIRECT_ACTIONS.includes(action) ? undefined : validPending === action}
-              onClick={() => {
+              onClick={(event) => {
                 setRepeatLoan(false);
                 if (DIRECT_ACTIONS.includes(action)) void respond(action);
-                else setPending(action);
+                else setPending({ action, pointer: event.detail > 0 });
               }}>
               {action}
             </button>
           ))}
           {view === 'sender' && item.kind === 'loan' && item.status === 'done' && (
-            <button className={styles.secondary} type="button" aria-expanded={repeatLoan} onClick={() => { setPending(''); setRepeatLoan(!repeatLoan); }}>
+            <button className={styles.secondary} type="button" aria-expanded={repeatLoan} onClick={() => { setPending(undefined); facilityChanges?.clearFeedback(); setRepeatLoan(!repeatLoan); }}>
               Mượn lại
             </button>
           )}
         </div>
       )}
       {validPending && (
-        <OfficeForm key={validPending} className={styles.form} onSubmit={(event) => {
+        <OfficeForm key={validPending} className={styles.form} data-motion={pending?.pointer ? 'pointer' : undefined} onSubmit={(event) => {
           event.preventDefault();
           void respond(validPending, new FormData(event.currentTarget));
         }}>
@@ -316,30 +320,38 @@ export function TicketDetail({ account, state, item, view = 'sender', onDone, on
           </>}
           <div className={styles.dialogActions}>
             <button className={styles.primary} data-tone={dialogActionTone(validPending)} disabled={saving}>{validPending === 'Gửi thêm thông tin' ? 'Gửi thông tin' : 'Xác nhận'}</button>
-            <button type="button" className={styles.secondary} data-tone="danger" onClick={() => setPending('')}>Hủy</button>
+            <button type="button" className={styles.secondary} data-tone="danger" onClick={() => setPending(undefined)}>Hủy</button>
           </div>
         </OfficeForm>
       )}
-      {repeatLoan && <FacilityForm account={account} state={state} kind="loan" previous={item} onDone={(id) => {
+      {repeatLoan && <FacilityForm changes={facilityChanges ?? response} account={account} state={state} kind="loan" previous={item} onDone={(id) => {
         setRepeatLoan(false);
         onDone?.(id);
       }} />}
-      {feedback}
+      {!repeatLoan && feedback}
       <History entries={item.history} expanded={item.history.some((row) => row.note || row.attachments?.length)} />
     </div>
   );
 }
 
-export function TicketsPanel({
-  account,
-  state,
-  id,
-  navigate,
-}: {
+type TicketPanelProps = {
   account: Account;
   state: OperationsState;
   id?: string;
   navigate: (section: string, id?: string) => void;
+};
+
+export function TicketsPanel(props: TicketPanelProps) {
+  // Keep this submission's result when navigation opens the new ticket by ID.
+  const creation = useChange();
+  const [created, setCreated] = useState<string>();
+  return <TicketBoard key={props.id} {...props} creation={creation} created={created} setCreated={setCreated} />;
+}
+
+function TicketBoard({ account, state, id, navigate, creation, created, setCreated }: TicketPanelProps & {
+  creation: ReturnType<typeof useChange>;
+  created?: string;
+  setCreated: (id?: string) => void;
 }) {
   const [createOpen, setCreateOpen] = useState(false);
   const [activeId, setActiveId] = useState<string | null>(id || null);
@@ -358,7 +370,7 @@ export function TicketsPanel({
         <p className="text-slate-600 text-xs sm:text-sm">
           Theo dõi yêu cầu đã gửi và phản hồi của đơn vị tiếp nhận.
         </p>
-        <button type="button" className={styles.primary} onClick={() => setCreateOpen(true)}>
+        <button type="button" className={styles.primary} onClick={() => { creation.clearFeedback(); setCreated(); setCreateOpen(true); }}>
           <Plus size={16} aria-hidden="true" />
           Tạo yêu cầu
         </button>
@@ -399,7 +411,7 @@ export function TicketsPanel({
             <section key={col.key} className={styles.kanbanCol} data-empty-group={!colItems.length || undefined} aria-label={col.title}>
               <div className={styles.kanbanColHead}>
                 <h2>{col.title}</h2>
-                <span className={`${styles.tagChip} ${styles.serifNum}`}>{colItems.length}</span>
+                <span className={styles.tagChip}><span className="eiu-serif-number">{colItems.length}</span></span>
               </div>
               <div className={styles.kanbanList}>
                 {colItems.length ? (
@@ -421,8 +433,8 @@ export function TicketsPanel({
                           </div>
                         )}
                         {item.dueDate && (
-                          <div className={`${styles.kanbanCardMeta} ${styles.serifNum}`}>
-                            Đề xuất: {dayLabel(item.dueDate)}
+                          <div className={styles.kanbanCardMeta}>
+                            Đề xuất: <span className="eiu-serif-date">{dayLabel(item.dueDate)}</span>
                           </div>
                         )}
                         <div>
@@ -448,9 +460,11 @@ export function TicketsPanel({
 
       <Modal open={createOpen} title="Tạo yêu cầu mới" wide onClose={() => setCreateOpen(false)}>
         <TicketForm
+          changes={creation}
           account={account}
           state={state}
           onDone={(createdId) => {
+            setCreated(createdId);
             setCreateOpen(false);
             setActiveId(createdId);
             navigate('tickets', createdId);
@@ -462,8 +476,9 @@ export function TicketsPanel({
         open={Boolean(chosen)}
         title="Chi tiết yêu cầu đã gửi"
         wide
-        onClose={() => setActiveId(null)}
+        onClose={() => { setCreated(); creation.clearFeedback(); setActiveId(null); }}
       >
+        {chosen && chosen.id === created && creation.feedback}
         {chosen && (
           <TicketDetail
             key={chosen.id}
@@ -477,14 +492,15 @@ export function TicketsPanel({
   );
 }
 
-function FacilityForm({ account, state, kind, previous, onDone }: {
+function FacilityForm({ account, state, kind, previous, onDone, changes }: {
+  changes: ReturnType<typeof useChange>;
   account: Account;
   state: OperationsState;
   kind: 'loan' | 'room';
   previous?: Ticket;
   onDone: (id: string) => void;
 }) {
-  const { run, feedback } = useChange();
+  const { run, feedback } = changes;
   const [saving, setSaving] = useState(false);
   const [selectedAsset, setSelectedAsset] = useState(previous?.otherAssetName ? 'other' : previous?.assetId ?? '');
   const [date, setDate] = useState('');
@@ -584,6 +600,7 @@ export function FacilitiesPanel({ account, state, id, review = false }: {
   id?: string;
   review?: boolean;
 }) {
+  const creation = useChange();
   const [kind, setKind] = useState<'loan' | 'room'>();
   const [activeId, setActiveId] = useState(id);
   const records = state.tickets.filter((item) => isFacilityTicket(item.kind)
@@ -628,17 +645,18 @@ export function FacilitiesPanel({ account, state, id, review = false }: {
           <Section title="Phiếu đã gửi">
             <div className={styles.kanbanList}>{records.length ? records.map(card) : <Empty>Chưa gửi phiếu mượn tài sản hoặc đặt phòng.</Empty>}</div>
           </Section>
-          <Modal open={Boolean(kind)} title={kind === 'room' ? 'Tạo phiếu đặt phòng' : 'Tạo phiếu mượn tài sản'} wide onClose={() => setKind(undefined)}>
-            {kind && <FacilityForm account={account} state={state} kind={kind} onDone={(createdId) => {
+          <Modal open={Boolean(kind)} title={kind === 'room' ? 'Tạo phiếu đặt phòng' : 'Tạo phiếu mượn tài sản'} wide onClose={() => { creation.clearFeedback(); setKind(undefined); }}>
+            {kind && <FacilityForm changes={creation} account={account} state={state} kind={kind} onDone={(createdId) => {
               setKind(undefined);
               setActiveId(createdId);
             }} />}
           </Modal>
         </>
       )}
-      <Modal open={Boolean(selected)} title={review ? 'Xử lý phiếu' : 'Chi tiết phiếu đã gửi'} wide onClose={() => setActiveId(undefined)}>
+      <Modal open={Boolean(selected)} title={review ? 'Xử lý phiếu' : 'Chi tiết phiếu đã gửi'} wide
+        onClose={() => { creation.clearFeedback(); setActiveId(undefined); }}>
         {selected && <TicketDetail key={selected.id} account={account} state={state} item={selected}
-          view={review ? 'receiver' : 'sender'} onDone={setActiveId} />}
+          facilityChanges={creation} view={review ? 'receiver' : 'sender'} onDone={setActiveId} />}
       </Modal>
     </div>
   );
@@ -648,7 +666,7 @@ export function ConsultationPanel({ account, state, id }: { account: Account; st
   const [activeId, setActiveId] = useState(id);
   const [creating, setCreating] = useState(false);
   const [saving, setSaving] = useState(false);
-  const { run, feedback } = useChange();
+  const { run, feedback, clearFeedback } = useChange();
   const records = state.tickets.filter((item) => item.kind === 'consultation' && item.owner === account.id);
   const selected = records.find((item) => item.id === activeId);
   const assigned = account.area ? state.grants[account.area].map((role) => LEADERSHIP_ACCOUNTS[role]) : [];
@@ -674,7 +692,6 @@ export function ConsultationPanel({ account, state, id }: { account: Account; st
       <div className={styles.actions}>
         <button type="button" className={styles.primary} onClick={() => setCreating(true)}><Plus size={16} aria-hidden="true" /> Tạo phiếu xin ý kiến</button>
       </div>
-      {!creating && feedback}
       <Section title="Phiếu đã trình">
         <div className={styles.kanbanList}>
           {records.length ? records.map((item) => <WorkCard key={item.id} title={item.title}
@@ -682,7 +699,7 @@ export function ConsultationPanel({ account, state, id }: { account: Account; st
             badge={ticketStatusLabel(item)} onOpen={() => setActiveId(item.id)} />) : <Empty>Chưa trình phiếu xin ý kiến.</Empty>}
         </div>
       </Section>
-      <Modal open={creating} title="Trình xin ý kiến Thường trực" wide onClose={() => setCreating(false)}>
+      <Modal open={creating} title="Trình xin ý kiến Thường trực" wide onClose={() => { clearFeedback(); setCreating(false); }}>
         <OfficeForm className={styles.form} onSubmit={create}>
           <p className={styles.hint}>Người tiếp nhận · {assigned.length ? assigned.join(', ') : LEADERSHIP_ACCOUNTS.ct}</p>
           <Field label="Tiêu đề"><input name="title" required maxLength={160} /></Field>
@@ -692,7 +709,8 @@ export function ConsultationPanel({ account, state, id }: { account: Account; st
           {feedback}
         </OfficeForm>
       </Modal>
-      <Modal open={Boolean(selected)} title="Chi tiết phiếu xin ý kiến" wide onClose={() => setActiveId(undefined)}>
+      <Modal open={Boolean(selected)} title="Chi tiết phiếu xin ý kiến" wide onClose={() => { clearFeedback(); setActiveId(undefined); }}>
+        {feedback}
         {selected && <TicketDetail key={selected.id} account={account} state={state} item={selected} />}
       </Modal>
     </div>
@@ -764,15 +782,15 @@ export function Assets({ state }: { state: OperationsState }) {
                   .reduce((sum, ticket) => sum + (ticket.quantity ?? 1), 0);
                 return (
                   <tr key={item.id}>
-                    <td className={`text-center ${styles.serifNum}`}>{item.code}</td>
+                    <td className="text-center"><span className="eiu-serif-code">{item.code}</span></td>
                     <td>
                       <strong>{item.name}</strong>
                     </td>
-                    <td className={`text-center ${styles.serifNum}`}>{item.quantity ?? 1}</td>
+                    <td className="text-center"><span className="eiu-serif-number">{item.quantity ?? 1}</span></td>
                     <td className="text-center">
                       {borrowedCount > 0 ? (
                         <span className={styles.status} data-status="borrowed">
-                          <span className={styles.serifNum}>{borrowedCount}</span> đang mượn
+                          <span className="eiu-serif-number">{borrowedCount}</span> đang mượn
                         </span>
                       ) : (
                         <span className={styles.status}>{item.quantity === 0 ? 'Hết số lượng' : 'Nhàn rỗi'}</span>

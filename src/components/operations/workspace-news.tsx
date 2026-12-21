@@ -69,14 +69,14 @@ export function NewsManagerPanel({
         <section className={styles.kanbanCol} aria-label="Cột Bản thảo">
           <div className={styles.kanbanColHead}>
             <h2>Bản thảo</h2>
-            <span className={`${styles.tagChip} ${styles.serifNum}`}>{drafts.length}</span>
+            <span className={styles.tagChip}><span className="eiu-serif-number">{drafts.length}</span></span>
           </div>
           <div className={styles.kanbanList}>
             {drafts.length ? (
               drafts.map((item) => (
                 <article key={item.id} className={styles.kanbanCard}>
                   <span className={styles.kanbanCardTitle}>{item.title}</span>
-                  <div className={`${styles.kanbanCardMeta} ${styles.serifNum}`}>{dayLabel(item.date)}</div>
+                  <div className={styles.kanbanCardMeta}><span className="eiu-serif-date">{dayLabel(item.date)}</span></div>
                   <div className={styles.kanbanHoverActions}>
                     <Link href={`/workspace/editor?kind=news&id=${item.id}`} className={styles.kanbanMiniBtn}>
                       <Pencil size={12} className="inline mr-1" aria-hidden="true" />
@@ -107,7 +107,7 @@ export function NewsManagerPanel({
         <section className={styles.kanbanCol} aria-label="Cột Chờ duyệt">
           <div className={styles.kanbanColHead}>
             <h2>Chờ duyệt</h2>
-            <span className={`${styles.tagChip} ${styles.serifNum}`}>{inReview.length}</span>
+            <span className={styles.tagChip}><span className="eiu-serif-number">{inReview.length}</span></span>
           </div>
           <div className={styles.kanbanList}>
             {inReview.length ? (
@@ -120,7 +120,7 @@ export function NewsManagerPanel({
                   >
                     {item.title}
                   </button>
-                  <div className={`${styles.kanbanCardMeta} ${styles.serifNum}`}>{dayLabel(item.date)}</div>
+                  <div className={styles.kanbanCardMeta}><span className="eiu-serif-date">{dayLabel(item.date)}</span></div>
                   <div>
                     <Status value="review" />
                   </div>
@@ -135,7 +135,7 @@ export function NewsManagerPanel({
         <section className={styles.kanbanCol} aria-label="Cột Cần chỉnh sửa">
           <div className={styles.kanbanColHead}>
             <h2>Cần chỉnh sửa</h2>
-            <span className={`${styles.tagChip} ${styles.serifNum}`}>{needsRevision.length}</span>
+            <span className={styles.tagChip}><span className="eiu-serif-number">{needsRevision.length}</span></span>
           </div>
           <div className={styles.kanbanList}>
             {needsRevision.length ? (
@@ -170,7 +170,7 @@ export function NewsManagerPanel({
         <section className={styles.kanbanCol} aria-label="Cột Kết quả">
           <div className={styles.kanbanColHead}>
             <h2>Kết quả</h2>
-            <span className={`${styles.tagChip} ${styles.serifNum}`}>{results.length}</span>
+            <span className={styles.tagChip}><span className="eiu-serif-number">{results.length}</span></span>
           </div>
           <div className={styles.kanbanList}>
             {results.length ? (
@@ -235,7 +235,7 @@ export function NewsManagerPanel({
       {/* LƯỚI TIN TỨC 3x4 (12 TIN / TRANG) */}
       <Section
         title="Bản tin đã công bố trên Cổng thông tin"
-        side={<span className={`${styles.hint} ${styles.serifNum}`}>{allGridPosts.length} bài viết</span>}
+        side={<span className={styles.hint}><span className="eiu-serif-number">{allGridPosts.length} bài viết</span></span>}
       >
         <div className={styles.padded}>
           {pageItems.length ? (
@@ -260,7 +260,7 @@ export function NewsManagerPanel({
                         </div>
                         <div className="relative z-10 flex items-center justify-between text-[11px] text-[var(--eiu-sand)]">
                           <span className="truncate">{post.authorUnit}</span>
-                          <span className={styles.serifNum}>{formatDateDot(post.publishedAt)}</span>
+                          <span className="eiu-serif-date">{formatDateDot(post.publishedAt)}</span>
                         </div>
                       </div>
                       <div className={styles.portalCardBody}>
@@ -304,8 +304,8 @@ export function NewsManagerPanel({
               >
                 Trước
               </button>
-              <span className={`px-3 text-sm font-semibold text-[var(--eiu-navy-primary)] ${styles.serifNum}`}>
-                Trang {safePage} / {totalPages}
+              <span className="px-3 text-sm font-semibold text-[var(--eiu-navy-primary)]">
+                <span className="eiu-serif-number">Trang {safePage} / {totalPages}</span>
               </span>
               <button
                 type="button"

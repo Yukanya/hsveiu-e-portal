@@ -42,6 +42,7 @@ import {
   AppFooter,
   AppHeader,
   AppLoading,
+  OfficeApp,
   Empty,
   Field,
   LoginRedirect,
@@ -180,6 +181,7 @@ function EditorInner({
   const [coverUploading, setCoverUploading] = useState(false);
   const [bodyUploading, setBodyUploading] = useState(false);
   const [checkQuestions, setCheckQuestions] = useState(false);
+  const [addedQuestion, setAddedQuestion] = useState<string>();
   const [saving, setSaving] = useState(false);
   const canPersist = useRef(true);
   const snapshot = JSON.stringify({ revision: originalHistory, fields: {
@@ -253,6 +255,7 @@ function EditorInner({
     setDraftProblem('');
     setCoverError('');
     setCheckQuestions(false);
+    setAddedQuestion(undefined);
     setFormVersion(value => value + 1);
   }
 
@@ -262,6 +265,7 @@ function EditorInner({
     setStored(null);
     setCoverError('');
     setCheckQuestions(false);
+    setAddedQuestion(undefined);
     setDraftProblem('');
     setFormVersion((value) => value + 1);
     setDiscardOpen(false);
@@ -282,11 +286,13 @@ function EditorInner({
   const questionIssues = checkQuestions ? contestQuestionIssues(questions) : [];
   const hasUploadedCover = isUploadReference(imageUrl) || imageUrl.startsWith('data:');
 
-  function addQuestion(type: ContestQuestionType) {
+  function addQuestion(type: ContestQuestionType, pointer: boolean) {
+    const id = crypto.randomUUID();
+    setAddedQuestion(pointer ? id : undefined);
     updateField('questions', (prev) => [
       ...prev,
       {
-        id: crypto.randomUUID(),
+        id,
         type,
         prompt: '',
         options: type === 'boolean' ? ['Đúng', 'Sai'] : type === 'essay' ? [] : ['', '', ''],
@@ -786,7 +792,7 @@ function EditorInner({
             <Section
               title="Ngân hàng câu hỏi cuộc thi"
               side={
-                <span className={`${styles.hint} ${styles.serifNum}`}>{questions.length} câu hỏi</span>
+                <span className={styles.hint}><span className="eiu-serif-number">{questions.length} câu hỏi</span></span>
               }
             >
               <div className={`${styles.padded} ${styles.stack}`}>
@@ -797,7 +803,7 @@ function EditorInner({
                         key={qType}
                         type="button"
                         className={styles.secondary}
-                        onClick={() => addQuestion(qType)}
+                        onClick={(event) => addQuestion(qType, event.detail > 0)}
                       >
                         <Plus size={14} aria-hidden="true" />
                         {label}
@@ -822,7 +828,8 @@ function EditorInner({
                   const promptError = issue('prompt');
                   const optionError = issue('options');
                   const correctError = issue('correct');
-                  return <div key={q.id} className={styles.wysiwygBlockCard}>
+                  return <div key={q.id} className={styles.wysiwygBlockCard}
+                    data-question-motion={addedQuestion === q.id ? 'pointer' : undefined}>
                     <div className={styles.wysiwygBlockHead}>
                       <span className={styles.wysiwygBlockLabel}>
                         Câu {qIdx + 1} · {QUESTION_TYPE_LABELS[q.type]}
@@ -968,9 +975,11 @@ function EditorInner({
                         ? `Sự kiện · ${sv5tCriterion}`
                         : `Cuộc thi · ${topic}`}
                   </span>
-                  <div className={`text-xs text-[var(--eiu-sand)] mt-1 ${styles.serifNum}`}>
-                    {dayLabel(date)}
-                    {end && (kind === 'event' || kind === 'contest') ? ` – ${dayLabel(end)}` : ''}
+                  <div className="text-xs text-[var(--eiu-sand)] mt-1">
+                    <span className="eiu-serif-date">
+                      {dayLabel(date)}
+                      {end && (kind === 'event' || kind === 'contest') ? ` – ${dayLabel(end)}` : ''}
+                    </span>
                   </div>
                 </div>
                 <Image src="/images/hsv-logo.png" width={30} height={30} alt="HSV EIU" />
@@ -1006,9 +1015,11 @@ function EditorInner({
                     </span>
                     <span className="inline-flex items-center gap-1.5">
                       <Calendar size={14} className="text-[var(--eiu-gold-contrast)]" aria-hidden="true" />
-                      Chỉ tiêu: <strong className={styles.serifNum}>{capacity}</strong>
-                      {Number(volunteerDays) > 0 && <strong className={styles.serifNum}>· +{volunteerDays} ngày TN</strong>}
-                      {hasTrainingPoints ? ' · +1 ĐRL' : ''}
+                      <span>
+                        Chỉ tiêu: <strong className="eiu-serif-number">{capacity}</strong>
+                        {Number(volunteerDays) > 0 && <strong className="eiu-serif-number"> · +{volunteerDays} ngày TN</strong>}
+                        {hasTrainingPoints ? ' · +1 ĐRL' : ''}
+                      </span>
                     </span>
                   </div>
                 )}
@@ -1017,10 +1028,10 @@ function EditorInner({
                   <div className="flex flex-wrap gap-3 text-xs text-slate-600 border-y border-slate-100 py-2.5">
                     <span className="inline-flex items-center gap-1">
                       <Clock size={14} className="text-[var(--eiu-gold-contrast)]" aria-hidden="true" />
-                      <span className={styles.serifNum}>{durationMinutes} phút</span>
+                      <span className="eiu-serif-date">{durationMinutes} phút</span>
                     </span>
-                    <span className={styles.serifNum}>{questions.length} câu hỏi</span>
-                    <span className={styles.serifNum}>Đạt: {passScore}%</span>
+                    <span className="eiu-serif-number">{questions.length} câu hỏi</span>
+                    <span className="eiu-serif-number">Đạt: {passScore}%</span>
                   </div>
                 )}
 
@@ -1055,7 +1066,7 @@ export function WorkspaceEditor() {
   const editorKey = `${account.id}:${kind}:${editId}`;
 
   return (
-    <div className={styles.app}>
+    <OfficeApp>
       <AppHeader
         type="office"
         account={account.name}
@@ -1074,6 +1085,6 @@ export function WorkspaceEditor() {
         <EditorInner key={editorKey} account={account} kind={kind} existing={existing} />
       )}
       <AppFooter />
-    </div>
+    </OfficeApp>
   );
 }

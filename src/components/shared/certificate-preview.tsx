@@ -71,12 +71,12 @@ export function CertificatePreviewPhuLuc2({
           <div className="text-xs font-bold text-slate-900 underline underline-offset-4">
             Độc lập – Tự do – Hạnh phúc
           </div>
-          <div className="pt-2 text-[11px] font-eiu-serif text-slate-500">
+          <div className="pt-2 text-[11px] text-slate-500">
             Số thứ tự:{' '}
-            <strong className="text-[#133F68]">
+            <strong className="eiu-serif-number text-[#133F68]">
               #{String(cert.certSerialNumber).padStart(2, '0')}
             </strong>{' '}
-            • Mã xác thực: <strong className="text-[#133F68]">{cert.certCode}</strong>
+            • Mã xác thực: <strong className="eiu-serif-code text-[#133F68]">{cert.certCode}</strong>
           </div>
         </div>
       </div>
@@ -94,8 +94,8 @@ export function CertificatePreviewPhuLuc2({
           <div className="text-lg sm:text-xl font-bold text-[#133F68] font-eiu-display">
             {cert.fullName}
           </div>
-          <div className="text-xs font-eiu-serif text-slate-700">
-            Mã số sinh viên: <strong>{cert.studentId}</strong> • Đơn vị:{' '}
+          <div className="text-xs text-slate-700">
+            Mã số sinh viên: <strong className="eiu-serif-number">{cert.studentId}</strong> • Đơn vị:{' '}
             <strong className="font-sans">{cert.unitName}</strong>
           </div>
         </div>
@@ -105,11 +105,11 @@ export function CertificatePreviewPhuLuc2({
           <strong className="text-[#133F68]">{cert.roleTitle}</strong> trong
           chương trình <strong>&ldquo;{cert.eventTitle}&rdquo;</strong> – được
           công nhận quy đổi{' '}
-          <strong className="font-eiu-serif text-[#C10230]">
+          <strong className="eiu-serif-number text-[#C10230]">
             +{cert.volunteerDays.toFixed(1)} ngày tình nguyện
           </strong>{' '}
           theo Quyết định số{' '}
-          <strong className="font-eiu-serif">{cert.decisionNumber}</strong>.
+          <strong className="eiu-serif-code">{cert.decisionNumber}</strong>.
         </p>
       </div>
 
@@ -127,9 +127,9 @@ export function CertificatePreviewPhuLuc2({
               label={`Mã QR xác thực ${cert.certCode}`}
             />
           </Link>
-          <div className="space-y-1 text-[11px] text-slate-700 font-eiu-serif">
-            <div className="font-bold text-[#133F68]">Số: {cert.certCode}</div>
-            <div>Kèm theo: {cert.decisionNumber}</div>
+          <div className="space-y-1 text-[11px] text-slate-700">
+            <div className="font-bold text-[#133F68]">Số: <span className="eiu-serif-code">{cert.certCode}</span></div>
+            <div>Kèm theo: <span className="eiu-serif-code">{cert.decisionNumber}</span></div>
             <Link
               href={`/van-ban?doc=${encodeURIComponent(cert.decisionNumber)}`}
               className="text-[#0054A6] font-sans font-bold hover:underline block"

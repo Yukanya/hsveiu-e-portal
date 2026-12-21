@@ -249,17 +249,19 @@ export function ContestCard({
 
           {/* Cột 3 box bên phải (thu nhỏ 75%) */}
           <div className="flex flex-col items-end gap-1 shrink-0">
-            <span className="font-eiu-serif text-[9px] font-bold px-2 py-0.5 bg-white text-[#133F68] text-right shadow-2xs">
-              Tiêu chuẩn: {contest.sv5tCriterion}
+            <span className="text-[9px] font-bold px-2 py-0.5 bg-white text-[#133F68] text-right shadow-2xs">
+              <span className="eiu-serif-text">Tiêu chuẩn: {contest.sv5tCriterion}</span>
             </span>
-            <span className="font-eiu-serif text-[9px] font-bold px-2 py-0.5 bg-[#FCB900] text-[#02294E] text-right shadow-2xs">
-              {contest.baseVolunteerDays > 0
-                ? `+${Number(contest.baseVolunteerDays).toFixed(1)} Ngày TN`
-                : `${contest.questionCount} Câu • ${contest.durationMinutes} Phút`}
+            <span className="text-[9px] font-bold px-2 py-0.5 bg-[#FCB900] text-[#02294E] text-right shadow-2xs">
+              <span className="eiu-serif-number">
+                {contest.baseVolunteerDays > 0
+                  ? `+${Number(contest.baseVolunteerDays).toFixed(1)} Ngày TN`
+                  : `${contest.questionCount} Câu • ${contest.durationMinutes} Phút`}
+              </span>
             </span>
             {contest.hasTrainingPoints && (
-              <span className="font-eiu-serif text-[9px] font-bold px-2 py-0.5 bg-[#EAE3D2] text-[#133F68] text-right shadow-2xs">
-                +{contest.trainingPoints ?? 1} ĐRL
+              <span className="text-[9px] font-bold px-2 py-0.5 bg-[#EAE3D2] text-[#133F68] text-right shadow-2xs">
+                <span className="eiu-serif-number">+{contest.trainingPoints ?? 1} ĐRL</span>
               </span>
             )}
           </div>
@@ -579,11 +581,11 @@ function ContestExamModalInner({
                   Thời gian còn lại:
                 </span>
                 <span
-                  className={`font-eiu-serif text-base font-bold tabular-nums ${
+                  className={`text-base font-bold tabular-nums ${
                     secondsLeft <= 60 ? 'text-[#FCB900]' : 'text-white'
                   }`}
                 >
-                  {mins}:{secs}
+                  <span className="eiu-serif-date">{mins}:{secs}</span>
                 </span>
               </div>
               <div className="font-sans text-[#DED1BE] tabular-nums">
@@ -646,13 +648,13 @@ function ContestExamModalInner({
                 SV5T: {contest.sv5tCriterion}
               </span>
               {contest.hasTrainingPoints && (
-                <span className="px-2.5 py-0.5 bg-[#EAE3D2] text-[#133F68] text-[10.5px] font-bold font-eiu-serif">
-                  +{contest.trainingPoints ?? 1} Điểm rèn luyện
+                <span className="px-2.5 py-0.5 bg-[#EAE3D2] text-[#133F68] text-[10.5px] font-bold">
+                  <span className="eiu-serif-number">+{contest.trainingPoints ?? 1} Điểm rèn luyện</span>
                 </span>
               )}
               {contest.baseVolunteerDays > 0 && (
-                <span className="px-2.5 py-0.5 bg-emerald-100 text-emerald-900 text-[10.5px] font-bold font-eiu-serif">
-                  +{contest.baseVolunteerDays.toFixed(1)} Ngày tình nguyện
+                <span className="px-2.5 py-0.5 bg-emerald-100 text-emerald-900 text-[10.5px] font-bold">
+                  <span className="eiu-serif-number">+{contest.baseVolunteerDays.toFixed(1)} Ngày tình nguyện</span>
                 </span>
               )}
             </div>
@@ -680,32 +682,32 @@ function ContestExamModalInner({
                   <div className="text-[11px] text-slate-500 font-sans">
                     Số lượng câu hỏi
                   </div>
-                  <div className="text-sm font-bold text-[#133F68] font-eiu-serif mt-0.5 tabular-nums">
-                    {contest.questionCount} câu trắc nghiệm
+                  <div className="text-sm font-bold text-[#133F68] mt-0.5 tabular-nums">
+                    <span className="eiu-serif-number">{contest.questionCount} câu trắc nghiệm</span>
                   </div>
                 </div>
                 <div className="bg-[#F8FAFC] border border-slate-200 p-3">
                   <div className="text-[11px] text-slate-500 font-sans">
                     Thời gian làm bài
                   </div>
-                  <div className="text-sm font-bold text-[#133F68] font-eiu-serif mt-0.5 tabular-nums">
-                    {contest.durationMinutes} phút
+                  <div className="text-sm font-bold text-[#133F68] mt-0.5 tabular-nums">
+                    <span className="eiu-serif-date">{contest.durationMinutes} phút</span>
                   </div>
                 </div>
                 <div className="bg-[#F8FAFC] border border-slate-200 p-3">
                   <div className="text-[11px] text-slate-500 font-sans">
                     Ngưỡng đạt chuẩn
                   </div>
-                  <div className="text-sm font-bold text-[#51803A] font-eiu-serif mt-0.5 tabular-nums">
-                    ≥ {contest.passScore}% câu đúng
+                  <div className="text-sm font-bold text-[#51803A] mt-0.5 tabular-nums">
+                    <span className="eiu-serif-number">≥ {contest.passScore}% câu đúng</span>
                   </div>
                 </div>
                 <div className="bg-[#F8FAFC] border border-slate-200 p-3">
                   <div className="text-[11px] text-slate-500 font-sans">
                     Số lượt thi tối đa
                   </div>
-                  <div className="text-sm font-bold text-[#133F68] font-eiu-serif mt-0.5 tabular-nums">
-                    {attemptsUsed} / {contest.maxAttempts} lượt
+                  <div className="text-sm font-bold text-[#133F68] mt-0.5 tabular-nums">
+                    <span className="eiu-serif-number">{attemptsUsed} / {contest.maxAttempts} lượt</span>
                   </div>
                 </div>
               </div>
@@ -730,7 +732,7 @@ function ContestExamModalInner({
                   </div>
                   <div className="flex items-baseline gap-1.5 flex-wrap">
                     <span className="text-slate-600">MSSV:</span>
-                    <strong className="font-eiu-serif text-[16px] leading-none font-bold text-[#133F68] tabular-nums">
+                    <strong className="eiu-serif-number font-bold text-[#133F68]">
                       {member.studentId}
                     </strong>
                   </div>
@@ -807,8 +809,8 @@ function ContestExamModalInner({
                       Quyết định Công nhận và E-Certificate
                     </span>
                     {contest.decisionNumber && (
-                      <span className="px-2 py-0.5 bg-[#133F68] text-white font-eiu-serif font-bold text-[11px]">
-                        Số {contest.decisionNumber}
+                      <span className="px-2 py-0.5 bg-[#133F68] text-white font-bold text-[11px]">
+                        <span className="eiu-serif-code">Số {contest.decisionNumber}</span>
                       </span>
                     )}
                   </div>
@@ -893,7 +895,7 @@ function ContestExamModalInner({
                                 : 'border-slate-200 hover:border-[#0054A6] bg-[#F8FAFC] text-slate-800'
                             }`}
                           >
-                            <span className="font-eiu-serif font-bold shrink-0">
+                            <span className="eiu-serif-code font-bold shrink-0">
                               {String.fromCharCode(65 + optIdx)}.
                             </span>
                             <span>{opt}</span>
@@ -998,7 +1000,7 @@ function ContestExamModalInner({
                               key={opt}
                               className={`p-2.5 border flex items-start gap-2 ${cls}`}
                             >
-                              <span className="font-eiu-serif font-bold shrink-0">
+                              <span className="eiu-serif-code font-bold shrink-0">
                                 {String.fromCharCode(65 + optIdx)}.
                               </span>
                               <span>{opt}</span>

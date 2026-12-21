@@ -243,8 +243,8 @@ function PublicNavbarInner() {
                           >
                             <span className="leading-snug">{sub.label}</span>
                             {sub.badge ? (
-                              <span className="text-[11px] font-eiu-serif font-bold px-1.5 py-0.5 bg-[#00BCFF]/20 text-[#00BCFF] shrink-0">
-                                {sub.badge}
+                              <span className="text-[11px] font-bold px-1.5 py-0.5 bg-[#00BCFF]/20 text-[#00BCFF] shrink-0">
+                                <span className="eiu-serif-number">{sub.badge}</span>
                               </span>
                             ) : (
                               <ChevronRight className="w-3.5 h-3.5 opacity-60 shrink-0" />

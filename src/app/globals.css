@@ -1,6 +1,12 @@
 @import "tailwindcss";
 
 :root {
+  /* Match Crimson Text to the surrounding sans-serif UI at its local size. */
+  --eiu-serif-number: 1.18;
+  --eiu-serif-code: 1.14;
+  --eiu-serif-date: 1.16;
+  --eiu-serif-text: 1.2;
+
   --hsv-motion-out: cubic-bezier(0.23, 1, 0.32, 1);
   --hsv-motion-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --hsv-motion-reduced: 120ms;
@@ -97,16 +103,42 @@ h4,
 }
 
 .font-eiu-serif,
-.font-crimson {
-  font-family: var(--font-crimson-text), Georgia, Cambria, "Times New Roman", serif;
-}
-
-/* Thay thế toàn bộ JetBrains Mono bằng Crimson Text */
+.font-crimson,
+.eiu-serif-number,
+.eiu-serif-code,
+.eiu-serif-date,
+.eiu-serif-text,
 code,
 kbd,
 samp,
 pre {
   font-family: var(--font-crimson-text), Georgia, Cambria, "Times New Roman", serif;
+}
+
+/* Apply to the value only. The parent owns the base size and line spacing. */
+.eiu-serif-number,
+.eiu-serif-code,
+.eiu-serif-date {
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.eiu-serif-number {
+  font-size: calc(1em * var(--eiu-serif-number));
+}
+
+.eiu-serif-code {
+  font-size: calc(1em * var(--eiu-serif-code));
+  overflow-wrap: break-word;
+}
+
+.eiu-serif-date {
+  font-size: calc(1em * var(--eiu-serif-date));
+}
+
+.eiu-serif-text {
+  font-size: calc(1em * var(--eiu-serif-text));
+  line-height: 1.2;
 }
 
 /* Họa tiết lưới kiến trúc EIU × HSV tinh tế cho Graphic Card Header & Banner */

@@ -54,6 +54,12 @@ Toàn bộ hệ thống Cổng thông tin & E-Office HSV EIU chỉ sử dụng d
 | **2. Nội dung, Form & Bảng biểu** | `Be Vietnam Pro`<br>(`font-sans`) | `400, 500, 600, 700` | Cỡ chữ nền chuẩn: **`14px`** (`line-height: 1.65`), tối ưu dấu tiếng Việt trong văn bản pháp lý, bài viết, biểu mẫu tác nghiệp và bảng dữ liệu E-Office.<br>Mô tả thẻ: `12.5px – 13px` (`text-slate-600 line-clamp-3`). |
 | **3. Footer Học thuật & Mã số / Số liệu** | `Crimson Text`<br>(`font-eiu-serif` / Serif) | `400, 600, 700` | Chân trang học thuật: **`14px – 17px`** màu `#DED1BE` chuẩn `post-157.css`.<br>Tiêu đề nghệ thuật: `italic font-bold text-[#FCB900]` (cỡ chữ $\times 1.18$ font chính).<br>Số thứ tự Magazine Editorial: `text-4xl – 6xl font-light` (`WebkitTextStroke: 1.5px`).<br>Đồng thời **thay thế toàn bộ font `JetBrains Mono`** cho MSSV 10 chữ số, Số hiệu văn bản (`28/QĐ-HSV`), Mã đơn vị (`25CNTT01`), điểm GPA và chỉ số KPI. |
 
+### 3.1. Chữ và số trong giao diện
+
+Áp dụng [quy tắc cân bằng cỡ chữ trong DESIGN.md](../DESIGN.md#31-cân-bằng-kích-thước-khi-đặt-chữ-có-chân-cạnh-chữ-không-chân) cho cả ba khu vực. Đặt cỡ gốc trên nhãn hoặc ô chứa. Chỉ gắn một lớp `eiu-serif-number`, `eiu-serif-code`, `eiu-serif-date` hoặc `eiu-serif-text` vào phần Crimson Text tương ứng. Các hệ số dùng chung nằm trong `src/app/globals.css`.
+
+Khi nghiệm thu, so MSSV, mã đơn vị và ngày ban hành với nhãn bên cạnh ở cỡ thực. Kiểm tra mã dài trên điện thoại, chiều cao hàng trong bảng và dấu tiếng Việt. Giữ nguyên cỡ chữ riêng của tiêu đề nghệ thuật, chân trang và các số trang trí.
+
 ---
 
 ## 4. Quy Chuẩn Hình Học & Khung Lưới (Geometry & Layout Grids)
@@ -142,5 +148,6 @@ Toàn bộ hệ thống Cổng thông tin & E-Office HSV EIU chỉ sử dụng d
 3. **Tuân thủ Chuyển động (Motion Budget):**
    - Chỉ tạo chuyển động trên `transform`, `opacity`, `filter` (sử dụng các class `.eiu-fade-slide-in`, `.eiu-card-entrance`, `.eiu-progress-active` trong `src/app/globals.css`).
    - Với các tương tác trong [quy chuẩn chuyển động, mục 6](../DESIGN.md), dùng biến `--hsv-motion-out`, `--hsv-motion-in-out` và `--hsv-motion-reduced` trong `src/app/globals.css`. Chỉ chuyển đổi `transform` và `opacity` khi dùng chuột hoặc cảm ứng. Bàn phím và liên kết mở trực tiếp hiển thị ngay trạng thái cuối.
+   - Trong E-Office, áp dụng thời lượng ở [mục 6 của DESIGN.md](../DESIGN.md) cho trường phản hồi, kết quả lưu, nhãn khối, câu hỏi mới, trạng thái xuất Excel và tên tệp. Khi mở lại bản ghi, khôi phục bản thảo, hủy chọn tệp hoặc đồng bộ từ thẻ khác, giữ nội dung tĩnh.
    - Hiệu ứng xác nhận gắn với kết quả ghi của lần thao tác hiện tại. Giữ nút thao tác sử dụng được khi thông báo thay đổi, trả tiêu điểm sau khi đóng hộp thoại và luôn hiển thị kết quả nếu trình duyệt bỏ qua hiệu ứng.
    - Bắt buộc bổ sung `motion-reduce:*` và quy tắc `@media (prefers-reduced-motion: reduce)` cho mọi chuyển động để tôn trọng người dùng bật chế độ giảm chuyển động trong hệ điều hành.
