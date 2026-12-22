@@ -83,7 +83,7 @@ function PublicNavbarInner() {
       }}
     >
       <div className="bg-[#02294E] text-white">
-        <nav aria-label="Tài khoản" className={`${containerClass} mx-auto flex items-center justify-end gap-3 px-4 sm:px-6`}>
+        <nav aria-label="Tài khoản" className={`${containerClass} mx-auto flex items-center justify-end gap-3 px-4 sm:px-6 max-[360px]:gap-2 max-[360px]:px-2 max-[360px]:[&_a]:gap-1 max-[360px]:[&_a]:text-[11px]`}>
           {member ? (
             <Link href="/portal" className="inline-flex min-h-11 items-center gap-2 text-xs font-semibold hover:underline focus-visible:outline-2 focus-visible:outline-[#FCB900]">
               <CircleUserRound size={16} aria-hidden className="shrink-0" />
@@ -141,7 +141,7 @@ function PublicNavbarInner() {
           {/* Menu Ngang + Disclosure Dropdown #144069 Góc vuông 0px */}
           <nav
             aria-label="Điều hướng chính"
-            className="hidden lg:flex items-center gap-0.5 xl:gap-1 2xl:gap-1.5 h-full shrink-0"
+            className="hidden lg:flex items-center gap-2 xl:gap-4 h-full shrink-0"
           >
             {NAV_ITEMS.map((item) => {
               const isActive =
@@ -185,7 +185,7 @@ function PublicNavbarInner() {
                       aria-current={isActive ? 'page' : undefined}
                       onClick={() => setOpenDesktopDropdown(null)}
                       className={`py-2 min-h-10 inline-flex items-center text-[12px] xl:text-[13px] font-bold tracking-tight xl:tracking-normal font-eiu-display whitespace-nowrap shrink-0 transition-colors rounded-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C10230] focus-visible:ring-offset-2 ${
-                        item.children ? 'pl-2 xl:pl-2.5 pr-1' : 'px-2 xl:px-2.5 2xl:px-3'
+                        item.children ? 'pl-2' : 'px-2'
                       } ${
                         isActive
                           ? 'text-[#C10230]'
@@ -206,14 +206,14 @@ function PublicNavbarInner() {
                         }
                         aria-expanded={isDropdownOpen}
                         aria-label={`Mở danh mục con ${item.label}`}
-                        className={`p-1.5 min-h-8 min-w-7 inline-flex items-center justify-center cursor-pointer transition-colors rounded-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C10230] ${
+                        className={`w-8 h-10 inline-flex items-center justify-center cursor-pointer transition-colors rounded-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C10230] ${
                           isActive
                             ? 'text-[#C10230]'
                             : 'text-[#133F68] hover:text-[#A68556]'
                         }`}
                       >
                         <ChevronDown
-                          className={`w-3.5 h-3.5 shrink-0 transition-transform duration-150 ${
+                          className={`w-4 h-4 shrink-0 motion-safe:transition-transform motion-safe:duration-150 ${
                             isDropdownOpen ? 'rotate-180 text-[#A68556]' : 'opacity-75'
                           }`}
                         />
@@ -232,7 +232,7 @@ function PublicNavbarInner() {
                   {item.children && isDropdownOpen && (
                     <ul
                       aria-label={`Danh mục con ${item.label}`}
-                      className="absolute left-0 top-full w-76 bg-[#144069] text-white shadow-xl border-t-2 border-[#A68556] py-1 z-50 divide-y divide-white/10"
+                      className={`absolute ${item.href === '/gioi-thieu' ? 'right-0' : 'left-0'} top-full w-76 bg-[#144069] text-white shadow-xl border-t-2 border-[#A68556] py-1 z-50 divide-y divide-white/10`}
                     >
                       {item.children.map((sub) => (
                         <li key={sub.href + sub.label}>
@@ -276,7 +276,7 @@ function PublicNavbarInner() {
       {mobileMenuOpen && (
         <nav
           aria-label="Menu di động"
-          className="lg:hidden border-t border-slate-200 bg-white divide-y divide-slate-100 shadow-lg"
+          className="lg:hidden max-h-[calc(100dvh-123px)] overflow-y-auto overscroll-contain border-t border-slate-200 bg-white shadow-lg"
         >
           {NAV_ITEMS.map((item) => {
             const isActive =
@@ -294,11 +294,11 @@ function PublicNavbarInner() {
 
             return (
               <div key={item.href}>
-                <div className="flex items-center justify-between">
+                <div className="flex items-stretch justify-between border-b border-slate-100">
                   <Link
                     href={item.href}
                     onClick={() => setMobileMenuOpen(false)}
-                    className={`flex-1 min-h-[44px] inline-flex items-center px-4 py-3 text-[13px] font-bold font-eiu-display ${
+                    className={`flex-1 min-h-12 inline-flex items-center px-4 py-2 text-[13px] font-bold font-eiu-display ${
                       isActive
                         ? 'bg-[#C10230] text-white'
                         : 'text-[#133F68] hover:bg-[#F5F5F5]'

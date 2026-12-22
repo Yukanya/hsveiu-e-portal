@@ -3,28 +3,20 @@
 import React, { Suspense, use } from 'react';
 import Link from 'next/link';
 import { SubpageBanner } from '@/components/public/subpage-banner';
-import {
-  CHI_HOI_LIST,
-  EIU_CLUBS_DIRECTORY,
-} from '@/data/about-data';
-import {
-  BRANCH_UNITS,
-  CLUB_UNITS,
-  FACULTY_METADATA,
-} from '@/data/mock-data';
+import { EIU_CLUBS_DIRECTORY } from '@/data/about-data';
+import { CLUB_UNITS } from '@/data/mock-data';
+import { branches } from '@/lib/branch-directory';
+import { BranchProfile } from '../branch-profile';
 import { useOperations, usePreviewEntry } from '@/lib/operations/store';
 import { enrollmentOpen } from '@/lib/operations/workflows';
 import type { ClubUnit } from '@/types';
 import {
   ArrowLeft,
-  Award,
   CheckCircle2,
   ChevronRight,
   ExternalLink,
   Layers,
   Lock,
-  MapPin,
-  ShieldCheck,
   Sparkles,
   Users,
 } from 'lucide-react';
@@ -81,6 +73,8 @@ function UnitMicrositeInner({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = use(params);
+  const branch = branches.find((b) => b.slug === slug);
+  if (branch) return <BranchProfile key={slug} branch={branch} />;
   return <UnitMicrositeContent key={slug} slug={slug} />;
 }
 
@@ -89,34 +83,7 @@ function UnitMicrositeContent({ slug }: { slug: string }) {
   const preview = usePreviewEntry();
 
   const club = CLUB_UNITS.find((c) => c.slug === slug);
-  const branch = BRANCH_UNITS.find((b) => b.slug === slug);
 
-  if (!club && !branch) {
-    return (
-      <div className="bg-[#F5F5F5] min-h-screen py-16">
-        <div className="max-w-[1140px] mx-auto px-4 text-center space-y-4">
-          <h1 className="text-2xl font-bold text-[#133F68] font-eiu-display">
-            Không tìm thấy cơ sở Hội
-          </h1>
-          <p className="text-sm text-slate-600">
-            Đơn vị không tồn tại trong danh mục 25 Chi hội và 30 CLB – Đội –
-            Nhóm Khóa II.
-          </p>
-          <Link
-            href="/to-chuc"
-            className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#133F68] text-white text-xs font-bold uppercase tracking-wider"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            <span>Quay lại Danh bạ Chi hội và CLB</span>
-          </Link>
-        </div>
-      </div>
-    );
-  }
-
-  /* ========================================================================
-     TRƯỜNG HỢP 1: MICRO-SITE CÂU LẠC BỘ / ĐỘI / NHÓM (30 ĐƠN VỊ)
-     ======================================================================== */
   if (club) {
     const sv5tBenefit = getClubSv5tBenefit(club);
     const receivesRequests = preview && state.accounts.some(a => a.unitId === club.slug)
@@ -361,258 +328,23 @@ function UnitMicrositeContent({ slug }: { slug: string }) {
       </div>
     );
   }
-
-  /* ========================================================================
-     TRƯỜNG HỢP 2: MICRO-SITE CHI HỘI SINH VIÊN (25 CHI HỘI THUỘC 04 KHOA)
-     ======================================================================== */
-  const b = branch!;
-  const chiHoiRoster = CHI_HOI_LIST.find((ch) => ch.slug === b.slug);
-  const facultyMeta = FACULTY_METADATA[b.facultyCode];
-  const isCollectiveQualified =
-    b.sv5tRegisteredRate === 100 &&
-    b.sv5tAchievedRate >= 30 &&
-    !b.hasDisciplineViolation;
-  const siblingBranches = BRANCH_UNITS.filter(
-    (item) => item.facultyCode === b.facultyCode && item.id !== b.id
-  );
-
   return (
-    <div className="bg-[#F5F5F5] min-h-screen pb-16">
-      <SubpageBanner
-        title={b.name.includes(b.code) ? b.name : `${b.name} (${b.code})`}
-        subtitle={b.description}
-        breadcrumbs={[
-          { label: 'Chi hội và CLB', href: '/to-chuc?tab=branches' },
-          {
-            label: facultyMeta.nameVi,
-            href: `/to-chuc?tab=branches&faculty=${b.facultyCode}`,
-          },
-          { label: b.code },
-        ]}
-      />
-
-      <div className="max-w-[1140px] mx-auto px-4 sm:px-6 pt-9">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* CỘT TRÁI (8/12): Bảng tiến độ 03 điều kiện Tập thể SV5T + Hồ sơ BCH Chi hội */}
-          <div className="lg:col-span-8 space-y-6">
-            {/* 1. Bảng theo dõi 03 điều kiện Tập thể Sinh viên 5 Tốt (09/QĐ-HSV 2026) */}
-            <div className="bg-white border-2 border-[#133F68]">
-              <div className="bg-[#133F68] text-white px-5 py-3 text-xs font-bold uppercase tracking-wider flex flex-wrap items-center justify-between gap-2 font-eiu-display">
-                <span className="inline-flex items-center gap-2">
-                  <Award className="w-4 h-4 text-[#FCB900]" />
-                  <span>
-                    Bảng Theo dõi Danh hiệu Tập thể Sinh viên 5 Tốt (09/QĐ-HSV)
-                  </span>
-                </span>
-                <span
-                  className={`px-2 py-0.5 text-[11px] font-bold ${
-                    isCollectiveQualified
-                      ? 'bg-[#51803A] text-white'
-                      : 'bg-[#FCB900] text-[#02294E]'
-                  }`}
-                >
-                  <span className="eiu-serif-text">
-                    {isCollectiveQualified
-                      ? '✓ ĐỦ ĐIỀU KIỆN XÉT TẬP THỂ SV5T'
-                      : 'ĐANG PHẤN ĐẤU CHỈ TIÊU 30%'}
-                  </span>
-                </span>
-              </div>
-
-              <div className="p-5 grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div className="border border-slate-200 p-4 bg-[#F8FAFC] space-y-2">
-                  <div className="text-[11px] font-bold uppercase text-slate-500 font-eiu-display">
-                    Điều kiện 1: Đăng ký
-                  </div>
-                  <div className="text-2xl font-extrabold font-eiu-serif text-[#0054A6]">
-                    {b.sv5tRegisteredRate}%
-                  </div>
-                  <div className="w-full h-2 bg-slate-200">
-                    <div
-                      className="h-full bg-[#0054A6]"
-                      style={{ width: `${b.sv5tRegisteredRate}%` }}
-                    />
-                  </div>
-                  <div className="text-xs text-emerald-700 font-semibold">
-                    ✓ Chuẩn yêu cầu: 100% hội viên
-                  </div>
-                </div>
-
-                <div className="border border-slate-200 p-4 bg-[#F8FAFC] space-y-2">
-                  <div className="text-[11px] font-bold uppercase text-slate-500 font-eiu-display">
-                    Điều kiện 2: Đạt SV5T Trường
-                  </div>
-                  <div
-                    className={`text-2xl font-extrabold font-eiu-serif ${
-                      b.sv5tAchievedRate >= 30
-                        ? 'text-emerald-700'
-                        : 'text-[#C10230]'
-                    }`}
-                  >
-                    {b.sv5tAchievedRate}%{' '}
-                    <span className="text-xs font-normal text-slate-500">
-                      / 30%
-                    </span>
-                  </div>
-                  <div className="w-full h-2 bg-slate-200">
-                    <div
-                      className={`h-full ${
-                        b.sv5tAchievedRate >= 30
-                          ? 'bg-[#51803A]'
-                          : 'bg-[#C10230]'
-                      }`}
-                      style={{
-                        width: `${Math.min(
-                          100,
-                          Math.round((b.sv5tAchievedRate / 45) * 100)
-                        )}%`,
-                      }}
-                    />
-                  </div>
-                  <div className="text-xs text-slate-700 font-medium">
-                    {b.sv5tAchievedRate >= 30
-                      ? `✓ Vượt chỉ tiêu +${b.sv5tAchievedRate - 30}%`
-                      : `Còn thiếu ${30 - b.sv5tAchievedRate}% để chạm mốc 30%`}
-                  </div>
-                </div>
-
-                <div className="border border-slate-200 p-4 bg-[#F8FAFC] space-y-2">
-                  <div className="text-[11px] font-bold uppercase text-slate-500 font-eiu-display">
-                    Điều kiện 3: Kỷ luật
-                  </div>
-                  <div className="text-2xl font-extrabold font-eiu-serif text-emerald-700">
-                    {b.hasDisciplineViolation ? 'CÓ VI PHẠM' : '0% VI PHẠM'}
-                  </div>
-                  <div className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 pt-1">
-                    <ShieldCheck className="w-4 h-4" />
-                    <span>Không có SV vi phạm quy chế</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* 2. Thông tin Hành chính & BCH Chi hội 05 đồng chí */}
-            <div className="bg-white border border-slate-200">
-              <div className="bg-[#133F68] text-white px-5 py-3 text-xs font-bold uppercase tracking-wider font-eiu-display">
-                Thông tin Hành chính và Ban Chấp hành Chi hội
-              </div>
-              <div className="divide-y divide-slate-200 text-[13.5px]">
-                <div className="grid grid-cols-1 sm:grid-cols-12 p-4 gap-1">
-                  <div className="sm:col-span-4 font-bold text-slate-900">
-                    Mã định danh và Khóa:
-                  </div>
-                  <div className="sm:col-span-8 font-bold text-[#133F68]">
-                    <span className="eiu-serif-code">{b.code}</span> • Khóa tuyển sinh{' '}
-                    <span className="eiu-serif-date">20{b.cohortYear}</span>{' '}
-                    (<span className="eiu-serif-number">{b.totalMembers}</span> hội viên)
-                  </div>
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-12 p-4 gap-1">
-                  <div className="sm:col-span-4 font-bold text-slate-900">
-                    Cụm Khoa trực thuộc:
-                  </div>
-                  <div className="sm:col-span-8 text-slate-800">
-                    <strong>{facultyMeta.nameVi}</strong> ({facultyMeta.nameEn})
-                    — {facultyMeta.officeRoom}
-                  </div>
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-12 p-4 gap-1">
-                  <div className="sm:col-span-4 font-bold text-slate-900">
-                    Cụm trưởng phụ trách:
-                  </div>
-                  <div className="sm:col-span-8 text-slate-800">
-                    <strong className="text-[#0054A6]">
-                      {b.clusterLeaderName}
-                    </strong>{' '}
-                    ({b.clusterLeaderEmail})
-                  </div>
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-12 p-4 gap-1">
-                  <div className="sm:col-span-4 font-bold text-slate-900">
-                    Cơ cấu BCH Chi hội:
-                  </div>
-                  <div className="sm:col-span-8 text-slate-800 space-y-1.5">
-                    {chiHoiRoster && chiHoiRoster.boardMembers.length > 0 ? (
-                      <>
-                        <div>
-                          <strong>
-                            Ban Chấp hành đương nhiệm ({chiHoiRoster.boardMembers.length} đồng chí)
-                          </strong>
-                        </div>
-                        <ul className="space-y-1 text-xs text-[#133F68] font-semibold">
-                          {chiHoiRoster.boardMembers.map((bm, idx) => (
-                            <li key={idx}>
-                              • {bm.position}: Đ/c {bm.fullName}
-                            </li>
-                          ))}
-                        </ul>
-                      </>
-                    ) : (
-                      <>
-                        <div>
-                          <strong>05 đồng chí</strong> (01 Chi hội trưởng, 02 Chi
-                          hội phó, 02 Ủy viên BCH Chi hội)
-                        </div>
-                        {b.branchPresidentName && (
-                          <div className="text-xs text-[#133F68] font-semibold">
-                            • Chi hội trưởng: Đ/c {b.branchPresidentName}
-                          </div>
-                        )}
-                      </>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </div>
-
-
-          </div>
-
-          {/* CỘT PHẢI (4/12): Thông tin Cụm Khoa & Các Chi hội Cùng Khoa */}
-          <aside className="lg:col-span-4 space-y-6">
-            <div className="bg-[#C10230] text-white p-6 space-y-2.5">
-              <div className="w-8 h-0.5 bg-white" aria-hidden="true" />
-              <h2 className="text-base font-bold font-eiu-display">
-                Cụm {facultyMeta.nameVi}
-              </h2>
-              <p className="text-xs text-white/92 leading-relaxed">
-                {facultyMeta.clusterLeaderRole}:{' '}
-                <strong>{facultyMeta.clusterLeaderName}</strong>.
-              </p>
-              <div className="text-xs text-[#DED1BE] pt-1 flex items-center gap-1.5">
-                <MapPin className="w-3.5 h-3.5 shrink-0" />
-                <span>
-                  Văn phòng Khoa: {facultyMeta.officeRoom} ({facultyMeta.email})
-                </span>
-              </div>
-            </div>
-
-            <div className="bg-white border border-slate-200">
-              <div className="bg-[#133F68] text-white px-4 py-3 text-xs font-bold uppercase tracking-wider font-eiu-display">
-                Các Chi hội Cùng Cụm {facultyMeta.shortCode}
-              </div>
-              <div className="divide-y divide-slate-200">
-                {siblingBranches.map((sb) => (
-                  <Link
-                    key={sb.id}
-                    href={`/to-chuc/${sb.slug}`}
-                    className="p-3.5 flex items-center justify-between gap-2 hover:bg-[#F5F5F5] transition-colors group"
-                  >
-                    <div>
-                      <div className="text-xs font-bold text-[#133F68] group-hover:text-[#C10230]">
-                        <span className="eiu-serif-code">{sb.code} — Khóa 20{sb.cohortYear}</span>
-                      </div>
-                      <div className="text-[11px] text-slate-500">
-                        {sb.totalMembers} HV • Đạt SV5T: {sb.sv5tAchievedRate}%
-                      </div>
-                    </div>
-                    <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />
-                  </Link>
-                ))}
-              </div>
-            </div>
-          </aside>
-        </div>
+    <div className="bg-[#F5F5F5] min-h-screen py-16">
+      <div className="max-w-[1140px] mx-auto px-4 text-center space-y-4">
+        <h1 className="text-2xl font-bold text-[#133F68] font-eiu-display">
+          Không tìm thấy cơ sở Hội
+        </h1>
+        <p className="text-sm text-slate-600">
+          Đơn vị không tồn tại trong danh mục 25 Chi hội và 30 CLB – Đội –
+          Nhóm Khóa II.
+        </p>
+        <Link
+          href="/to-chuc"
+          className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#133F68] text-white text-xs font-bold uppercase tracking-wider"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          <span>Quay lại Danh bạ Chi hội và CLB</span>
+        </Link>
       </div>
     </div>
   );

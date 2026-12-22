@@ -175,6 +175,7 @@ Tránh lồng các lớp trên hoặc tăng cỡ thủ công lần nữa. Tiêu 
   5. `GIỚI THIỆU` (`/gioi-thieu` — menu con: *Hội Sinh viên EIU, Đại hội II, Ban Chuyên môn, Chi hội, CLB – Đội – Nhóm*)
   6. `TRA CỨU GCN` (`/tra-cuu-gcn`)
 - **Dropdown Panel:** Góc vuông sắc nét `0px`, nền xanh navy `#144069`, viền nóc vàng đồng `border-t-2 border-[#A68556]`, hiệu ứng hover chữ vàng `#FCB900` kèm vạch dẫn hướng trái. Hỗ trợ phím `Escape` đóng menu tức thì.
+- Giữ khoảng trống giữa sáu mục chính bằng nhau, tính cả mũi tên trong mục có menu con. Trên trang Cơ cấu tổ chức cấp trường, dùng cùng banner với các trang con khác, giữ cả hai biểu trưng và khẩu hiệu trên điện thoại. Dùng sơ đồ phân cấp với đường nối căn giữa từng nút và danh bạ có liên kết gọi điện, gửi email riêng. [Quy chuẩn bố cục](docs/02_DESIGN_SYSTEM.md) mô tả cách chuyển sang một cột trên điện thoại.
 
 ### 5.8. Chân Trang Học Thuật (Academic Public Footer)
 - **Nền:** `#133F68`, viền nóc vàng đồng `border-t-4 border-[#A68556]`, chữ màu kem cát `#DED1BE` font `Crimson Text`.

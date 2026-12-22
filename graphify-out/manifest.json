@@ -48,9 +48,9 @@
     "semantic_hash": ""
   },
   "src/app/(public)/gioi-thieu/page.tsx": {
-    "mtime": 1797818822.0574734,
-    "seen": 1797819214.218345,
-    "ast_hash": "0aea1ea974803dfc6f25ff3873b88ee9",
+    "mtime": 1797846860.954571,
+    "seen": 1797847316.2430131,
+    "ast_hash": "9bcb22c8be3ae3fc1dabb1324ed9dfb6",
     "semantic_hash": ""
   },
   "src/app/(public)/layout.tsx": {
@@ -84,15 +84,15 @@
     "semantic_hash": ""
   },
   "src/app/(public)/to-chuc/[slug]/page.tsx": {
-    "mtime": 1797819183.4584582,
-    "seen": 1797819214.2183712,
-    "ast_hash": "fcda52da25d6b0da722b99aad9e74894",
+    "mtime": 1797902103.1127486,
+    "seen": 1797902314.302894,
+    "ast_hash": "34d648d2092a8f64141842af64cd8b7d",
     "semantic_hash": ""
   },
   "src/app/(public)/to-chuc/page.tsx": {
-    "mtime": 1797819183.458033,
-    "seen": 1797819214.2183738,
-    "ast_hash": "c7dd380d6fe232ec6363806cd16f6aa5",
+    "mtime": 1797902304.2246819,
+    "seen": 1797902314.302908,
+    "ast_hash": "07e66f8756eb8907f53f13537c5cb362",
     "semantic_hash": ""
   },
   "src/app/(public)/tra-cuu-gcn/page.tsx": {
@@ -132,21 +132,21 @@
     "semantic_hash": ""
   },
   "src/components/public/public-navbar.tsx": {
-    "mtime": 1797818822.0740395,
-    "seen": 1797819214.218573,
-    "ast_hash": "96b52791383d456e28e8f769473d5872",
+    "mtime": 1797847183.9686823,
+    "seen": 1797847316.243806,
+    "ast_hash": "e75c80604f65d300f1e80eca0e1fe1ab",
     "semantic_hash": ""
   },
   "src/components/public/subpage-banner.tsx": {
-    "mtime": 1795600261.09908,
-    "seen": 1795600325.203696,
-    "ast_hash": "199fda7cc2721c3a27864b8b05d39de4",
+    "mtime": 1797902076.7331867,
+    "seen": 1797902314.303108,
+    "ast_hash": "38fb298d42ba90b0bfd724cfee4c760a",
     "semantic_hash": ""
   },
   "src/data/mock-data.ts": {
-    "mtime": 1796639208.6056144,
-    "seen": 1796639213.0574179,
-    "ast_hash": "c6b7531749a87906004b42000b50f81c",
+    "mtime": 1797846860.9532466,
+    "seen": 1797847316.243912,
+    "ast_hash": "9af4ddd73272380855bb7f57db62fa58",
     "semantic_hash": ""
   },
   "src/types/index.ts": {
@@ -294,15 +294,15 @@
     "semantic_hash": ""
   },
   "docs/01_PRD.md": {
-    "mtime": 1797172940.205232,
-    "seen": 1797172974.5703292,
-    "ast_hash": "60798cd605d99f7cd60d7dbf4d4d7908",
+    "mtime": 1797902103.1134415,
+    "seen": 1797902314.303381,
+    "ast_hash": "0e43a5ec19d80f5720d2e739a853a586",
     "semantic_hash": ""
   },
   "docs/02_DESIGN_SYSTEM.md": {
-    "mtime": 1797818982.0285566,
-    "seen": 1797819214.2188668,
-    "ast_hash": "eb5938a0046725e28dd0188975963d5e",
+    "mtime": 1797902103.1138244,
+    "seen": 1797902314.303384,
+    "ast_hash": "bbdf8b2d4b46a25f0fae0eaeb55adf47",
     "semantic_hash": ""
   },
   "docs/03_DATABASE_SCHEMA.md": {
@@ -594,9 +594,9 @@
     "semantic_hash": "a3e7536d8c501acfb670a5cc64b7c1ab"
   },
   "DESIGN.md": {
-    "mtime": 1797818982.0280359,
-    "seen": 1797819214.218786,
-    "ast_hash": "31e0decfc7b3ec942c06e496acf41542",
+    "mtime": 1797896637.8761976,
+    "seen": 1797896655.187009,
+    "ast_hash": "2d65f5aed2838e3fb47270e8aec716af",
     "semantic_hash": ""
   },
   "package-lock.json": {
@@ -660,9 +660,9 @@
     "semantic_hash": ""
   },
   "src/data/about-data.ts": {
-    "mtime": 1796619041.7594805,
-    "seen": 1796619409.830244,
-    "ast_hash": "54fbd6bbaae5d5e4fc3d5ba0c4fd4081",
+    "mtime": 1797901962.8269167,
+    "seen": 1797902314.3031318,
+    "ast_hash": "c2a23e086f36075c706e535b1f6efb44",
     "semantic_hash": ""
   },
   "public/images/hsv-dai-hoi-2-poster.jpg": {
@@ -738,9 +738,9 @@
     "semantic_hash": ""
   },
   "docs/04_EOFFICE_SPEC.md": {
-    "mtime": 1797172940.2046683,
-    "seen": 1797172974.5703418,
-    "ast_hash": "dd34f5a02f9fc1d5f636971ed71aae35",
+    "mtime": 1797847293.8013685,
+    "seen": 1797847316.2448,
+    "ast_hash": "c96a7e3d1214342cbd407b177c00e807",
     "semantic_hash": ""
   },
   "graphify-out/converted/26.11.19 [HSV] [41-Q\u0110] V\u1ec1 vi\u1ec7c ban h\u00e0nh Quy \u0111\u1ecbnh ti\u00eau chu\u1ea9n x\u00e9t ch\u1ecdn danh hi\u1ec7u Sinh vi\u00ean 5 t\u1ed1t v\u00e0 T\u1eadp th\u1ec3 Sinh vi\u00ean 5 t\u1ed1t c\u1ea5p tr\u01b0\u1eddng (s\u1eeda \u0111\u1ed5i b\u1ed5 sung l\u1ea7n th\u1ee9 4)_4b0ad553.md": {
@@ -1062,9 +1062,9 @@
     "semantic_hash": ""
   },
   "src/components/operations/member-wall.tsx": {
-    "mtime": 1797155790.6899686,
-    "seen": 1797156099.550384,
-    "ast_hash": "4d753a450449f6243d692591789ec394",
+    "mtime": 1797847256.109311,
+    "seen": 1797847316.243526,
+    "ast_hash": "47eaaa98b4b7ed1a915e4be9a22061ed",
     "semantic_hash": ""
   },
   "src/components/operations/workspace-moderation.tsx": {
@@ -1668,9 +1668,9 @@
     "semantic_hash": ""
   },
   "graphify-out/converted/CSW480_Students' Association of Eastern International University e-Portal and e-Office_Truong Chau Phuoc Loc_Bui Nhat Linh_Vu Duc Tung_Nguyen Xuan Cuong_9dcc2eef.md": {
-    "mtime": 1797819207.2223485,
-    "seen": 1797819214.218956,
-    "ast_hash": "e7027e550fc7eb44fdeeee8980b0fdb4",
+    "mtime": 1797902311.7494614,
+    "seen": 1797902314.303467,
+    "ast_hash": "7582cd2c10ddfac64674bf6d393e5528",
     "semantic_hash": ""
   },
   "plans/001-qr-checkin.md": {
@@ -1722,9 +1722,9 @@
     "semantic_hash": ""
   },
   "docs/capstone-report/CSW480_Students' Association of Eastern International University e-Portal and e-Office_Truong Chau Phuoc Loc_Bui Nhat Linh_Vu Duc Tung_Nguyen Xuan Cuong.pdf": {
-    "mtime": 1797260492.7536795,
-    "seen": 1797796419.345629,
-    "ast_hash": "6abeae5e649352e008befb4e2f17a277",
+    "mtime": 1797822743.741934,
+    "seen": 1797847316.245179,
+    "ast_hash": "908b2436a5a79f46833db2c055f94dd2",
     "semantic_hash": ""
   },
   "docs/capstone-report/diagrams/D01.png": {
@@ -2601,6 +2601,276 @@
     "mtime": 1797223691.302434,
     "seen": 1797796419.346177,
     "ast_hash": "e56d4ebfd92ee9865e82d1893e459fe4",
+    "semantic_hash": ""
+  },
+  "src/app/(public)/gioi-thieu/introduction.tsx": {
+    "mtime": 1797896637.8752775,
+    "seen": 1797896655.1865659,
+    "ast_hash": "3a9bf5a68b75acd7bb1e7a1a27fada37",
+    "semantic_hash": ""
+  },
+  "src/app/(public)/gioi-thieu/school-organization.tsx": {
+    "mtime": 1797901497.454069,
+    "seen": 1797902314.30287,
+    "ast_hash": "34a5f6b3b87ba2439cbf7339429183d8",
+    "semantic_hash": ""
+  },
+  "src/data/school-staff.ts": {
+    "mtime": 1797895995.9590983,
+    "seen": 1797896074.047102,
+    "ast_hash": "deaaf7ad7574dde2b6368f3e44559b6f",
+    "semantic_hash": ""
+  },
+  "KNOWLEDGE/images/\u1ea2NH \u0110\u1ea0I DI\u1ec6N BCH/[HSV] [PRO5] L\u00ca TH\u1eca H\u1ea2I Y\u1ebeN.jpg": {
+    "mtime": 1797847518.6819038,
+    "seen": 1797893394.9045792,
+    "ast_hash": "08a5ca0b94ad87db4109719a6b014315",
+    "semantic_hash": ""
+  },
+  "KNOWLEDGE/images/\u1ea2NH \u0110\u1ea0I DI\u1ec6N BCH/[HSV] [PRO5] LI\u00caU GIA K\u1ef2.jpg": {
+    "mtime": 1784983850.0,
+    "seen": 1797893394.904584,
+    "ast_hash": "4956fb57900fdb37c0a258d82c17b1ee",
+    "semantic_hash": ""
+  },
+  "KNOWLEDGE/images/\u1ea2NH \u0110\u1ea0I DI\u1ec6N BCH/[HSV] [PRO5] L\u01af\u01a0NG GIA H\u00c2N.jpg": {
+    "mtime": 1797847569.290177,
+    "seen": 1797893394.904588,
+    "ast_hash": "2f2fb3776dd01d5be0ed8404c40d9f5b",
+    "semantic_hash": ""
+  },
+  "KNOWLEDGE/images/\u1ea2NH \u0110\u1ea0I DI\u1ec6N BCH/[HSV] [PRO5] NGUY\u1ec4N MAI GIA T\u01af\u1edcNG.jpg": {
+    "mtime": 1797847564.5574183,
+    "seen": 1797893394.904593,
+    "ast_hash": "cc6c06a40bd4caee87da78203f2f6d7d",
+    "semantic_hash": ""
+  },
+  "KNOWLEDGE/images/\u1ea2NH \u0110\u1ea0I DI\u1ec6N BCH/[HSV] [PRO5] NGUY\u1ec4N M\u1ef8 H\u1ea0NH.jpg": {
+    "mtime": 1785341432.0,
+    "seen": 1797893394.904597,
+    "ast_hash": "a88fd89858e101335ed866bcf9e9fc3d",
+    "semantic_hash": ""
+  },
+  "KNOWLEDGE/images/\u1ea2NH \u0110\u1ea0I DI\u1ec6N BCH/[HSV] [PRO5] NGUY\u1ec4N NH\u01af QU\u1ef2NH.jpg": {
+    "mtime": 1797847562.124418,
+    "seen": 1797893394.904601,
+    "ast_hash": "9804b80ab6e6d2f0872cc3e7106d8689",
+    "semantic_hash": ""
+  },
+  "KNOWLEDGE/images/\u1ea2NH \u0110\u1ea0I DI\u1ec6N BCH/[HSV] [PRO5] NGUY\u1ec4N TH\u1eca TH\u00d9Y NHI.jpg": {
+    "mtime": 1797847559.4501503,
+    "seen": 1797893394.904605,
+    "ast_hash": "97ff0931b0b2a488b7863d81b07eaec2",
+    "semantic_hash": ""
+  },
+  "KNOWLEDGE/images/\u1ea2NH \u0110\u1ea0I DI\u1ec6N BCH/[HSV] [PRO5] NGUY\u1ec4N \u0110\u1ee8C L\u00ca HO\u00c0NG.jpg": {
+    "mtime": 1797847567.389991,
+    "seen": 1797893394.9046102,
+    "ast_hash": "745fe6211f2f9c6057b04cab26e89b51",
+    "semantic_hash": ""
+  },
+  "KNOWLEDGE/images/\u1ea2NH \u0110\u1ea0I DI\u1ec6N BCH/[HSV] [PRO5] PH\u1ea0M TH\u1eca THANH TH\u1ee6Y.jpg": {
+    "mtime": 1797847556.425862,
+    "seen": 1797893394.904614,
+    "ast_hash": "cb8f562ef4f16cfe8b7efacacd736e19",
+    "semantic_hash": ""
+  },
+  "KNOWLEDGE/images/\u1ea2NH \u0110\u1ea0I DI\u1ec6N BCH/[HSV] [PRO5] TR\u1ea6N NGUY\u1ec4N QU\u1ef2NH TR\u00c2N_.jpg": {
+    "mtime": 1784984524.0,
+    "seen": 1797893394.904619,
+    "ast_hash": "c0012c091d243858a26fd858d2501e66",
+    "semantic_hash": ""
+  },
+  "KNOWLEDGE/images/\u1ea2NH \u0110\u1ea0I DI\u1ec6N BCH/[HSV] [PRO5] TR\u1ea6N THANH NH\u00c3.jpg": {
+    "mtime": 1797847634.525202,
+    "seen": 1797893394.904623,
+    "ast_hash": "d6f3cb22d0b59ba7d4b5984a1be98047",
+    "semantic_hash": ""
+  },
+  "KNOWLEDGE/images/\u1ea2NH \u0110\u1ea0I DI\u1ec6N BCH/[HSV] [PRO5] TR\u1ea6N TH\u1eca THU HUY\u1ec0N.jpg": {
+    "mtime": 1797847631.2251842,
+    "seen": 1797893394.9046268,
+    "ast_hash": "0bcf1d8708d336f34f920a0c3c219cda",
+    "semantic_hash": ""
+  },
+  "KNOWLEDGE/images/\u1ea2NH \u0110\u1ea0I DI\u1ec6N BCH/[HSV] [PRO5] TR\u1ecaNH NGUY\u1ec4N NGUY\u1ec6T \u00c1NH.jpg": {
+    "mtime": 1797847629.791663,
+    "seen": 1797893394.904632,
+    "ast_hash": "d71e6492ce0b83d3abe34db35c768992",
+    "semantic_hash": ""
+  },
+  "KNOWLEDGE/images/\u1ea2NH \u0110\u1ea0I DI\u1ec6N BCH/[HSV] [PRO5] TR\u1ecaNH TH\u1eca PH\u01af\u01a0NG TH\u00d9Y.jpg": {
+    "mtime": 1797847626.773726,
+    "seen": 1797893394.904636,
+    "ast_hash": "f294de9e384ff785bf7cd4e8de75b561",
+    "semantic_hash": ""
+  },
+  "KNOWLEDGE/images/\u1ea2NH \u0110\u1ea0I DI\u1ec6N BCH/[HSV] [PRO5] TR\u01af\u01a0NG CH\u00c2U PH\u01af\u1edaC L\u1ed8C.jpg": {
+    "mtime": 1797847623.912107,
+    "seen": 1797893394.904641,
+    "ast_hash": "9e23204ac0bfb4fe5bbb853a061ab856",
+    "semantic_hash": ""
+  },
+  "KNOWLEDGE/images/\u1ea2NH \u0110\u1ea0I DI\u1ec6N BCH/[HSV] [PRO5] V\u00d5 CH\u00cd KI\u00caN.jpg": {
+    "mtime": 1797847621.057701,
+    "seen": 1797893394.9046452,
+    "ast_hash": "90334449fc83e7aac808fd5021353ad7",
+    "semantic_hash": ""
+  },
+  "KNOWLEDGE/images/\u1ea2NH \u0110\u1ea0I DI\u1ec6N BCH/[HSV] [PRO5] \u0110\u00c0O V\u0102N THANH.JPG": {
+    "mtime": 1784985090.0,
+    "seen": 1797893394.904649,
+    "ast_hash": "31101f9a8ff5344ea43dd9acfbcff174",
+    "semantic_hash": ""
+  },
+  "KNOWLEDGE/images/\u1ea2NH \u0110\u1ea0I DI\u1ec6N BCH/[HSV] [PRO5] \u0110\u1eb6NG TR\u00cd TO\u00c0N.jpg": {
+    "mtime": 1784983712.0,
+    "seen": 1797893394.904654,
+    "ast_hash": "4655133ded250cae8ed020170f489723",
+    "semantic_hash": ""
+  },
+  "public/images/school-staff/staff-01.webp": {
+    "mtime": 1797893159.31469,
+    "seen": 1797893394.9052532,
+    "ast_hash": "5ef152bff767eda97a42f13188ac5684",
+    "semantic_hash": ""
+  },
+  "public/images/school-staff/staff-02.webp": {
+    "mtime": 1797893159.386852,
+    "seen": 1797893394.905256,
+    "ast_hash": "301c30025053e794aa3cbac1d17b2c37",
+    "semantic_hash": ""
+  },
+  "public/images/school-staff/staff-03.webp": {
+    "mtime": 1797893159.4503407,
+    "seen": 1797893394.905259,
+    "ast_hash": "a97bcba3288ff2070756a8b001d2af7b",
+    "semantic_hash": ""
+  },
+  "public/images/school-staff/staff-04.webp": {
+    "mtime": 1797893159.5206892,
+    "seen": 1797893394.905262,
+    "ast_hash": "6f9fda2b282fb999c7beaeaee9007c08",
+    "semantic_hash": ""
+  },
+  "public/images/school-staff/staff-05.webp": {
+    "mtime": 1797893159.5918436,
+    "seen": 1797893394.9052649,
+    "ast_hash": "02405a52e0136285cb27f2646702389f",
+    "semantic_hash": ""
+  },
+  "public/images/school-staff/staff-06.webp": {
+    "mtime": 1797893159.707635,
+    "seen": 1797893394.905269,
+    "ast_hash": "d7a8b7b3a0ebab7a48d3db5d10d34923",
+    "semantic_hash": ""
+  },
+  "public/images/school-staff/staff-07.webp": {
+    "mtime": 1797893159.7684996,
+    "seen": 1797893394.905272,
+    "ast_hash": "8fe94a9d83783352e99ec75efff95c2b",
+    "semantic_hash": ""
+  },
+  "public/images/school-staff/staff-08.webp": {
+    "mtime": 1797893159.9913766,
+    "seen": 1797893394.9052749,
+    "ast_hash": "fa81da9aabf985128c00b5a6cb295b02",
+    "semantic_hash": ""
+  },
+  "public/images/school-staff/staff-09.webp": {
+    "mtime": 1797893160.051221,
+    "seen": 1797893394.905278,
+    "ast_hash": "9fb593b99e63d168219df1e8cf1bd528",
+    "semantic_hash": ""
+  },
+  "public/images/school-staff/staff-10.webp": {
+    "mtime": 1797893160.1108742,
+    "seen": 1797893394.905281,
+    "ast_hash": "be08529dcb0dcc26b2605596f365cd91",
+    "semantic_hash": ""
+  },
+  "public/images/school-staff/staff-11.webp": {
+    "mtime": 1797893160.174305,
+    "seen": 1797893394.9052842,
+    "ast_hash": "cf97823ede684e0f1b4fb2ced088d088",
+    "semantic_hash": ""
+  },
+  "public/images/school-staff/staff-12.webp": {
+    "mtime": 1797893160.2934022,
+    "seen": 1797893394.905287,
+    "ast_hash": "e9e040c7e610c5c319548a26e70da2a0",
+    "semantic_hash": ""
+  },
+  "public/images/school-staff/staff-13.webp": {
+    "mtime": 1797893346.5084734,
+    "seen": 1797893394.90529,
+    "ast_hash": "2f03fcafcfd33ea0e9a7182eb826e47e",
+    "semantic_hash": ""
+  },
+  "public/images/school-staff/staff-14.webp": {
+    "mtime": 1797893160.4014316,
+    "seen": 1797893394.905293,
+    "ast_hash": "5febd495c0c0494522d8f85ffbba1597",
+    "semantic_hash": ""
+  },
+  "public/images/school-staff/staff-15.webp": {
+    "mtime": 1797893160.4744027,
+    "seen": 1797893394.9052958,
+    "ast_hash": "875e0650f4f704904d981f9094569dde",
+    "semantic_hash": ""
+  },
+  "public/images/school-staff/staff-16.webp": {
+    "mtime": 1797893160.543472,
+    "seen": 1797893394.905299,
+    "ast_hash": "7134c7b581c3dd393d7191ebdf2f5730",
+    "semantic_hash": ""
+  },
+  "public/images/school-staff/staff-17.webp": {
+    "mtime": 1797893160.683887,
+    "seen": 1797893394.905302,
+    "ast_hash": "e403b6af007efa0b059a323128cb9f2d",
+    "semantic_hash": ""
+  },
+  "public/images/school-staff/staff-18.webp": {
+    "mtime": 1797893160.7586043,
+    "seen": 1797893394.905306,
+    "ast_hash": "a9e5eca28b28386e2370c0928eef171b",
+    "semantic_hash": ""
+  },
+  "src/app/(public)/to-chuc/branch-directory.tsx": {
+    "mtime": 1797902272.4194005,
+    "seen": 1797902314.302898,
+    "ast_hash": "ccae09ba5707f3d8c8e41132896d3d2e",
+    "semantic_hash": ""
+  },
+  "src/app/(public)/to-chuc/branch-info.tsx": {
+    "mtime": 1797902272.4205353,
+    "seen": 1797902314.302902,
+    "ast_hash": "afff64b97fe833bd297bad8e326958f7",
+    "semantic_hash": ""
+  },
+  "src/app/(public)/to-chuc/branch-profile.tsx": {
+    "mtime": 1797901992.3201673,
+    "seen": 1797902314.302905,
+    "ast_hash": "417bdda6d2e0076bb6d19354194fe0fb",
+    "semantic_hash": ""
+  },
+  "src/components/public/portrait.tsx": {
+    "mtime": 1797901497.4538717,
+    "seen": 1797902314.303094,
+    "ast_hash": "a3efce2c9be9036625ceb358a3fb9529",
+    "semantic_hash": ""
+  },
+  "src/lib/branch-directory.ts": {
+    "mtime": 1797901962.8274148,
+    "seen": 1797902314.303152,
+    "ast_hash": "71ba1b4141f3b412ab8419d11363ca5d",
+    "semantic_hash": ""
+  },
+  "tests/branch-directory.test.mts": {
+    "mtime": 1797901962.8278866,
+    "seen": 1797902314.303251,
+    "ast_hash": "89d0b59916103973e0fee070c97e8a2a",
     "semantic_hash": ""
   }
 }

@@ -1,14 +1,13 @@
 'use client';
 
-import React, { Suspense, useCallback, useMemo, useRef, useState } from 'react';
+import React, { Suspense, useCallback, useMemo, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useSearchParams } from 'next/navigation';
+import { BranchDirectory } from './branch-directory';
 import { SubpageBanner } from '@/components/public/subpage-banner';
 import {
-  CHI_HOI_CLUSTERS,
   CHI_HOI_LIST,
-  CHI_HOI_SUMMARY_STATS,
   CLUB_GROUP_META,
   ClubDirectoryGroup,
   EIU_CLUBS_DIRECTORY,
@@ -16,20 +15,17 @@ import {
   EiuClubProfile,
 } from '@/data/about-data';
 import {
+  ArrowDown,
   Award,
-  Building2,
   ExternalLink,
-  FileCheck2,
   Globe,
   Mail,
   Search,
   Sparkles,
-  Users,
   X,
 } from 'lucide-react';
 
 type MainOrgTab = 'chi-hoi' | 'clb';
-type ClusterFilter = 'ALL' | 'QTKD' | 'KT' | 'CNTT' | 'KHSK';
 type ClubFilter = 'ALL' | 'HSV' | ClubDirectoryGroup;
 
 function ClubCard({
@@ -232,65 +228,23 @@ function ClubCard({
 }
 
 function ToChucContent({
-  initialMainTab,
+  mainTab,
   initialClubFilter,
-  initialClusterFilter,
 }: {
-  initialMainTab: MainOrgTab;
+  mainTab: MainOrgTab;
   initialClubFilter: ClubFilter;
-  initialClusterFilter: ClusterFilter;
 }) {
-  const [mainTab, setMainTabState] = useState<MainOrgTab>(initialMainTab);
-  const [clusterFilter, setClusterFilter] =
-    useState<ClusterFilter>(initialClusterFilter);
-  const [selectedChiHoiCode, setSelectedChiHoiCode] = useState<string | null>(
-    null
-  );
-  const [showSeniorCohorts, setShowSeniorCohorts] = useState(false);
-
   const [clubFilter, setClubFilter] = useState<ClubFilter>(initialClubFilter);
   const [clubSearch, setClubSearch] = useState('');
   const [failedPhotos, setFailedPhotos] = useState<Record<string, boolean>>({});
   const [failedLogos, setFailedLogos] = useState<Record<string, boolean>>({});
 
-  const chiHoiDetailRef = useRef<HTMLDivElement>(null);
-
-  const setMainTab = useCallback((nextTab: MainOrgTab) => {
-    setMainTabState(nextTab);
-    if (typeof window !== 'undefined' && window.history) {
-      const url = new URL(window.location.href);
-      url.searchParams.set('tab', nextTab);
-      window.history.replaceState({}, '', url.toString());
-    }
-  }, []);
-
-  const handleSelectChiHoiFromTree = (
-    code: string,
-    cluster: 'QTKD' | 'KT' | 'CNTT' | 'KHSK',
-    hasActiveBoard: boolean
-  ) => {
-    setSelectedChiHoiCode(code);
-    setClusterFilter(cluster);
-    if (!hasActiveBoard) {
-      setShowSeniorCohorts(true);
-    }
-    chiHoiDetailRef.current?.scrollIntoView({
-      behavior: 'smooth',
-      block: 'start',
-    });
-  };
-
-  const visibleChiHoiList = useMemo(() => {
-    return CHI_HOI_LIST.filter((ch) => {
-      const matchCluster =
-        clusterFilter === 'ALL' || ch.facultyCluster === clusterFilter;
-      const matchBoard =
-        showSeniorCohorts ||
-        ch.hasActiveBoard ||
-        ch.code === selectedChiHoiCode;
-      return matchCluster && matchBoard;
-    });
-  }, [clusterFilter, showSeniorCohorts, selectedChiHoiCode]);
+  function setMainTab(nextTab: MainOrgTab) {
+    const url = new URL(window.location.href);
+    url.searchParams.set('tab', nextTab);
+    if (nextTab === 'clb' && url.hash === '#danh-ba') url.hash = '';
+    window.history.replaceState(null, '', url);
+  }
 
   const hsvClubs = useMemo(
     () => EIU_CLUBS_DIRECTORY.filter((c) => c.isHsvAffiliated),
@@ -342,12 +296,14 @@ function ToChucContent({
       <SubpageBanner
         title={
           mainTab === 'chi-hoi'
-            ? 'HỆ THỐNG CHI HỘI SINH VIÊN EIU'
+            ? 'HỆ THỐNG CHI HỘI SINH VIÊN EIU'
             : 'CÂU LẠC BỘ – ĐỘI – NHÓM SINH VIÊN EIU'
         }
         subtitle={
           mainTab === 'chi-hoi'
-            ? 'Sơ đồ 04 Cụm Chi hội Khoa và danh bạ Ban Chấp hành các Chi hội trực thuộc Hội Sinh viên Trường Đại học Quốc tế Miền Đông.'
+            ? <a href="#danh-ba" className="inline-flex items-center gap-2 min-h-11 underline underline-offset-4 font-semibold">
+                Tra cứu theo khoa và khóa <ArrowDown size={16} aria-hidden />
+              </a>
             : 'Danh bạ 06 Câu lạc bộ – Đội trực thuộc Hội Sinh viên Trường và hệ thống Câu lạc bộ Học thuật, Nghệ thuật, Thể thao, Cộng đồng tại EIU.'
         }
         breadcrumbs={[
@@ -359,19 +315,18 @@ function ToChucContent({
       />
 
       {/* Thanh chuyển 02 tab Chi hội & CLB – Đội – Nhóm ngay trên cùng 01 trang */}
-      <div className="bg-white border-b border-slate-200 sticky top-[78px] z-20">
+      <div className="bg-white border-b border-slate-200">
         <div className="max-w-[1140px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
           <div
-            role="tablist"
+            role="group"
             aria-label="Chuyển đổi giữa Chi hội và CLB - Đội - Nhóm"
             className="flex items-center gap-2"
           >
             <button
               type="button"
-              role="tab"
-              aria-selected={mainTab === 'chi-hoi'}
+              aria-pressed={mainTab === 'chi-hoi'}
               onClick={() => setMainTab('chi-hoi')}
-              className={`min-h-[44px] sm:min-h-[40px] px-4 sm:px-5 py-2 rounded-full text-xs font-bold uppercase tracking-wider font-eiu-display transition-colors cursor-pointer ${
+              className={`min-h-[44px] sm:min-h-[40px] px-2.5 sm:px-5 py-2 rounded-full text-xs font-bold uppercase tracking-wide font-eiu-display transition-colors cursor-pointer ${
                 mainTab === 'chi-hoi'
                   ? 'bg-[#C10230] text-white border border-[#C10230]'
                   : 'bg-white text-[#133F68] border border-slate-300 hover:border-[#133F68] hover:bg-[#EAE3D2]/40'
@@ -382,10 +337,9 @@ function ToChucContent({
 
             <button
               type="button"
-              role="tab"
-              aria-selected={mainTab === 'clb'}
+              aria-pressed={mainTab === 'clb'}
               onClick={() => setMainTab('clb')}
-              className={`min-h-[44px] sm:min-h-[40px] px-4 sm:px-5 py-2 rounded-full text-xs font-bold uppercase tracking-wider font-eiu-display transition-colors cursor-pointer ${
+              className={`min-h-[44px] sm:min-h-[40px] px-2.5 sm:px-5 py-2 rounded-full text-xs font-bold uppercase tracking-wide font-eiu-display transition-colors cursor-pointer ${
                 mainTab === 'clb'
                   ? 'bg-[#C10230] text-white border border-[#C10230]'
                   : 'bg-white text-[#133F68] border border-slate-300 hover:border-[#133F68] hover:bg-[#EAE3D2]/40'
@@ -395,7 +349,7 @@ function ToChucContent({
             </button>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 text-xs font-eiu-display">
+          <div className="flex flex-wrap items-center gap-2 text-xs font-eiu-display max-sm:hidden">
             <Link
               href="/hoi-sinh-vien-viet-nam"
               className="px-3 py-1.5 text-[#0054A6] hover:text-[#C10230] font-bold hover:underline underline-offset-4"
@@ -416,404 +370,7 @@ function ToChucContent({
       </div>
 
       <div className="max-w-[1140px] mx-auto px-4 sm:px-6 pt-8 space-y-8">
-        {/* =====================================================================
-            TAB 1: CHI HỘI (SƠ ĐỒ 04 CỤM KHOA + BAN CHẤP HÀNH CHI HỘI)
-           ===================================================================== */}
-        {mainTab === 'chi-hoi' && (
-          <div className="space-y-8">
-            {/* Tổng quan quy mô Chi hội theo bảng tổng hợp */}
-            <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="bg-white border border-slate-200 border-t-3 border-t-[#133F68] p-4 space-y-1">
-                <div className="text-2xl font-extrabold font-eiu-serif text-[#133F68] tabular-nums">
-                  {CHI_HOI_SUMMARY_STATS.totalChiHoiAllCohorts}
-                </div>
-                <div className="text-xs font-bold uppercase text-[#133F68] font-eiu-display">
-                  Tổng Chi hội (04 Cụm Khoa)
-                </div>
-                <div className="text-[11.5px] text-slate-600 font-sans">
-                  Khóa K21 đến Khóa K26
-                </div>
-              </div>
-
-              <div className="bg-white border border-slate-200 border-t-3 border-t-[#C10230] p-4 space-y-1">
-                <div className="text-2xl font-extrabold font-eiu-serif text-[#C10230] tabular-nums">
-                  {CHI_HOI_SUMMARY_STATS.totalActiveBoardChiHoi}
-                </div>
-                <div className="text-xs font-bold uppercase text-[#133F68] font-eiu-display">
-                  Chi hội có BCH đương nhiệm
-                </div>
-                <div className="text-[11.5px] text-slate-600 font-sans">
-                  Mỗi BCH gồm 05 đồng chí chuẩn y
-                </div>
-              </div>
-
-              <div className="bg-white border border-slate-200 border-t-3 border-t-[#0054A6] p-4 space-y-1">
-                <div className="text-2xl font-extrabold font-eiu-serif text-[#0054A6] tabular-nums">
-                  {CHI_HOI_SUMMARY_STATS.totalMembers.toLocaleString('vi-VN')}
-                </div>
-                <div className="text-xs font-bold uppercase text-[#133F68] font-eiu-display">
-                  Tổng số Hội viên
-                </div>
-                <div className="text-[11.5px] text-slate-600 font-sans">
-                  Thực tế:{' '}
-                  {CHI_HOI_SUMMARY_STATS.totalActualMembers.toLocaleString(
-                    'vi-VN'
-                  )}{' '}
-                  hội viên
-                </div>
-              </div>
-
-              <div className="bg-white border border-slate-200 border-t-3 border-t-[#51803A] p-4 space-y-1">
-                <div className="text-2xl font-extrabold font-eiu-serif text-[#51803A] tabular-nums">
-                  {CHI_HOI_SUMMARY_STATS.totalEliteMembers}
-                </div>
-                <div className="text-xs font-bold uppercase text-[#133F68] font-eiu-display">
-                  Hội viên Ưu tú
-                </div>
-                <div className="text-[11.5px] text-slate-600 font-sans">
-                  Lực lượng nòng cốt tại các Chi hội
-                </div>
-              </div>
-            </section>
-
-            {/* Sơ đồ cây 04 Cụm Chi hội Khoa */}
-            <section className="bg-white border border-slate-200 border-t-3 border-t-[#133F68] p-5 sm:p-7 space-y-6">
-              <div className="space-y-1 border-b border-slate-200 pb-4">
-                <h2 className="text-lg sm:text-xl font-bold uppercase tracking-wide text-[#133F68] font-eiu-display">
-                  Sơ đồ Hệ thống Chi hội theo 04 Cụm Khoa
-                </h2>
-                <p className="text-xs sm:text-[13px] text-slate-600 font-sans">
-                  Nhấp vào từng Chi hội trên sơ đồ để xem nhanh Ban Chấp hành
-                  Chi hội và thông tin liên hệ bên dưới.
-                </p>
-              </div>
-
-              {/* Đỉnh sơ đồ Chi hội */}
-              <div className="flex flex-col items-center">
-                <div className="w-full max-w-lg bg-[#133F68] text-white px-5 py-3.5 text-center border-b-3 border-[#A68556]">
-                  <div className="text-xs sm:text-sm font-bold uppercase tracking-wide font-eiu-display">
-                    BAN TỔ CHỨC VÀ XÂY DỰNG HỘI — 04 CỤM CHI HỘI KHOA
-                  </div>
-                  <div className="text-xs text-[#DED1BE] font-sans mt-0.5">
-                    Trưởng ban: Đ/c Trần Thị Thu Huyền (Phó Chủ tịch HSV Trường)
-                  </div>
-                </div>
-                <div className="w-0.5 h-6 bg-[#133F68]" aria-hidden="true" />
-                <div
-                  className="hidden lg:block w-[76%] h-0.5 bg-[#133F68]"
-                  aria-hidden="true"
-                />
-              </div>
-
-              {/* 04 Nhánh Cụm Khoa */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 -mt-6">
-                {CHI_HOI_CLUSTERS.map((cluster) => {
-                  const clusterUnits = CHI_HOI_LIST.filter(
-                    (ch) => ch.facultyCluster === cluster.code
-                  );
-                  const activeBoardCount = clusterUnits.filter(
-                    (ch) => ch.hasActiveBoard
-                  ).length;
-                  const totalStudents = clusterUnits.reduce(
-                    (acc, ch) => acc + (ch.studentCount || 0),
-                    0
-                  );
-
-                  return (
-                    <div
-                      key={cluster.code}
-                      className="flex flex-col items-center"
-                    >
-                      <div
-                        className="hidden lg:block w-0.5 h-6 bg-[#133F68]"
-                        aria-hidden="true"
-                      />
-                      <div
-                        className="w-full flex-1 bg-[#F8FAFC] border border-slate-300 flex flex-col justify-between"
-                        style={{
-                          borderTopWidth: '3px',
-                          borderTopColor: cluster.accentColor,
-                        }}
-                      >
-                        <div className="p-4 space-y-2 border-b border-slate-200 bg-white">
-                          <div className="flex items-center justify-between gap-2">
-                            <span
-                              className="px-2 py-0.5 text-white text-[11px] font-bold font-eiu-display"
-                              style={{ backgroundColor: cluster.accentColor }}
-                            >
-                              {cluster.shortFacultyCode}
-                            </span>
-                            <span className="text-[11px] font-bold text-slate-600 tabular-nums">
-                              <span className="eiu-serif-number">{activeBoardCount}/{clusterUnits.length} có BCH</span>
-                            </span>
-                          </div>
-                          <h3 className="text-sm font-bold text-[#133F68] font-eiu-display leading-snug">
-                            {cluster.name}
-                          </h3>
-                          <div className="text-[11.5px] text-slate-600 font-sans">
-                            Phụ trách:{' '}
-                            <strong className="text-[#133F68]">
-                              Đ/c {cluster.supervisorName}
-                            </strong>
-                          </div>
-                        </div>
-
-                        {/* Các nút lá Chi hội */}
-                        <div className="p-3 space-y-1.5">
-                          {clusterUnits.map((unit) => {
-                            const isSelected = selectedChiHoiCode === unit.code;
-                            return (
-                              <button
-                                key={unit.code}
-                                type="button"
-                                onClick={() =>
-                                  handleSelectChiHoiFromTree(
-                                    unit.code,
-                                    cluster.code,
-                                    unit.hasActiveBoard
-                                  )
-                                }
-                                className={`w-full px-3 py-2 text-left text-xs flex items-center justify-between gap-2 border transition-colors cursor-pointer ${
-                                  isSelected
-                                    ? 'bg-[#C10230] text-white border-[#C10230] font-bold'
-                                    : unit.hasActiveBoard
-                                    ? 'bg-white text-[#133F68] border-[#133F68]/40 hover:border-[#133F68] hover:bg-[#EAE3D2]/40 font-bold'
-                                    : 'bg-slate-100/80 text-slate-600 border-slate-200 hover:border-slate-400'
-                                }`}
-                              >
-                                <span className="font-eiu-display">
-                                  {unit.code}
-                                </span>
-                                <span
-                                  className={`text-[11px] tabular-nums ${
-                                    isSelected
-                                      ? 'text-white/95'
-                                      : unit.hasActiveBoard
-                                      ? 'text-[#0054A6]'
-                                      : 'text-slate-500'
-                                  }`}
-                                >
-                                  <span className="eiu-serif-number">
-                                    {unit.hasActiveBoard
-                                      ? 'BCH 05 đ/c'
-                                      : `${unit.studentCount ?? '—'} SV`}
-                                  </span>
-                                </span>
-                              </button>
-                            );
-                          })}
-                        </div>
-
-                        <div className="px-4 py-2 bg-white border-t border-slate-200 text-[11px] text-slate-600 flex items-center justify-between font-sans">
-                          <span>Tổng sinh viên cụm:</span>
-                          <strong className="eiu-serif-number text-[#133F68]">
-                            {totalStudents.toLocaleString('vi-VN')}
-                          </strong>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </section>
-
-            {/* Danh bạ Ban Chấp hành Chi hội */}
-            <section ref={chiHoiDetailRef} className="scroll-mt-36 space-y-5">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="space-y-1">
-                  <h2 className="text-lg sm:text-xl font-bold uppercase tracking-wide text-[#133F68] font-eiu-display">
-                    Danh bạ Ban Chấp hành Chi hội ({visibleChiHoiList.length})
-                  </h2>
-                  <div className="w-12 h-1 bg-[#C10230]" aria-hidden="true" />
-                </div>
-
-                <label className="inline-flex items-center gap-2 text-xs font-semibold text-[#133F68] cursor-pointer font-sans bg-white border border-slate-300 px-3.5 py-2">
-                  <input
-                    type="checkbox"
-                    checked={showSeniorCohorts}
-                    onChange={(e) => setShowSeniorCohorts(e.target.checked)}
-                    className="w-4 h-4 accent-[#133F68] cursor-pointer"
-                  />
-                  <span>Hiển thị thêm các Chi hội khóa trên (K21 – K24)</span>
-                </label>
-              </div>
-
-              {/* Bộ lọc theo 04 Cụm Khoa */}
-              <div
-                role="group"
-                aria-label="Lọc danh bạ Chi hội theo Cụm Khoa"
-                className="flex flex-wrap items-center gap-2"
-              >
-                {(
-                  [
-                    { id: 'ALL', label: 'Tất cả 04 Cụm' },
-                    { id: 'QTKD', label: 'Cụm QTKD (BBS)' },
-                    { id: 'KT', label: 'Cụm Kỹ thuật (SET)' },
-                    { id: 'CNTT', label: 'Cụm CNTT (CIT)' },
-                    { id: 'KHSK', label: 'Cụm KHSK (SNS)' },
-                  ] as { id: ClusterFilter; label: string }[]
-                ).map((pill) => {
-                  const active = clusterFilter === pill.id;
-                  return (
-                    <button
-                      key={pill.id}
-                      type="button"
-                      aria-pressed={active}
-                      onClick={() => {
-                        setClusterFilter(pill.id);
-                        setSelectedChiHoiCode(null);
-                      }}
-                      className={`min-h-[40px] px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider font-eiu-display transition-colors cursor-pointer ${
-                        active
-                          ? 'bg-[#133F68] text-white border border-[#133F68]'
-                          : 'bg-white text-[#133F68] border border-slate-300 hover:border-[#133F68] hover:bg-[#EAE3D2]/40'
-                      }`}
-                    >
-                      {pill.label}
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Lưới thẻ Ban Chấp hành Chi hội */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                {visibleChiHoiList.map((ch) => {
-                  const clusterMeta = CHI_HOI_CLUSTERS.find(
-                    (c) => c.code === ch.facultyCluster
-                  )!;
-                  const isHighlighted = selectedChiHoiCode === ch.code;
-
-                  return (
-                    <article
-                      key={ch.code}
-                      className={`bg-white border flex flex-col justify-between transition-colors ${
-                        isHighlighted
-                          ? 'border-2 border-[#C10230] shadow-md'
-                          : 'border-slate-200 hover:border-[#133F68]'
-                      }`}
-                    >
-                      <div>
-                        <div className="bg-[#133F68] text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#A68556]">
-                          <div className="flex items-center gap-2.5">
-                            <Building2 className="w-4 h-4 text-[#FCB900] shrink-0" />
-                            <h3 className="text-sm sm:text-base font-bold font-eiu-display">
-                              Chi hội {ch.code}
-                            </h3>
-                          </div>
-                          <span className="px-2 py-0.5 bg-white/15 text-[#DED1BE] text-[11px] font-bold font-eiu-display">
-                            {clusterMeta.name}
-                          </span>
-                        </div>
-
-                        <div className="p-5 space-y-4">
-                          {/* Chỉ số quy mô Chi hội */}
-                          <div className="flex flex-wrap items-center gap-3 text-xs font-sans">
-                            <span className="px-2.5 py-1 bg-[#F8FAFC] border border-slate-200 text-slate-700">
-                              Sĩ số:{' '}
-                              <strong className="eiu-serif-number text-[#133F68]">
-                                {ch.studentCount !== null
-                                  ? `${ch.studentCount} sinh viên`
-                                  : 'Chung khối K25 CNTT'}
-                              </strong>
-                            </span>
-                            {ch.eliteMemberCount !== null && (
-                              <span className="px-2.5 py-1 bg-[#FAF8F4] border border-[#EAE3D2] text-[#8E6D3E]">
-                                Hội viên ưu tú:{' '}
-                                <strong className="eiu-serif-number text-[#133F68]">
-                                  {ch.eliteMemberCount}
-                                </strong>
-                              </span>
-                            )}
-                          </div>
-
-                          {/* Danh sách Ban Chấp hành Chi hội */}
-                          {ch.hasActiveBoard ? (
-                            <div className="space-y-2">
-                              <div className="text-[11px] font-bold uppercase tracking-wider text-[#133F68] font-eiu-display flex items-center gap-1.5">
-                                <Users className="w-3.5 h-3.5 text-[#0054A6]" />
-                                <span>
-                                  Ban Chấp hành Chi hội ({ch.boardMembers.length}{' '}
-                                  đồng chí)
-                                </span>
-                              </div>
-                              <div className="divide-y divide-slate-100 border border-slate-200 bg-[#F8FAFC]">
-                                {ch.boardMembers.map((member, idx) => (
-                                  <div
-                                    key={`${ch.code}-m-${idx}`}
-                                    className="px-3.5 py-2 flex items-center justify-between gap-3 text-xs font-sans"
-                                  >
-                                    <span
-                                      className={`font-semibold ${
-                                        member.position === 'Chi hội trưởng'
-                                          ? 'text-[#C10230]'
-                                          : member.position === 'Chi hội phó'
-                                          ? 'text-[#0054A6]'
-                                          : 'text-slate-600'
-                                      }`}
-                                    >
-                                      {member.position}
-                                    </span>
-                                    <span className="font-bold text-[#133F68] text-right">
-                                      Đ/c {member.fullName}
-                                    </span>
-                                  </div>
-                                ))}
-                              </div>
-                            </div>
-                          ) : (
-                            <div className="p-3.5 bg-[#F8FAFC] border border-slate-200 text-xs text-slate-600 font-sans leading-relaxed">
-                              Chi hội sinh viên khóa trên (Khóa K{ch.cohort})
-                              thuộc {clusterMeta.name}, sinh hoạt và phối hợp
-                              trực tiếp dưới sự điều phối của Ban Tổ chức và Xây
-                              dựng Hội.
-                            </div>
-                          )}
-                        </div>
-                      </div>
-
-                      {/* Chân thẻ: Email liên hệ đại diện, Quyết định chuẩn y và liên kết trang Chi hội */}
-                      <div className="px-5 py-3 bg-[#F8FAFC] border-t border-slate-200 space-y-1.5 text-xs font-sans">
-                        {ch.hasActiveBoard && ch.representativeEmail && (
-                          <div className="flex flex-wrap items-center justify-between gap-2">
-                            <span className="text-slate-600">
-                              Đại diện: <strong>{ch.representativeName}</strong>{' '}
-                              ({ch.representativeRole})
-                            </span>
-                            <a
-                              href={`mailto:${ch.representativeEmail}`}
-                              className="inline-flex items-center gap-1 text-[#0054A6] hover:text-[#C10230] font-medium break-all"
-                            >
-                              <Mail className="w-3.5 h-3.5 shrink-0" />
-                              <span>{ch.representativeEmail}</span>
-                            </a>
-                          </div>
-                        )}
-                        <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
-                          {ch.hasActiveBoard && ch.latestDecisionFile ? (
-                            <div className="flex items-start gap-1.5 text-[11.5px] text-slate-500">
-                              <FileCheck2 className="w-3.5 h-3.5 text-[#51803A] shrink-0 mt-0.5" />
-                              <span>{ch.latestDecisionFile}</span>
-                            </div>
-                          ) : (
-                            <span className="text-[11px] text-slate-500">
-                              Chi hội Khóa K{ch.cohort}
-                            </span>
-                          )}
-                          <Link
-                            href={`/to-chuc/${ch.slug}`}
-                            className="inline-flex items-center gap-1 font-bold text-[#133F68] hover:text-[#C10230] font-eiu-display uppercase text-[11px] ml-auto"
-                          >
-                            <span>Trang Chi hội →</span>
-                          </Link>
-                        </div>
-                      </div>
-                    </article>
-                  );
-                })}
-              </div>
-            </section>
-          </div>
-        )}
+        {mainTab === 'chi-hoi' && <BranchDirectory />}
 
         {/* =====================================================================
             TAB 2: CLB – ĐỘI – NHÓM (06 ĐƠN VỊ TRỰC THUỘC HSV + CÁC CLB EIU)
@@ -1047,9 +604,8 @@ function ToChucSearchBridge() {
   const searchParams = useSearchParams();
   const rawTab = (searchParams.get('tab') || '').trim().toLowerCase();
   const rawCategory = (searchParams.get('category') || '').trim().toUpperCase();
-  const rawFaculty = (searchParams.get('faculty') || '').trim().toUpperCase();
 
-  const initialMainTab: MainOrgTab =
+  const mainTab: MainOrgTab =
     rawTab === 'clb' || rawTab === 'clubs' ? 'clb' : 'chi-hoi';
 
   const validClubFilters: ClubFilter[] = [
@@ -1066,25 +622,11 @@ function ToChucSearchBridge() {
     ? (rawCategory as ClubFilter)
     : 'ALL';
 
-  const facultyAliasMap: Record<string, ClusterFilter> = {
-    BBS: 'QTKD',
-    QTKD: 'QTKD',
-    SET: 'KT',
-    KT: 'KT',
-    CIT: 'CNTT',
-    CNTT: 'CNTT',
-    SNS: 'KHSK',
-    KHSK: 'KHSK',
-  };
-  const initialClusterFilter: ClusterFilter =
-    facultyAliasMap[rawFaculty] || 'ALL';
-
   return (
     <ToChucContent
-      key={`${initialMainTab}::${initialClubFilter}::${initialClusterFilter}`}
-      initialMainTab={initialMainTab}
+      key={initialClubFilter}
+      mainTab={mainTab}
       initialClubFilter={initialClubFilter}
-      initialClusterFilter={initialClusterFilter}
     />
   );
 }

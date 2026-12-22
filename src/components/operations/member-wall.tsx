@@ -1,7 +1,9 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import {
+  Check,
+  ChevronDown,
   Eye,
   EyeOff,
   Flag,
@@ -23,6 +25,83 @@ import { Empty, Field, Modal, OfficeForm, readImageAttachment, styles, textField
 import css from './member.module.css';
 
 type Owner = { member: Member; posts: WallPost[]; enabled: boolean };
+
+const audiences = [
+  { label: 'Công khai', icon: Globe2, value: 'public' },
+  { label: 'Riêng tư', icon: LockKeyhole, value: 'private' },
+];
+
+function PostAudience({ shared, enabled }: { shared: boolean; enabled: boolean }) {
+  const id = useId();
+  const [selected, setSelected] = useState(shared ? 0 : 1);
+  const [active, setActive] = useState<number | null>(null);
+  const current = audiences[selected];
+  function choose(index: number) {
+    setSelected(index);
+    setActive(null);
+  }
+  return (
+    <div className={styles.fieldDetails}>
+      <span id={id} className={styles.field}>Ai có thể xem bài viết?</span>
+      <input type="hidden" name="shared" value={current.value} />
+      <div className={css.audience}>
+        <button
+          type="button"
+          role="combobox"
+          aria-labelledby={id}
+          aria-describedby={id + '-hint'}
+          aria-controls={id + '-options'}
+          aria-expanded={active !== null}
+          aria-activedescendant={active === null ? undefined : id + '-' + active}
+          onClick={(event) => {
+            event.currentTarget.focus();
+            setActive(active === null ? selected : null);
+          }}
+          onBlur={() => setActive(null)}
+          onKeyDown={(event) => {
+            const key = event.key;
+            if (key === 'ArrowDown' || key === 'ArrowUp') {
+              const step = key === 'ArrowDown' ? 1 : -1;
+              setActive(active === null ? selected : (active + step + audiences.length) % audiences.length);
+            } else if (active !== null && (key === 'Enter' || key === ' ')) {
+              choose(active);
+            } else if (active !== null && key === 'Escape') {
+              setActive(null);
+            } else if (key === 'Home' || key === 'End') {
+              setActive(key === 'Home' ? 0 : audiences.length - 1);
+            } else return;
+            event.preventDefault();
+          }}
+        >
+          <current.icon size={17} aria-hidden /> {current.label}
+          <ChevronDown size={16} className="ml-auto" aria-hidden />
+        </button>
+        <ul role="listbox" id={id + '-options'} aria-labelledby={id} hidden={active === null}>
+          {audiences.map(({ icon: Icon, label, value }, index) => (
+            <li
+              key={value}
+              id={id + '-' + index}
+              role="option"
+              aria-selected={selected === index}
+              data-active={active === index}
+              onMouseDown={(event) => event.preventDefault()}
+              onMouseEnter={() => setActive(index)}
+              onClick={() => choose(index)}
+            >
+              <Icon size={17} aria-hidden /> {label}
+              {selected === index && <Check size={17} className="ml-auto" aria-hidden />}
+            </li>
+          ))}
+        </ul>
+      </div>
+      <p id={id + '-hint'} className={styles.hint}>
+        {current.value === 'private' ? 'Chỉ bạn xem được bài viết này.' : enabled
+          ? 'Ai có liên kết chia sẻ hồ sơ cũng có thể xem bài viết này.'
+          : 'Hồ sơ đang riêng tư. Bài viết chỉ hiển thị với người khác khi bạn bật chia sẻ hồ sơ.'}
+      </p>
+    </div>
+  );
+}
 
 type ComposeField = 'text' | 'images';
 function Compose({
@@ -67,7 +146,7 @@ function Compose({
                   text: textField(data, 'text'),
                   images,
                   milestone: post?.milestone,
-                  shared: data.has('shared'),
+                  shared: data.get('shared') === 'public',
                 },
                 post?.id,
                 post?.editedAt ?? post?.at
@@ -78,6 +157,7 @@ function Compose({
           if (ok) close();
         }}
       >
+        <PostAudience shared={post?.shared ?? false} enabled={owner.enabled} />
         <Field label="Nội dung">
           <textarea
             name="text"
@@ -103,15 +183,6 @@ function Compose({
         <Field label="Hình ảnh" support="Có thể chọn nhiều ảnh JPG, PNG, WebP, tối đa 100 MB mỗi ảnh.">
           <input type="file" multiple name="images" accept="image/jpeg,image/png,image/webp" />
         </Field>
-        <label className={css.check}>
-          <input type="checkbox" name="shared" defaultChecked={post?.shared} />
-          Hiện trên trang chia sẻ
-        </label>
-        {!owner.enabled && (
-          <p className={styles.hint}>
-            Hồ sơ đang riêng tư. Bài được chọn chỉ hiện với người khác khi bạn bật chia sẻ hồ sơ.
-          </p>
-        )}
         {feedback}
         <button disabled={busy} className={styles.primary}>
           {busy ? 'Đang lưu…' : post ? 'Lưu bài viết' : 'Đăng bài'}
@@ -180,7 +251,7 @@ function Post({
               (post.shared && owner.enabled && !post.hidden ? (
                 <>
                   <Globe2 size={13} />
-                  Đã chia sẻ
+                  Công khai
                 </>
               ) : (
                 <>

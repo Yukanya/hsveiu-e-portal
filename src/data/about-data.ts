@@ -96,7 +96,7 @@ export interface ChiHoiItem {
   cohort: number;
   facultyCluster: 'QTKD' | 'KT' | 'CNTT' | 'KHSK';
   hasActiveBoard: boolean;
-  studentCount: number | null;
+  studentCount: number;
   eliteMemberCount: number | null;
   representativeName?: string;
   representativeRole?: string;
@@ -1026,7 +1026,7 @@ export const SCHOOL_ORG_DEPARTMENTS: OrgDepartmentGroup[] = [
     coordinatorStaffId: 'staff-02',
     summary:
       'Tham mưu tổng hợp, quản trị hành chính văn phòng 206.B06, công tác văn thư – lưu trữ, con dấu pháp lý, tài chính và quản lý tài sản dùng chung của Hội Sinh viên Trường.',
-    badge: '06 nhân sự • Phòng 206.B06',
+    badge: '07 nhân sự • Phòng 206.B06',
     subDivisions: [
       'Mảng Quản trị Văn phòng',
       'Mảng Văn thư – Lưu trữ',
@@ -1039,6 +1039,12 @@ export const SCHOOL_ORG_DEPARTMENTS: OrgDepartmentGroup[] = [
         assignedPosition: 'Chánh Văn phòng Hội Sinh viên Trường',
         division: 'Phụ trách chung Văn phòng và Đối ngoại',
         staffId: 'staff-08',
+      },
+      {
+        fullName: 'Nguyễn Như Quỳnh',
+        currentRole: 'Phó Chủ tịch thường trực',
+        assignedPosition: 'Tổng Thư ký Văn phòng Hội Sinh viên Trường',
+        staffId: 'staff-02',
       },
       {
         fullName: 'Phạm Thị Hồng Ngọc',
@@ -1085,7 +1091,7 @@ export const SCHOOL_ORG_DEPARTMENTS: OrgDepartmentGroup[] = [
     coordinatorStaffId: 'staff-03',
     summary:
       'Quản lý công tác tổ chức cơ sở Hội, phát triển hội viên, đào tạo cán bộ, thẩm định hồ sơ Ngày tình nguyện và điều phối trực tiếp 04 Cụm Chi hội Khoa cùng Cụm Câu lạc bộ – Đội – Nhóm.',
-    badge: '11 nhân sự • 05 Cụm cơ sở',
+    badge: '12 nhân sự • 05 Cụm cơ sở',
     subDivisions: [
       'Cụm Chi hội Khoa Quản trị Kinh doanh',
       'Cụm Chi hội Khoa Công nghệ Thông tin',
@@ -1094,6 +1100,12 @@ export const SCHOOL_ORG_DEPARTMENTS: OrgDepartmentGroup[] = [
       'Cụm Câu lạc bộ – Đội – Nhóm',
     ],
     officers: [
+      {
+        fullName: 'Trần Thị Thu Huyền',
+        currentRole: 'Phó Chủ tịch',
+        assignedPosition: 'Trưởng Ban Tổ chức và Xây dựng Hội',
+        staffId: 'staff-03',
+      },
       {
         fullName: 'Trịnh Thị Phương Thùy',
         currentRole: 'Ủy viên Ban Chấp hành HSV Trường',
@@ -1458,7 +1470,7 @@ export const CHI_HOI_LIST: ChiHoiItem[] = [
     cohort: 25,
     facultyCluster: 'CNTT',
     hasActiveBoard: true,
-    studentCount: 291,
+    studentCount: 146,
     eliteMemberCount: 14,
     representativeName: 'Trần Thị Thu Huyền',
     representativeRole: 'Chi hội trưởng',
@@ -1478,7 +1490,7 @@ export const CHI_HOI_LIST: ChiHoiItem[] = [
     cohort: 25,
     facultyCluster: 'CNTT',
     hasActiveBoard: true,
-    studentCount: null,
+    studentCount: 145,
     eliteMemberCount: 14,
     representativeName: 'Đặng Trí Toàn',
     representativeRole: 'Chi hội trưởng',

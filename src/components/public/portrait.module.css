@@ -1,0 +1,32 @@
+.portrait {
+  position: relative;
+  overflow: hidden;
+  --size: var(--portrait-size, 3.25rem);
+  display: grid;
+  place-items: center;
+  background: #eaf0f6;
+  color: var(--eiu-navy-primary);
+  flex: 0 0 var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  font: 700 0.875rem var(--font-montserrat), sans-serif;
+}
+.portrait img {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  height: auto;
+  max-width: none;
+}
+.portrait[data-profile] {
+  grid-row: 1 / -1;
+  align-self: center;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 4;
+  border: 3px solid white;
+  outline: 1px solid #dce4ed;
+  border-radius: 0;
+  font-size: 1.25rem;
+}
+.portrait[data-profile] img { top: 37.5%; }

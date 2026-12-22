@@ -3,6 +3,7 @@
 ## 1. Ba khu vực
 
 - Cổng công khai giới thiệu Hội Sinh viên EIU và các đơn vị, đăng tin tức, sự kiện, cuộc thi, văn bản và tra cứu GCN.
+- Trang `/gioi-thieu?tab=co-cau` cho phép chọn nhánh tổ chức, tra cứu cán bộ theo tên, chức vụ hoặc khoa và mở hồ sơ phân công. Mỗi hàng chỉ hiện chức vụ của cán bộ tại đơn vị đang xem. Tìm kiếm theo chức vụ cũng giới hạn trong đơn vị đó. Danh bạ dùng email EIU của cán bộ có hồ sơ. Hồ sơ hiển thị ảnh đại diện, chuyên ngành và các chức vụ hiện có trong Ban Chấp hành, Ban Kiểm tra, ban chuyên môn, Chi hội, CLB, Đội hoặc Nhóm. Danh sách và hồ sơ chi tiết hiển thị số điện thoại của 15 thành viên Ban Chấp hành và cả 5 thành viên Ban Kiểm tra khóa II, kể cả ở đơn vị kiêm nhiệm. Chỉ thành viên Ban Chấp hành được hiển thị năm sinh. Máy chủ loại bỏ ngày, tháng sinh, MSSV và quê quán khỏi dữ liệu danh bạ gửi tới trình duyệt.
 - Khi Hội viên đã đăng nhập, thanh tài khoản của cổng công khai hiển thị “Hội viên: {Họ và tên}” và dẫn về tab Trang cá nhân. Phiên Hội viên tách khỏi phiên E-Office.
 - Đăng ký tự chuyển hồ sơ tới Chi hội số 01 theo khoa và khóa. Chi hội tiếp nhận từng người hoặc tất cả hồ sơ chờ. Đề nghị từ chối có lý do và đề nghị công nhận Hội viên nòng cốt do TCXDH duyệt theo Chi hội. Khi chuyển ngành, Chi hội hiện tại đề nghị chuyển sang Chi hội mới.
 - Hội viên có thể gửi yêu cầu tham gia đến CLB, Đội hoặc Nhóm có tài khoản ngay cả ngoài đợt tuyển. Đơn vị nhận đơn và trả lời. TCXDH duyệt việc thêm hoặc gỡ thành viên ở từng đơn vị.
@@ -73,6 +74,9 @@ Hệ thống được thiết kế bám sát bộ văn bản pháp lý trong th�
      - **Khoa Kỹ thuật (KT - 06 Chi hội):** `21KT01`, `22KT01`, `23KT01`, `24KT01`, `25KT01`, `26KT01`.
      - **Khoa Công nghệ Thông tin (CNTT - 07 Chi hội):** `21CNTT01`, `22CNTT01`, `23CNTT01`, `24CNTT01`, `25CNTT01`, `25CNTT02`, `26CNTT01`.
      - **Khoa Khoa học Sức khỏe (KHSK - 06 Chi hội):** `21KHSK01`, `22KHSK01`, `23KHSK01`, `24KHSK01`, `25KHSK01`, `26KHSK01`.
+   - Danh bạ công khai tại `/to-chuc?tab=chi-hoi` liệt kê cả 25 Chi hội theo khóa. Có thể lọc theo khoa, khóa và Chi hội đã có danh sách Ban Chấp hành, hoặc tìm theo mã và tên cán bộ có dấu hay không dấu.
+   - Danh bạ và trang riêng dùng sĩ số từng Chi hội trong `CHI_HOI_LIST` làm số hội viên. Khóa 25 CNTT gồm 146 hội viên ở `25CNTT01` và 145 ở `25CNTT02`. Tổng số hội viên tính theo kết quả đang hiển thị.
+   - Người xem có thể mở từng dòng để xem Ban Chấp hành và email người đại diện. Nếu chưa có danh sách, hiển thị liên hệ Cụm trưởng. Trang riêng ưu tiên cùng thông tin này, sau đó mới đến phần Tập thể Sinh viên 5 tốt.
    - **Cơ cấu tổ chức mỗi Chi hội (Chuẩn 05 đồng chí BCH Chi hội):**
      - 01 Chi hội trưởng
      - 02 Chi hội phó

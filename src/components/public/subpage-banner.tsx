@@ -5,7 +5,7 @@ import { ChevronRight } from 'lucide-react';
 
 interface SubpageBannerProps {
   title: string;
-  subtitle?: string;
+  subtitle?: React.ReactNode;
   breadcrumbs: { label: string; href?: string }[];
   wide?: boolean;
 }
